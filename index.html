@@ -4865,7 +4865,7 @@ setInterval(cloudSave,5000);setInterval(liveHeartbeat,15000);document.addEventLi
 (async()=>{try{const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm');sb=createClient('https://pzxupuryrjgbboldfrna.supabase.co','sb_publishable_DfP264XeZ6SIO2zlyLZOVg_HtMk0a_h',{auth:{storage:sessionStorageAdapter,persistSession:true}});sb.auth.onAuthStateChange((event,session)=>{if(session&&event==='TOKEN_REFRESHED')setTimeout(()=>sb.realtime.setAuth(session.access_token),0);});const {data}=await sb.auth.getSession();if(data.session)await joinOnline(data.session);else statusOnline('Log in to see other players');}catch(e){statusOnline('Offline — account unavailable');}})();
 
 
-const liveVersion='2026-11-28-live-289';
+const liveVersion='2026-11-28-live-291';
 // Account-scoped, local-first checkpoint: committed before the page reloads.
 const resumeKey='taxi-live-resume',resumeBackupKey=()=>resumeKey+':'+onlineUser?.id;
 let resumeRestoring=false,resumeFailed=false,lastResumeCheckpoint=0;
@@ -4896,13 +4896,29 @@ function restoreLiveUpdate(){resumeRestoring=true;try{let candidates=[];for(let 
  sessionStorage.removeItem(resumeKey);try{localStorage.removeItem(resumeBackupKey());}catch{}
  console.info('Ride restored', {exactPosition:exact,bus:restoredBus,mission:!!job||!!busLine});return true;
  }catch(e){resumeFailed=true;console.warn('Update restore failed; checkpoint retained',e);return false;}finally{resumeRestoring=false;}}
-let checkingLiveVersion=false;
-async function checkLiveUpdate(){if(document.hidden||checkingLiveVersion||window.taxiUpdating||!checkpointAllowed()||renderer.xr.isPresenting)return;checkingLiveVersion=true;const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),8000);try{
- let response=await fetch('/version.txt?updatecheck='+Date.now(),{cache:'no-store',signal:abort.signal});if(!response.ok||document.hidden)return;let version=(await response.text()).trim();if(!/^2026-\d\d-\d\d-live-\d+$/.test(version)||version===liveVersion||!checkpointAllowed())return;
- if(!saveResumeCheckpoint(true))return;window.taxiUpdating=true;clearDriveInput();
+let checkingLiveVersion=false,liveUpdateRetryAfter=0;
+const liveUpdateAttemptKey='taxi-live-update-attempt-v2';
+function releaseNumber(value){let m=/^(\d{4})-(\d{2})-(\d{2})-live-(\d+)$/.exec(String(value||'').trim());return m?Number(m[1]+m[2]+m[3])*1000000+Number(m[4]):-1;}
+function isNewLiveRelease(candidate,current=liveVersion){return releaseNumber(candidate)>releaseNumber(current)&&releaseNumber(current)>=0;}
+function readLiveAttempt(){try{return JSON.parse(sessionStorage.getItem(liveUpdateAttemptKey)||'null');}catch{return null;}}
+function liveAttemptBlocked(version,now=Date.now()){let p=readLiveAttempt();return !!(p&&p.version===version&&Number.isFinite(p.at)&&now-p.at>=0&&now-p.at<600000);}
+async function checkLiveUpdate(){if(document.hidden||checkingLiveVersion||window.taxiUpdating||!checkpointAllowed()||renderer.xr.isPresenting||Date.now()<liveUpdateRetryAfter)return;checkingLiveVersion=true;const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),12000);try{
+ let response=await fetch('/version.txt?updatecheck='+Date.now(),{cache:'no-store',signal:abort.signal});if(!response.ok||document.hidden)return;
+ let version=(await response.text()).trim();if(!isNewLiveRelease(version)||liveAttemptBlocked(version)||!checkpointAllowed())return;
+ // The version marker and executable document must agree. A rolling deployment
+ // or stale CDN response must never trigger a reload of the same old build.
+ let next=new URL(location.href);next.searchParams.set('v',version);let probe=new URL(next);probe.searchParams.set('_buildcheck',String(Date.now()));
+ let htmlResponse=await fetch(probe.href,{cache:'no-store',signal:abort.signal,headers:{Accept:'text/html'}});if(!htmlResponse.ok){liveUpdateRetryAfter=Date.now()+60000;return;}
+ let html=await htmlResponse.text(),embedded=/\bconst\s+liveVersion\s*=\s*['"]([^'"]+)['"]/.exec(html)?.[1];
+ if(embedded!==version){liveUpdateRetryAfter=Date.now()+60000;return;}
+ if(document.hidden||!checkpointAllowed()||!saveResumeCheckpoint(true))return;
+ // Persist the attempt before leaving, so an unsuccessful reload cannot loop.
+ try{sessionStorage.setItem(liveUpdateAttemptKey,JSON.stringify({version,at:Date.now()}));}catch{liveUpdateRetryAfter=Date.now()+60000;return;}
+ window.taxiUpdating=true;clearDriveInput();
  let overlay=document.createElement('div');overlay.id='taxiLiveUpdateOverlay';overlay.style.cssText='position:fixed;inset:0;z-index:99999;background:#101c30f5;color:white;display:grid;place-content:center;text-align:center;font:18px Arial';overlay.innerHTML='<h1 style="color:#ffcc22;font-size:48px">UPDATE</h1><p>Ride saved. Loading the new city...</p><progress style="width:280px"></progress>';document.body.append(overlay);
- await Promise.race([cloudSave(),new Promise(resolve=>setTimeout(resolve,1800))]);let next=new URL(location.href);next.searchParams.set('v',version);location.replace(next.href);
- }catch(e){window.taxiUpdating=false;document.getElementById('taxiLiveUpdateOverlay')?.remove();if(e?.name!=='AbortError')console.warn('Update check failed',e);}finally{clearTimeout(timeout);checkingLiveVersion=false;}}
+ await Promise.race([cloudSave(),new Promise(resolve=>setTimeout(resolve,1800))]);location.replace(next.href);
+ }catch(e){window.taxiUpdating=false;liveUpdateRetryAfter=Date.now()+60000;document.getElementById('taxiLiveUpdateOverlay')?.remove();if(e?.name!=='AbortError')console.warn('Update check failed',e);}finally{clearTimeout(timeout);checkingLiveVersion=false;}}
+try{let p=readLiveAttempt();if(p&&!isNewLiveRelease(p.version))sessionStorage.removeItem(liveUpdateAttemptKey);}catch{}
 setInterval(()=>{if(!document.hidden)saveResumeCheckpoint();},5000);
 window.addEventListener('pagehide',()=>saveResumeCheckpoint());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveResumeCheckpoint();});
