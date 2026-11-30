@@ -1020,7 +1020,7 @@ function buildMotorwaySurface(e){let [a,b]=motorwayRange(e);if(b<=a)return;let l
  function paintMotorwayDetails(e){let [a,b]=motorwayRange(e),l=motorwayCenter(e,0).distanceTo(motorwayCenter(e,1));if(b<=a||l<.1)return;
  function line(offset,width,solid=false,filter=()=>true){let step=solid?2:9,ink=solid?2:4.5;for(let d=a*l;d<b*l;d+=step){let t=d/l,u=Math.min(b,(d+ink)/l);if(u<=t||!filter((t+u)/2))continue;let v=[];for(let f of [t,u])for(let side of [-1,1]){let p=motorwayPoint(e,f,offset(f)+side*width/2);v.push(p.x,p.y+.235,p.z);}batchRoad(v,[0,2,1,1,2,3],white);}}
  for(let side of [-1,1]){line(t=>side*(widthAt(e,t)/2+auxiliaryExtent(e,t,side)-.4),.22,true,t=>!amenityOpening(e,t,side));if(e.high){line(t=>side*(widthAt(e,t)/2-.2),.23,false,t=>auxiliaryExtent(e,t,side)>1.6);for(let k=1;k<e.lanes;k++)line(t=>side*widthAt(e,t)*k/(2*e.lanes),.24);}}
- if(e.high){line(()=>-.19,.15,true);line(()=>.19,.15,true);}
+ if(e.high){line(()=>-.28,.15,true);line(()=>.28,.15,true);for(let side of [-1,1]){for(let m=Math.ceil(a*l/12)*12+2;m<b*l-3;m+=12){let t=m/l,u=Math.min(b,t+.32/l),off=side*(widthAt(e,t)/2+auxiliaryExtent(e,t,side)-.82);if(amenityOpening(e,t,side))continue;let pts=[];for(let f of [t,u])for(let d of [-.30,.30]){let p=motorwayPoint(e,f,off+d);pts.push(p.x,p.y+.24,p.z);}batchRoad(pts,[0,2,1,1,2,3],0x767c7d);}}}
 }
 
 const grade=e=>Math.abs(e.q.y-e.p.y)/Math.max(1,flat(e.p,e.q));
@@ -1123,20 +1123,18 @@ function mergeJunction(id){if(freewayRampNodes.has(id)||motorwayJoins.has(id))re
 function walkWidth(e){return e.roadClass==='scenic'||e.roadClass==='keys'?1.35:e.roadClass==='residential'?1.9:e.roadClass==='boulevard'?3.15:2.35;}
 function walkEdge(e,t,side,offset=0){if(e.high||e.ramp){let bounds=motorwayBounds(e,t);return motorwayPoint(e,t,bounds[side<0?0:1]+side*offset);}let d=e.q.clone().sub(e.p).setY(0).normalize(),p=e.p.clone().lerp(e.q,t);p.y=roadDeckY(e,t);return p.addScaledVector(new T.Vector3(-d.z,0,d.x),side*(widthAt(e,t)/2+bayExtent(e,t,side)+offset));}
 function sidewalkRibbon(points,widths){let v=[],ix=[],cv=[],ci=[];for(let i=0;i<points.length;i++){let p=points[i],w=widths[i],q=w.clone().sub(p).setY(0),n=q.clone().normalize(),inner=p.clone().addScaledVector(n,.18),outer=p.clone().addScaledVector(q,1);v.push(inner.x,inner.y+.29,inner.z,outer.x,outer.y+.29,outer.z);cv.push(inner.x,inner.y+.15,inner.z,inner.x,inner.y+.29,inner.z);if(i){let j=i*2;ix.push(j-2,j,j-1,j-1,j,j+1);ci.push(j-2,j-1,j,j-1,j+1,j);}}safeSidewalk(v,ix,0xbfc3c4);safeSidewalk(cv,ci,0xe3e1da);}
-function motorwayAmenity(e){return !!(e.high||e.ramp||e.motorwayConnector||e.snowClimb);}
+function motorwayAmenity(e){return !!(e.high||e.ramp||e.motorwayConnector||e.motorwayApproach||e.snowClimb);}
 function amenityPoint(e,t,side,offset=0){return e.high||e.ramp?motorwayPoint(e,t,motorwayBounds(e,t)[side<0?0:1]+side*offset):walkEdge(e,t,side,offset);}
 function amenityRange(e){return e.high||e.ramp?motorwayRange(e):[pavementStart(e),pavementEnd(e)];}
 function amenityOpening(e,t,side){
- let l=flat(e.p,e.q);if(e.motorwayApproach&&(t*l<28||(1-t)*l<28))return true;
- for(let id of [e.a,e.b]){
-  let distance=(id===e.a?t:1-t)*l;if(distance>76||!freewayRampNodes.has(id))continue;
-  if(e.ramp)return true;
-  let ramp=adj[id].find(k=>k.ramp);if(!ramp)continue;
-  let d=e.q.clone().sub(e.p).setY(0).normalize(),n=new T.Vector3(-d.z,0,d.x),m=ramp.mergeHeading;
-  if(m&&side*(n.x*-m.z+n.z*m.x)>.45)return true;
+ let l=flat(e.p,e.q);for(let id of [e.a,e.b]){
+ let distance=(id===e.a?t:1-t)*l;if(distance>Math.min(76,l*.5))continue;
+ if(!freewayRampNodes.has(id)&&!e.motorwayApproach)continue;
+ let p=amenityPoint(e,t,side,1.05),q=amenityPoint(e,t,side,2.45);
+ if(roadFootprint(p.x,p.z,p.y,.12)||roadFootprint(q.x,q.z,q.y,.12))return true;
  }return false;
 }
-const dashBarrierSegments=[];function roadsideBarrier(points){
+const dashBarrierSegments=[];const highway307Stats={edges:0,corners:0,seams:0,medianRuns:0,reflectors:0};function roadsideBarrier(points){
  if(points.length<2)return;for(let i=1;i<points.length;i++){let a=points[i-1],b=points[i];dashBarrierSegments.push({x:(a.x+b.x)/2,z:(a.z+b.z)/2,a,b});}let rail=[],ix=[],posts=[],pi=[];
  for(let i=0;i<points.length;i++){
   let p=points[i],d=points[Math.min(i+1,points.length-1)].clone().sub(points[Math.max(0,i-1)]).setY(0).normalize(),n=new T.Vector3(-d.z,0,d.x),a=p.clone().addScaledVector(n,-.075),b=p.clone().addScaledVector(n,.075);
@@ -1147,21 +1145,53 @@ const dashBarrierSegments=[];function roadsideBarrier(points){
  if(ix.length)batchRoad(rail,ix,0x939da4);if(pi.length)batchRoad(posts,pi,0x69747e);
 }
 function clearMotorwayFurniture(p){for(let dx of [-.65,0,.65])for(let dz of [-.65,0,.65])if(roadFootprint(p.x+dx,p.z+dz,p.y,.45))return false;return true;}
-function buildMotorwayAmenities(e){
- let [a,b]=amenityRange(e);if(b<=a)return;
- let l=flat(e.p,e.q),count=Math.max(2,Math.ceil((b-a)*l/2.5));
- for(let side of [-1,1]){
-  let inside=[],outside=[],fence=[];
-  const flush=()=>{if(inside.length>1){if(e.high||e.ramp||e.motorwayApproach){let v=[],ix=[];for(let j=0;j<inside.length;j++){for(let p of [inside[j],outside[j]])v.push(p.x,p.y+.146,p.z);if(j){let k=j*2;ix.push(k-2,k,k-1,k-1,k,k+1);}}batchRoad(v,ix,0x50565b);}else sidewalkRibbon(inside,outside);roadsideBarrier(fence);}inside=[];outside=[];fence=[];};
-  for(let i=0;i<=count;i++){let t=a+(b-a)*i/count,p=amenityPoint(e,t,side),q=amenityPoint(e,t,side,2.6),f=amenityPoint(e,t,side,2.42);
-   if(amenityOpening(e,t,side)||!clearMotorwayFurniture(f)||!clearMotorwayFurniture(q)){flush();continue;}
-   if(fence.length){let prev=fence.at(-1),mid=prev.clone().lerp(f,.5);if(!clearMotorwayFurniture(mid))flush();}
-   inside.push(p);outside.push(q);fence.push(f);
-  }flush();
- }
+function highway307Ribbon(inner,outer){
+ if(inner.length<2||inner.length!==outer.length)return;let v=[],ix=[],curb=[],ci=[],drain=[],di=[];
+ for(let i=0;i<inner.length;i++){let p=inner[i],q=outer[i],d=q.clone().sub(p).setY(0).normalize(),a=p.clone().addScaledVector(d,.10),b=p.clone().addScaledVector(d,.34);
+ for(let o of [p,q])v.push(o.x,o.y+.28,o.z);
+ curb.push(p.x,p.y+.15,p.z,p.x,p.y+.28,p.z);
+ for(let o of [a,b])drain.push(o.x,o.y+.286,o.z);
+ if(i){let k=i*2;ix.push(k-2,k,k-1,k-1,k,k+1);ci.push(k-2,k-1,k,k-1,k+1,k);di.push(k-2,k,k-1,k-1,k,k+1);}}
+ safeSidewalk(v,ix,0xbfc3c4);batchRoad(curb,ci,0xe3e1da);batchRoad(drain,di,0x747b7d);
 }
+function highway307Reflectors(points){let distance=0,next=8,verts=[],indices=[];for(let i=1;i<points.length;i++){let a=points[i-1],b=points[i],l=flat(a,b);if(l<.001)continue;let d=b.clone().sub(a).setY(0).normalize(),n=new T.Vector3(-d.z,0,d.x);while(next<=distance+l){let p=a.clone().lerp(b,(next-distance)/l),k=verts.length/3;for(let sign of [-1,1]){let q=p.clone().addScaledVector(d,sign*.13).addScaledVector(n,.082);verts.push(q.x,q.y+.88,q.z,q.x,q.y+.99,q.z);}indices.push(k,k+2,k+1,k+1,k+2,k+3);next+=16;highway307Stats.reflectors++;}distance+=l;}if(indices.length)batchRoad(verts,indices,0xf4f1d5);}
+function highway307Run(inside,outside,fence){if(inside.length<2)return;highway307Ribbon(inside,outside);roadsideBarrier(fence);highway307Reflectors(fence);}
+function buildMotorwayAmenities(e){
+ let [a,b]=amenityRange(e);if(b<=a)return;highway307Stats.edges++;
+ let l=flat(e.p,e.q),count=Math.max(2,Math.ceil((b-a)*l/1.6));
+ for(let side of [-1,1]){
+ let inside=[],outside=[],fence=[];
+ const flush=()=>{highway307Run(inside,outside,fence);inside=[];outside=[];fence=[];};
+ for(let i=0;i<=count;i++){let t=a+(b-a)*i/count,p=amenityPoint(e,t,side,.20),q=amenityPoint(e,t,side,2.6),f=amenityPoint(e,t,side,2.42),mid=amenityPoint(e,t,side,.9);
+ if(amenityOpening(e,t,side)||roadFootprint(mid.x,mid.z,mid.y,.10)||!clearMotorwayFurniture(f)){flush();continue;}
+ if(fence.length){let prev=fence.at(-1),m=prev.clone().lerp(f,.5);if(!clearMotorwayFurniture(m))flush();}
+ inside.push(p);outside.push(q);fence.push(f);
+ }flush();}
+ if(e.high&&!e.ramp&&!e.oneWay&&!e.flowDir){let lo=internalMotorway(e.a)?0:a+Math.min(.07,9/l),hi=internalMotorway(e.b)?1:b-Math.min(.07,9/l);if(hi>lo){let pts=[],steps=Math.max(2,Math.ceil((hi-lo)*l/3));for(let i=0;i<=steps;i++)pts.push(motorwayPoint(e,lo+(hi-lo)*i/steps,0));roadsideBarrier(pts);highway307Reflectors(pts);highway307Stats.medianRuns++;}}
+}
+function highway307Corner(id){
+ let arms=adj[id]||[];if(arms.length<2||ringSet.has(id)||!arms.some(motorwayAmenity))return;
+ if(internalMotorway(id)){
+ let hs=arms.filter(e=>e.high);if(hs.length===2){let [a,b]=hs,ta=a.a===id?0:1,tb=b.a===id?0:1;
+ for(let sa of [-1,1]){let A=amenityPoint(a,ta,sa,.20),af=amenityPoint(a,ta,sa,2.42),aq=amenityPoint(a,ta,sa,2.6);
+ let sb=[-1,1].sort((u,v)=>af.distanceTo(amenityPoint(b,tb,u,2.42))-af.distanceTo(amenityPoint(b,tb,v,2.42)))[0],B=amenityPoint(b,tb,sb,.20),bf=amenityPoint(b,tb,sb,2.42),bq=amenityPoint(b,tb,sb,2.6);
+ if(af.distanceTo(bf)<.12||af.distanceTo(bf)>8)continue;let safe=true;for(let i=0;i<=8;i++){let m=af.clone().lerp(bf,i/8);if(!clearMotorwayFurniture(m)){safe=false;break;}}if(safe){highway307Run([A,B],[aq,bq],[af,bf]);highway307Stats.seams++;}}}return;
+ }
+ let shape=junctionShape(id);for(let {a,b,pts} of shape.corners){if(!motorwayAmenity(a.e)&&!motorwayAmenity(b.e))continue;
+ let inner=[],outer=[],rail=[];const flush=()=>{if(inner.length>1){highway307Run(inner,outer,rail);highway307Stats.corners++;}inner=[];outer=[];rail=[];};
+ for(let i=0;i<pts.length;i++){let p=pts[i],d=pts[Math.min(i+1,pts.length-1)].clone().sub(pts[Math.max(0,i-1)]).setY(0).normalize(),normal=new T.Vector3(d.z,0,-d.x);
+ if(i===0)normal=a.n.clone().normalize();if(i===pts.length-1)normal=b.n.clone().negate().normalize();
+ let test=p.clone().addScaledVector(normal,1.1),other=p.clone().addScaledVector(normal,-1.1);
+ if(roadFootprint(test.x,test.z,test.y,.12)&&!roadFootprint(other.x,other.z,other.y,.12))normal.negate();
+ let t=i/Math.max(1,pts.length-1),w=T.MathUtils.lerp(motorwayAmenity(a.e)?2.6:walkWidth(a.e),motorwayAmenity(b.e)?2.6:walkWidth(b.e),smooth(t)),q=p.clone().addScaledVector(normal,w),f=p.clone().addScaledVector(normal,Math.max(.8,w-.18)),m=p.clone().addScaledVector(normal,.8);
+ if(roadFootprint(m.x,m.z,m.y,.10)||!clearMotorwayFurniture(f)){flush();continue;}
+ if(rail.length&&!clearMotorwayFurniture(rail.at(-1).clone().lerp(f,.5)))flush();
+ inner.push(p.clone().addScaledVector(normal,.20));outer.push(q);rail.push(f);
+ }flush();}
+}
+
 function buildSidewalk(e){if(e.skiTunnel)return;if(motorwayAmenity(e)){buildMotorwayAmenities(e);return;}if(e.bridge||e.dirt||e.oneWay||e.parking)return;let l=flat(e.p,e.q),a=mouth(e,e.a)/l,b=1-mouth(e,e.b)/l;if(b<=a)return;for(let side of [-1,1]){let p=[],q=[],steps=Math.max(1,Math.ceil((b-a)*l/1.5));for(let i=0;i<=steps;i++){let t=T.MathUtils.lerp(a,b,i/steps);p.push(walkEdge(e,t,side));q.push(walkEdge(e,t,side,walkWidth(e)));}sidewalkRibbon(p,q);}}
-function curbCorners(id){if(ringSet.has(id)||internalMotorway(id)||adj[id].some(e=>e.high||e.ramp||e.motorwayApproach))return;for(let {a,b,pts} of junctionShape(id).corners){let outer=[];for(let i=0;i<pts.length;i++){let p=pts[i],d=pts[Math.min(i+1,pts.length-1)].clone().sub(pts[Math.max(0,i-1)]).setY(0).normalize(),n=new T.Vector3(d.z,0,-d.x);if(i===0)n=a.n.clone();if(i===pts.length-1)n=b.n.clone().negate();let q=p.clone().addScaledVector(n,1.4),other=p.clone().addScaledVector(n,-1.4);if(roadFootprint(q.x,q.z,q.y,.08)&&!roadFootprint(other.x,other.z,other.y,.08))n.negate();let t=i/Math.max(1,pts.length-1),wa=motorwayAmenity(a.e)||a.e.bridge?2.6:walkWidth(a.e),wb=motorwayAmenity(b.e)||b.e.bridge?2.6:walkWidth(b.e);outer.push(p.clone().addScaledVector(n,T.MathUtils.lerp(wa,wb,smooth(t))));}sidewalkRibbon(pts,outer);if(adj[id].length>=2&&motorwayAmenity(a.e)&&motorwayAmenity(b.e)&&!freewayRampNodes.has(id)){let run=[];for(let p of outer){if(roadFootprint(p.x,p.z,p.y,.4)){roadsideBarrier(run);run=[];}else run.push(p);}roadsideBarrier(run);}}}
+function curbCorners(id){if(ringSet.has(id))return;if(adj[id].some(motorwayAmenity)){highway307Corner(id);return;}if(internalMotorway(id))return;for(let {a,b,pts} of junctionShape(id).corners){let outer=[];for(let i=0;i<pts.length;i++){let p=pts[i],d=pts[Math.min(i+1,pts.length-1)].clone().sub(pts[Math.max(0,i-1)]).setY(0).normalize(),n=new T.Vector3(d.z,0,-d.x);if(i===0)n=a.n.clone();if(i===pts.length-1)n=b.n.clone().negate();let q=p.clone().addScaledVector(n,1.4),other=p.clone().addScaledVector(n,-1.4);if(roadFootprint(q.x,q.z,q.y,.08)&&!roadFootprint(other.x,other.z,other.y,.08))n.negate();let t=i/Math.max(1,pts.length-1),wa=motorwayAmenity(a.e)||a.e.bridge?2.6:walkWidth(a.e),wb=motorwayAmenity(b.e)||b.e.bridge?2.6:walkWidth(b.e);outer.push(p.clone().addScaledVector(n,T.MathUtils.lerp(wa,wb,smooth(t))));}sidewalkRibbon(pts,outer);if(adj[id].length>=2&&motorwayAmenity(a.e)&&motorwayAmenity(b.e)&&!freewayRampNodes.has(id)){let run=[];for(let p of outer){if(roadFootprint(p.x,p.z,p.y,.4)){roadsideBarrier(run);run=[];}else run.push(p);}roadsideBarrier(run);}}}
 function laneOffset(e,index=0,t=.5){let n=e.lanes||1,w=widthAt(e,t),lw=e.flowDir?e.w/n:e.w/(2*n);return e.oneWay?0:e.widthProfiles?Math.min(w/2-lw/2,Math.max(lw/2,(n-Math.min(n-1,index)-.5)*lw)):e.w/2-(Math.min(n-1,index)+.5)*lw;}
 function roadPaintArrow(e,t,dir,index=0,turn=0){
  let d=e.q.clone().sub(e.p).setY(0).normalize().multiplyScalar(dir),n=new T.Vector3(-d.z,0,d.x),p=e.p.clone().lerp(e.q,t).addScaledVector(n,laneOffset(e,index,t)),turns=Array.isArray(turn)?turn:[turn];if(t*flat(e.p,e.q)<3.5||(1-t)*flat(e.p,e.q)<3.5)return;
@@ -1213,6 +1243,12 @@ function buildSnowTunnel(e){
  function surface(x0,y0,x1,y1,color,start=a,end=b){if(end<=start)return;let v=[],ix=[],steps=Math.max(1,Math.ceil(l*(end-start)/4));for(let i=0;i<=steps;i++){let t=start+(end-start)*i/steps;for(let p of [at(t,x0,y0),at(t,x1,y1)])v.push(p.x,p.y,p.z);if(i){let j=2*i;ix.push(j-2,j,j-1,j-1,j,j+1);}}if(color===0xfff4d8){let off=lightV.length/3;lightV.push(...v);lightI.push(...ix.map(i=>i+off));}else batchRoad(v,ix,color);}
  function panel(t,x0,y0,x1,y1,depth,color){let p=at(t,(x0+x1)/2,(y0+y1)/2);let o=box(Math.abs(x1-x0),Math.abs(y1-y0),depth,color,p.x,p.y,p.z);o.rotation.y=Math.atan2(d.x,d.z);return o;}
  function crossSection(t,R,H,W){let points=[[-R,.17],[-R,W]];for(let j=1;j<=32;j++){let theta=Math.PI-j*Math.PI/32;points.push([R*Math.cos(theta),W+H*Math.sin(theta)]);}points.push([R,.17]);return points;}
+ // Continuous tunnel service-path railing, set on the outer wall side so the walking surface stays clear.
+ for(let side of [-1,1]){
+ surface(side*(r-.12),.65,side*(r-.12),.76,0x929da2);
+ surface(side*(r-.12),1.05,side*(r-.12),1.16,0x929da2);
+ for(let m=5;m<(b-a)*l-3;m+=8){let t=a+m/l;surface(side*(r-.15),.25,side*(r-.15),1.16,0x707c80,t,t+.12/l);}
+ }
  // Matte segmented lining, light lower walls and a clean drainage channel behind the curb.
  for(let side of [-1,1]){
   surface(side*(e.w/2+.15),.22,side*(r-.15),.22,0xa4a7a4);
@@ -2209,11 +2245,11 @@ function lampPatch(e,t,side,chunk){
  for(let k=0;k<16;k++){let j=(k+1)%16;chunk.ix.push(base,base+1+k,base+1+j);for(let ring=0;ring<2;ring++){let q=base+1+ring*16;chunk.ix.push(q+k,q+16+k,q+j,q+j,q+16+k,q+16+j);}}
 }
 for(const e of edges){
- if(e.dirt||e.parking||e.oneWay)continue;let l=flat(e.p,e.q),start=mouth(e,e.a)+10,end=l-mouth(e,e.b)-10;if(end-start<8)continue;
+ if(e.dirt||e.parking||e.oneWay||e.skiTunnel)continue;let l=flat(e.p,e.q),start=(e.high&&internalMotorway(e.a)?0:mouth(e,e.a))+10,end=l-(e.high&&internalMotorway(e.b)?0:mouth(e,e.b))-10;if(end-start<8)continue;
  let spacing=e.high?58:38,count=Math.max(1,Math.ceil((end-start)/spacing)),d=e.q.clone().sub(e.p).setY(0).normalize(),n=new T.Vector3(-d.z,0,d.x);
  for(let k=0;k<count;k++){
-  let t=(start+(end-start)*(k+.5)/count)/l,side=k%2?-1:1,p=e.p.clone().lerp(e.q,t),rich=e.golden&&!e.high,height=e.high?10.5:rich?7.8:8.6,pole=p.clone().addScaledVector(n,side*(widthAt(e,t)/2+1.9));if(roadFootprint(pole.x,pole.z,pole.y,.2))continue;
-  let yy=e.bridge?pole.y:ground(pole.x,pole.z),chunk=lampChunk(pole),metal=M(rich?0x625547:0x64717b),dark=M(rich?0x846a42:0x3f4a51),headMat=rich?goldStreetLampMaterial:streetLampMaterial,reach=e.high?4.3:3.0,inward=n.clone().multiplyScalar(-side);
+  let t=(start+(end-start)*(k+.5)/count)/l,side=k%2?-1:1,p=e.p.clone().lerp(e.q,t),rich=e.golden&&!e.high,height=e.high?10.5:rich?7.8:8.6,pole=e.high||e.ramp?amenityPoint(e,t,side,2.95):p.clone().addScaledVector(n,side*(widthAt(e,t)/2+1.9));if(roadFootprint(pole.x,pole.z,pole.y,.2))continue;
+  let yy=e.bridge||e.high||e.ramp?pole.y+.13:ground(pole.x,pole.z),chunk=lampChunk(pole),metal=M(rich?0x625547:0x64717b),dark=M(rich?0x846a42:0x3f4a51),headMat=rich?goldStreetLampMaterial:streetLampMaterial,reach=e.high?5.5:3.0,inward=n.clone().multiplyScalar(-side);
   const at=(u,y)=>new T.Vector3(pole.x+inward.x*u,yy+y,pole.z+inward.z*u);
   lampPart(chunk,lampBoxGeo,M(0x9da5a5),at(0,.14),[.63,.25,.63]);lampPart(chunk,lampPoleGeo,dark,at(0,.55),[1.7,.9,1.7]);lampPart(chunk,lampPoleGeo,metal,at(0,height/2+.2),[1,height-.4,1]);
   let points=[at(0,height-.15),at(reach*.22,height+.25),at(reach*.54,height+.48),at(reach*.84,height+.42),at(reach,height+.26)];
@@ -5317,7 +5353,7 @@ setInterval(cloudSave,5000);setInterval(liveHeartbeat,15000);document.addEventLi
 (async()=>{try{const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm');sb=createClient('https://pzxupuryrjgbboldfrna.supabase.co','sb_publishable_DfP264XeZ6SIO2zlyLZOVg_HtMk0a_h',{auth:{storage:sessionStorageAdapter,persistSession:true}});sb.auth.onAuthStateChange((event,session)=>{if(session&&event==='TOKEN_REFRESHED')setTimeout(()=>sb.realtime.setAuth(session.access_token),0);});const {data}=await sb.auth.getSession();if(data.session)await joinOnline(data.session);else statusOnline('Log in to see other players');}catch(e){statusOnline('Offline — account unavailable');}})();
 
 
-const liveVersion='2026-11-30-live-306';
+const liveVersion='2026-11-30-live-307';
 // Account-scoped, local-first checkpoint: committed before the page reloads.
 const resumeKey='taxi-live-resume',resumeBackupKey=()=>resumeKey+':'+onlineUser?.id;
 let resumeRestoring=false,resumeFailed=false,lastResumeCheckpoint=0;
@@ -5718,7 +5754,7 @@ function openRouteChooser(){if(target<0||!(busMode?busLine:job||activeManualRoad
 let parkingCameraMode=0;
 var eventWork=null,eventWorkKey='',eventWorkCheck=0;
 function drawCareMap(ctx,X,Z,k){ctx.save();ctx.textAlign='center';ctx.font='bold 10px Arial';if(k>=.34)for(let p of transitStops){if(!isTransferStop(p))continue;let a=X(p.p.x),b=Z(p.p.z);if(a<8||b<8||a>ctx.canvas.width-8||b>ctx.canvas.height-8)continue;ctx.fillStyle='#405f8b';ctx.fillRect(a-7,b-7,14,14);ctx.fillStyle='#fff';ctx.fillText('T',a,b+3);if(k>=.65){let waiting=transferWaiting(p,null);if(waiting){ctx.fillStyle='#405f8b';ctx.fillRect(a+8,b-7,15,14);ctx.fillStyle='#fff';ctx.fillText(String(waiting),a+15,b+3);}}}ctx.restore();}
-function tickPublicParking(now,dt){for(let q of cityPublicParking){if(q.street||Math.hypot(x-q.lot.x,z-q.lot.z)>260||!q.cars.length)continue;if(!q.motion){if(now<(q.nextParking||0))continue;q.nextParking=now+9000;let g=q.cars[Math.floor(now/9000)%q.cars.length],lot=q.lot,free=q.slots.filter(p=>!parkedCars.some(o=>o!==g&&Math.hypot(o.position.x-p.x,o.position.z-p.z)<9)&&Math.hypot(g.position.x-p.x,g.position.z-p.z)>12);if(!free.length)continue;let d=free[Math.floor(now/1300)%free.length],p=g.position.clone(),aisle=lot.kind==='parking'?lot.z:lot.z+lot.d*.15,point=(xx,zz)=>new T.Vector3(xx,terrainMeshHeight(xx,zz)+.30,zz);q.motion={g,step:0,route:[point(p.x,aisle),point(d.x,aisle),point(d.x,d.z)],lastMove:now};}let m=q.motion,g=m.g,next=m.route[m.step];if(!next||now-m.lastMove>14000){q.motion=null;q.nextParking=now+12000;continue;}let p=g.position,dx=next.x-p.x,dz=next.z-p.z,d=Math.hypot(dx,dz);if(d<.18){m.step++;continue;}let wanted=Math.atan2(-dx,-dz),angle=Math.atan2(Math.sin(wanted-g.rotation.y),Math.cos(wanted-g.rotation.y)),nh=g.rotation.y+T.MathUtils.clamp(angle,-dt*2.3,dt*2.3),pos=p.clone().lerp(next,Math.min(1,2.6*dt/d));if(vehicleHitsPlayer(g,pos,nh)||parkedCars.some(b=>b!==g&&Math.hypot(b.position.x-pos.x,b.position.z-pos.z)<14&&boxesOverlap(pos.x,pos.z,nh,g.userData.hitW||2.2,g.userData.hitL||4.7,b.position.x,b.position.z,b.rotation.y,b.userData.hitW||2.2,b.userData.hitL||4.7))||ai.some(b=>Math.hypot(b.g.position.x-pos.x,b.g.position.z-pos.z)<13)||[...peers.values()].some(b=>Math.hypot(b.pos.x-pos.x,b.pos.z-pos.z)<13))continue;g.rotation.y=nh;if(Math.abs(angle)<.55){p.copy(pos);m.lastMove=now;if(g.visible&&!g._lowDetail)rollVehicleWheels(g,2.6*dt,0,dt);}}}
+function tickPublicParking(now,dt){for(let q of cityPublicParking){if(q.street||Math.hypot(x-q.lot.x,z-q.lot.z)>260||!q.cars.length)continue;if(!q.motion){if(now<(q.nextParking||0))continue;q.nextParking=now+9000;let g=q.cars[Math.floor(now/9000)%q.cars.length],lot=q.lot,free=q.slots.filter(p=>!parkedCars.some(o=>o!==g&&Math.hypot(o.position.x-p.x,o.position.z-p.z)<9)&&Math.hypot(g.position.x-p.x,g.position.z-p.z)>12);if(!free.length)continue;let d=free.filter(p=>Math.hypot(p.x-x,p.z-z)>9&&!ai.some(a=>Math.hypot(a.g.position.x-p.x,a.g.position.z-p.z)<9));if(!d.length)continue;d=d[Math.floor(now/1300)%d.length];let p=g.position.clone(),aisle=lot.kind==='parking'?lot.z:lot.z+lot.d*.15,point=(xx,zz)=>new T.Vector3(xx,terrainMeshHeight(xx,zz)+.30,zz);q.motion={g,step:0,route:[point(p.x,aisle),point(d.x,aisle),point(d.x,d.z)],lastMove:now};}let m=q.motion,g=m.g,next=m.route[m.step];if(!next||now-m.lastMove>14000){q.motion=null;q.nextParking=now+12000;continue;}let p=g.position,dx=next.x-p.x,dz=next.z-p.z,d=Math.hypot(dx,dz);if(d<.18){m.step++;continue;}let wanted=Math.atan2(-dx,-dz),angle=Math.atan2(Math.sin(wanted-g.rotation.y),Math.cos(wanted-g.rotation.y)),nh=g.rotation.y+T.MathUtils.clamp(angle,-dt*2.3,dt*2.3),pos=p.clone().lerp(next,Math.min(1,2.6*dt/d));if(vehicleHitsPlayer(g,pos,nh)||parkedCars.some(b=>b!==g&&Math.hypot(b.position.x-pos.x,b.position.z-pos.z)<14&&boxesOverlap(pos.x,pos.z,nh,g.userData.hitW||2.2,g.userData.hitL||4.7,b.position.x,b.position.z,b.rotation.y,b.userData.hitW||2.2,b.userData.hitL||4.7))||ai.some(b=>Math.hypot(b.g.position.x-pos.x,b.g.position.z-pos.z)<13)||[...peers.values()].some(b=>Math.hypot(b.pos.x-pos.x,b.pos.z-pos.z)<13))continue;g.rotation.y=nh;if(Math.abs(angle)<.55){p.copy(pos);m.lastMove=now;if(g.visible&&!g._lowDetail)rollVehicleWheels(g,2.6*dt,0,dt);}}}
 function tickEventRoad(now){if(now<eventWorkCheck)return;eventWorkCheck=now+1200;let event=cityEventNow(),key=event?event.kind+':'+event.lot.x+':'+event.lot.z:'';if(key===eventWorkKey)return;eventWorkKey=key;if(eventWork){let i=roadWorkSites.indexOf(eventWork);if(i>=0)roadWorkSites.splice(i,1);if(roadWorkByEdge.get(eventWork.e)===eventWork)roadWorkByEdge.delete(eventWork.e);scene.remove(eventWork.group);eventWork=null;roadFlowStamp=-Infinity;}if(!event)return;let lot=event.lot,roads=edges.filter(e=>(e.lanes||1)>=2&&!e.high&&!e.bridge&&!e.ramp&&!e.parking&&!e.dirt&&!e.oneWay&&!e.flowDir&&!e.busBay&&!e.taxiBay&&!e.transitLane&&!roadWorkByEdge.has(e)&&e.len>205&&!e.parkingBay&&!e.widthProfiles).sort((a,b)=>dist(lot.x,lot.z,a).d-dist(lot.x,lot.z,b).d),e=roads[0];if(!e||dist(lot.x,lot.z,e).d>250)return;let dir=1,li=0,start=.35,end=.68;if(ai.some(a=>a.e===e&&a.dir===dir&&a.li===li&&a.t>start-.06&&a.t<end+.04)){eventWorkKey='';return;}let center=lane(e,dir,(start+end)/2,li),group=new T.Group(),points=[];scene.add(group);eventWork={e,dir,li,start,end,group,points,p:center.p,width:3.5,lights:[],event:true,kind:'utility'};roadWorkDressing(eventWork);roadWorkSites.push(eventWork);roadWorkByEdge.set(e,eventWork);roadFlowStamp=-Infinity;}
 function applyParkingCamera(){if(!parkingCameraMode||Math.abs(s)>8||renderer.xr.isPresenting)return;let d=parkingCameraMode===1?taxi.userData.hitL+12:0;camera.position.set(x+Math.sin(h)*d,y+(parkingCameraMode===2?35:6),z+Math.cos(h)*d);camera.lookAt(x,y+1,z);}
 
@@ -5758,6 +5794,7 @@ function nav306UpdateSurface(now){
 }
 
 try{nav306Init();}catch(e){console.warn('Navigation 306 setup',e);}
+window.metroHighway307Diagnostics=()=>({...highway307Stats,barrierSegments:dashBarrierSegments.length});
 window.metroNav306Diagnostics=()=>({mode:nav306Mode,weather:nav306Weather,cameras:nav306Cameras.length,boards:nav306Boards.length,bicycles:nav306Bikes.length});
 
 window.metroCityLifeDiagnostics=()=>({shops:cityShopFixtures.length,construction:worldLots.filter(o=>o.kind==='construction').length,event:cityEventNow()?.name||null,traffic:ai.length,buses:ai.filter(a=>a.g.userData.kind==='bus').length,services:ai.filter(a=>a.g.userData.service).length,pedestrianRoads:cityPedTargets.size,parking:!!cityParking.car,publicParking:cityPublicParking.length,malls:worldLots.filter(o=>o.kind==='mall').length,driverStats:{...driverStats}});
