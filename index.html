@@ -124,7 +124,7 @@ function waterGap(x,z){x/=1.23;z/=1.23;let v=Math.max(polyGap(x,z,mainland),poly
 const northwestVillageAreas=[[-1630,-810,60,155],[-1390,-1300,108,155],[-1060,-1350,88,145],[-705,-1380,67,105],[-228,-1562,62,85],[318,-1472,72,100],[873,-1433,63,105],[848,-1269,57,85]];
 // Northern ridge: several distinct peaks, with a lower valley separating them.
 const northernRangePeaks=[[-1740,-1500,95,155,190],[-1440,-1750,100,170,130],[-1020,-1710,125,155,125],[-680,-1765,142,128,116],[-490,-1520,124,130,110],[-105,-1838,155,151,88],[90,-1680,175,160,105],[365,-1615,188,145,110],[535,-1510,147,135,105],[750,-1705,156,125,112],[1020,-1510,139,110,140],[1070,-1260,107,100,120]];
-function northRangeRise(x,z){if(z>-1050||x<-2200||x>1350)return 0;let v=0;for(let [px,pz,h,rx,rz] of northernRangePeaks)v+=h*Math.exp(-((x-px)**2/(rx*rx)+(z-pz)**2/(rz*rz)));let gate=Math.min(1,Math.hypot(x+344,z+1857)/115,Math.hypot(x-148,z+1820)/115);return v*smooth(gate)*(1+.09*Math.sin(x*.041+z*.026)+.055*Math.cos(z*.069-x*.033));}
+function northRangeRise(x,z){if(z>-1050||x<-2200||x>1350)return 0;let v=0;for(let [px,pz,h,rx,rz] of northernRangePeaks)v+=h*Math.exp(-((x-px)**2/(rx*rx)+(z-pz)**2/(rz*rz)));let gate=Math.min(1,Math.hypot(x+344,z+1775)/115,Math.hypot(x-148,z+1750)/115);return v*smooth(gate)*(1+.09*Math.sin(x*.041+z*.026)+.055*Math.cos(z*.069-x*.033));}
 function coastalTerrain(x,z){
  let g=waterGap(x,z),worldX=x,worldZ=z;x/=1.23;z/=1.23;let h=4.1+1.8*Math.sin(x*.009)*Math.cos(z*.006);
  let mountain=132*Math.exp(-((x+1230)**2/175000+(z+1210)**2/139000))+73*Math.exp(-((x+1510)**2/95000+(z+820)**2/135000))+46*Math.exp(-((x+900)**2/110000+(z+1380)**2/68000));
@@ -642,7 +642,7 @@ function buildMetropolitanBlocks(){
 const coastalWorldLayout={"p":[[-90,40],[-90,90],[-90,122],[224,-111],[385,-178],[584,-299],[844,-345],[1019,-272],[326,118],[397,56],[638,-36],[825,-52],[1009,-49],[304,277],[464,277],[576,241],[782,122],[963,83],[215,534],[419,547],[555,471],[791,403],[1043,411],[246,703],[483,701],[661,724],[879,685],[1051,605],[360,864],[575,931],[715,894],[901,878],[1133,794],[370,1123],[565,1095],[717,1064],[878,1076],[1122,1033],[-648,-386],[-436,-450],[-247,-339],[-153,-224],[-660,-191],[-523,-219],[-396,-155],[-138,-82],[-803,64],[-636,59],[-369,76],[-170,85],[-834,289],[-625,338],[-386,338],[-120,298],[-833,502],[-651,520],[-371,625],[-276,579],[138,-1507],[318,-1472],[575,-1393],[873,-1433],[19,-1315],[332,-1277],[654,-1207],[884,-1150],[117,-998],[373,-1035],[639,-1012],[848,-908],[111,-700],[373,-774],[543,-801],[806,-714],[-1784,-520],[-1708,-540],[-1481,-518],[-1219,-497],[-1913,-173],[-1642,-299],[-1318,-253],[-1176,-193],[-1761,108],[-1587,-29],[-1313,-52],[-1132,22],[-1802,315],[-1540,262],[-1405,214],[-1223,236],[1686,-230],[1921,-290],[1736,53],[2043,-19],[1788,324],[2073,230],[1748,569],[1965,550],[1716,841],[1974,829],[1835,1097],[2054,1014],[1813,1237],[2077,1215],[246,-501],[925,-568],[-972,-474],[-1029,226],[1304,49],[1538,34],[1316,492],[1525,504],[1304,1181],[1574,1156],[-1402,-1636],[-732,-1378],[-1464,1046],[-271,1384],[-1857,-726],[-1783,-915],[-1673,-1279],[-1116,-1610],[-824,-1624],[-750,-1113],[-935,-873],[-1182,-643],[-504,-1488],[-228,-1562],[-1205,-1857],[-775,-1894],[-344,-1857],[148,-1820],[554,-1771],[849,-1648],[-1808,578],[-1697,824],[-1193,1230],[-898,1341],[-560,1415],[25,1328],[209,1242],[-517,818],[-480,1076],[627,1378],[836,1550],[806,1759],[381,1857],[-74,1863],[-547,1857],[-1015,1747],[-1378,1501],[-14,-534],[-109,-740],[-56,-438],[27,-903],[314,440],[415,418],[589,321],[1035,222],[-416,493],[-188,449],[231,-1590],[427,-1408],[207,-1276],[333,-1398],[495,-1250],[848,-1269],[-2,-1154],[353,-1211],[893,-1005],[146,-849],[285,-784],[339,-941],[475,-808],[760,-779],[-1937,-343],[-1409,-398],[-1216,-302],[-1875,-24],[-1362,-193],[-1184,-125],[-1798,217],[-1201,98],[1781,-311],[1689,-60],[1734,240],[1939,254],[1813,468],[1671,750],[1978,1082],[86,-252],[-76,527],[-1093,-515],[-821,-391],[-1816,-585],[-1855,-879],[-1696,-1134],[-1570,-1482],[-1230,-1634],[-940,-1697],[-808,-1490],[-709,-1243],[-871,-1015],[-976,-720],[-631,-1460],[-357,-1492],[-39,-1575],[-1773,447],[-1782,714],[-1554,907],[-1311,1071],[-1032,1250],[-738,1418],[-419,1365],[-116,1392],[-648,673],[-529,951],[-342,1207],[669,-253],[691,-193],[720,-157],[386,-103],[347,-78],[313,-47],[901,-41],[914,-104],[937,-144],[430,117],[370,139],[334,168],[778,862],[800,922],[829,958],[812,1056],[834,1116],[863,1152],[-768,143],[-711,173],[-679,206],[-309,344],[-307,408],[-291,451],[-1320,-492],[-1306,-555],[-1281,-594],[-1690,-690],[-1530,-725],[-1490,-865],[-1620,-935],[-1745,-840],[-1510,-1200],[-1365,-1175],[-1260,-1285],[-1360,-1420],[-1515,-1390],[-930,-1320],[-1045,-1210],[-1190,-1260],[-1180,-1420],[-1020,-1470],[-165,40],[45,40],[160,125],[440,-495],[690,-510],[1155,-675],[1190,-980],[1090,-1300],[0,720],[90,880]],"e":[[0,1,"parking"],[1,2,"parking"],[3,4,"local"],[4,5,"local"],[5,218,"local"],[218,6,"local"],[6,7,"local"],[3,8,"local"],[8,9,"local"],[4,221,"local"],[221,9,"local"],[5,10,"local"],[10,11,"local"],[6,11,"boulevard"],[11,224,"local"],[224,12,"local"],[7,12,"local"],[8,13,"local"],[13,14,"local"],[9,227,"local"],[227,14,"local"],[14,15,"local"],[10,15,"local"],[15,16,"local"],[11,16,"boulevard"],[16,17,"local"],[13,155,"local"],[155,18,"local"],[18,19,"boulevard"],[14,156,"local"],[156,19,"local"],[19,20,"boulevard"],[15,157,"local"],[157,20,"local"],[20,21,"boulevard"],[16,21,"boulevard"],[21,22,"boulevard"],[17,158,"local"],[158,22,"local"],[18,23,"local"],[23,24,"local"],[24,25,"local"],[20,25,"local"],[25,26,"local"],[21,26,"boulevard"],[26,27,"local"],[22,27,"local"],[23,28,"local"],[28,29,"local"],[24,29,"local"],[29,30,"local"],[25,30,"local"],[30,230,"local"],[230,31,"local"],[26,31,"boulevard"],[27,32,"local"],[28,33,"local"],[33,34,"local"],[29,34,"local"],[34,35,"local"],[30,35,"local"],[35,233,"local"],[233,36,"local"],[233,234,"residential"],[234,235,"residential"],[31,36,"boulevard"],[36,37,"local"],[32,37,"local"],[38,39,"local"],[39,40,"local"],[40,41,"local"],[38,42,"local"],[42,43,"boulevard"],[39,43,"boulevard"],[43,44,"boulevard"],[40,44,"local"],[44,45,"boulevard"],[41,45,"local"],[42,46,"local"],[46,47,"local"],[43,47,"boulevard"],[47,48,"local"],[44,48,"local"],[48,49,"local"],[46,236,"local"],[236,50,"local"],[50,51,"local"],[47,51,"boulevard"],[48,52,"local"],[52,239,"local"],[239,53,"local"],[49,53,"local"],[54,55,"local"],[51,55,"boulevard"],[55,56,"local"],[52,159,"local"],[159,56,"local"],[56,57,"local"],[53,160,"local"],[160,57,"local"],[58,161,"local"],[161,59,"local"],[59,162,"local"],[162,60,"local"],[60,61,"local"],[62,163,"local"],[163,63,"local"],[59,164,"local"],[164,63,"local"],[63,165,"local"],[165,64,"local"],[60,64,"boulevard"],[64,65,"local"],[61,166,"local"],[166,65,"local"],[62,167,"local"],[167,66,"local"],[66,67,"boulevard"],[63,168,"local"],[168,67,"local"],[67,68,"boulevard"],[64,68,"boulevard"],[65,169,"local"],[169,69,"local"],[66,170,"local"],[170,70,"local"],[70,171,"local"],[171,71,"local"],[67,172,"local"],[172,71,"local"],[71,173,"local"],[173,72,"local"],[68,72,"boulevard"],[72,73,"local"],[69,174,"local"],[174,73,"local"],[74,75,"local"],[75,76,"local"],[76,242,"local"],[242,77,"local"],[242,243,"residential"],[243,244,"residential"],[74,175,"local"],[175,78,"local"],[78,79,"local"],[75,79,"boulevard"],[76,176,"local"],[176,80,"local"],[80,81,"local"],[77,177,"local"],[177,81,"local"],[78,178,"local"],[178,82,"local"],[82,83,"boulevard"],[79,83,"boulevard"],[83,84,"boulevard"],[80,179,"local"],[179,84,"local"],[84,85,"boulevard"],[81,180,"local"],[180,85,"local"],[82,181,"local"],[181,86,"local"],[86,87,"local"],[83,87,"boulevard"],[87,88,"local"],[88,89,"local"],[85,182,"local"],[182,89,"local"],[90,183,"local"],[183,91,"local"],[90,184,"local"],[184,92,"local"],[91,93,"boulevard"],[92,185,"local"],[185,94,"local"],[94,186,"local"],[186,95,"local"],[93,95,"boulevard"],[94,187,"local"],[187,96,"local"],[96,97,"boulevard"],[95,97,"boulevard"],[96,188,"local"],[188,98,"local"],[97,99,"boulevard"],[98,100,"local"],[100,189,"local"],[189,101,"local"],[99,101,"boulevard"],[100,102,"local"],[101,103,"boulevard"],[41,190,"local"],[190,3,"local"],[57,191,"boulevard"],[191,23,"boulevard"],[71,104,"boulevard"],[104,4,"boulevard"],[73,105,"boulevard"],[105,7,"boulevard"],[77,192,"scenic"],[192,106,"scenic"],[106,193,"scenic"],[193,38,"scenic"],[85,107,"boulevard"],[107,46,"boulevard"],[12,108,"bridge"],[108,109,"bridge"],[109,92,"bridge"],[22,110,"bridge"],[110,111,"bridge"],[111,96,"bridge"],[37,112,"bridge"],[112,113,"bridge"],[113,102,"bridge"],[74,194,"scenic"],[194,118,"scenic"],[118,195,"scenic"],[195,119,"scenic"],[119,196,"scenic"],[196,120,"scenic"],[120,197,"scenic"],[197,114,"scenic"],[114,198,"scenic"],[198,121,"scenic"],[121,199,"scenic"],[199,122,"scenic"],[122,200,"scenic"],[200,115,"scenic"],[115,201,"scenic"],[201,123,"scenic"],[123,202,"scenic"],[202,124,"scenic"],[124,203,"scenic"],[203,125,"scenic"],[125,77,"scenic"],[115,204,"scenic"],[204,126,"scenic"],[126,205,"scenic"],[205,127,"scenic"],[127,206,"scenic"],[206,58,"scenic"],[114,128,"highway"],[128,129,"highway"],[129,130,"highway"],[130,131,"highway"],[131,132,"highway"],[132,133,"highway"],[133,61,"highway"],[86,207,"scenic"],[207,134,"scenic"],[134,208,"scenic"],[208,135,"scenic"],[135,209,"scenic"],[209,116,"scenic"],[116,210,"scenic"],[210,136,"scenic"],[136,211,"scenic"],[211,137,"scenic"],[137,212,"scenic"],[212,138,"scenic"],[138,213,"scenic"],[213,117,"scenic"],[117,214,"scenic"],[214,139,"scenic"],[139,140,"scenic"],[140,33,"scenic"],[55,215,"scenic"],[215,141,"scenic"],[141,216,"scenic"],[216,142,"scenic"],[142,217,"scenic"],[217,117,"scenic"],[35,143,"keys"],[143,144,"keys"],[144,145,"keys"],[145,146,"keys"],[146,147,"keys"],[147,148,"keys"],[148,149,"keys"],[149,150,"keys"],[150,116,"keys"],[151,152,"local"],[41,153,"boulevard"],[153,151,"boulevard"],[152,154,"local"],[154,66,"local"],[118,245,"residential"],[245,246,"residential"],[246,247,"residential"],[247,248,"residential"],[248,249,"residential"],[249,245,"residential"],[120,250,"residential"],[250,251,"residential"],[251,252,"residential"],[252,253,"residential"],[253,254,"residential"],[254,250,"residential"],[115,255,"residential"],[255,256,"residential"],[256,257,"residential"],[257,258,"residential"],[258,259,"residential"],[259,255,"residential"],[119,249,"residential"],[121,258,"residential"],[4,10,"local"],[29,35,"local"],[49,260,"local"],[260,0,"local"],[0,261,"boulevard"],[261,262,"boulevard"],[262,13,"boulevard"],[104,263,"connector"],[263,264,"highway"],[264,105,"highway"],[105,265,"highway"],[265,266,"highway"],[266,267,"highway"],[267,61,"connector"],[57,268,"connector"],[268,269,"highway"],[269,28,"connector"]]};
 function rebuildCoastalWorld(){
  coastalWorldActive=true;edges.length=0;transitStops.length=0;transitEdges.length=0;freewayRampNodes.clear();motorwayJoins.clear();snowTunnelEdges.length=0;trailEdges.clear();ring.length=0;
- let ids=[],{p,e}=coastalWorldLayout; p=p.map(q=>q.slice());for(let [i,x,z] of [[128,-1170,-1780],[133,765,-1590],[265,1080,-750],[266,1110,-1050]])p[i]=[x,z];let oldAnchors=new Map([['-90,40',access],['-90,90',entrance],['-90,122',parkingEnd]]);
+ let ids=[],{p,e}=coastalWorldLayout; p=p.map(q=>q.slice());for(let [i,x,z] of [[128,-1170,-1780],[129,-775,-1805],[130,-344,-1775],[131,148,-1750],[132,554,-1695],[133,765,-1590],[265,1080,-750],[266,1110,-1050]])p[i]=[x,z];let oldAnchors=new Map([['-90,40',access],['-90,90',entrance],['-90,122',parkingEnd]]);
  let waterSegments=new Set(),bridgeNodes=new Set();
  for(let i=0;i<e.length;i++){let [a,b,k]=e[i],A=p[a],B=p[b];if(k==='bridge'||Array.from({length:25},(_,j)=>j/24).some(t=>waterGap(A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t)<9)){waterSegments.add(i);bridgeNodes.add(a);bridgeNodes.add(b);}}
  for(let i=0;i<p.length;i++){let [x,z]=p[i],y=bridgeNodes.has(i)?Math.max(6,naturalGround(x,z)):naturalGround(x,z),old=oldAnchors.get(x+','+z);if(old!==undefined){nodes[old].set(x,0,z);ids.push(old);}else ids.push(N(x,z,y));}
@@ -651,6 +651,9 @@ function rebuildCoastalWorld(){
  // v296: continuous controlled-access western motorway into the northern ridge.
  const northIds=[114,128,129,130,131,132,133,61].map(i=>ids[i]);
  const northHigh=edges.filter(q=>q.high&&northIds.includes(q.a)&&northIds.includes(q.b));
+ // Keep the tunnel approaches on an inland, gradual grade rather than dipping to the coast.
+ for(let [i,y] of [[128,76],[129,52],[130,32],[131,32],[132,42],[133,52]])nodes[ids[i]].y=y;
+ for(let q of northHigh)q.len=q.p.distanceTo(q.q);
  for(let q of edges)if(q.high&&!northHigh.includes(q)){q.high=false;q.roadClass='boulevard';q.motorwayConnector=false;q.organicBend=true;}
  const tunnel=northHigh.find(q=>q.a===ids[130]&&q.b===ids[131]||q.a===ids[131]&&q.b===ids[130]);
  if(tunnel){tunnel.skiTunnel=true;tunnel.northTunnel=true;tunnel.bridge=false;tunnel.riverBridge=false;snowTunnelEdges.push(tunnel);}
@@ -666,20 +669,20 @@ function rebuildCoastalWorld(){
   let old=edges.find(q=>q.high&&(q.a===a&&q.b===b||q.a===b&&q.b===a));if(old)edges.splice(edges.indexOf(old),1);
   const at=(u,v,y)=>point(C.x+d.x*u+n.x*v,C.z+d.z*u+n.z*v,y);
   const deck=u=>A.y+(B.y-A.y)*(.5+u/L);
-  let localY=Math.min(deck(0)-14,Math.max(-.1,naturalGround(C.x,C.z)));
+  let localY=Math.max(5.5,Math.min(deck(0)-11,Math.max(5.5,naturalGround(C.x,C.z))));
   let gap=35,positions=[-span-gap,-span,span,span+gap],m=positions.map(u=>at(u,0,deck(u)));
   for(let [u,v] of [[a,m[0]],[m[0],m[1]],[m[1],m[2]],[m[2],m[3]],[m[3],b]])main(u,v,true);
   let hubs=[];
   for(let sign of [1,-1]){
    let travel=d.clone().multiplyScalar(sign),exit=sign===1?m[0]:m[3],entry=sign===1?m[2]:m[1],ex=sign===1?positions[0]:positions[3],en=sign===1?positions[2]:positions[1];
    let h=at(0,sign*offset,localY);hubs.push(h);
-   let x1=at(ex+sign*44,sign*35,deck(ex)+(localY-deck(ex))*.19),x2=at(ex+sign*88,sign*70,deck(ex)+(localY-deck(ex))*.50);
-   let y1=at(en-sign*40,sign*35,deck(en)+(localY-deck(en))*.19),y2=at(en-sign*80,sign*70,deck(en)+(localY-deck(en))*.50);
+   let x1=at(ex+sign*48,sign*28,deck(ex)+(localY-deck(ex))*.20),x2=at(ex+sign*96,sign*52,deck(ex)+(localY-deck(ex))*.53);
+   let y1=at(en-sign*40,sign*28,deck(en)+(localY-deck(en))*.20),y2=at(en-sign*80,sign*52,deck(en)+(localY-deck(en))*.53);
    for(let [u,v] of [[exit,x1],[x1,x2],[x2,h]])slip(u,v,'exit',travel);
    for(let [u,v] of [[h,y2],[y2,y1],[y1,entry]])slip(u,v,'entry',travel);
    freewayRampNodes.add(exit);freewayRampNodes.add(entry);
   }
-  local(hubs[0],hubs[1],wet(nodes[hubs[0]],nodes[hubs[1]]));
+  local(hubs[0],hubs[1],wet(nodes[hubs[0]],nodes[hubs[1]]));edges.at(-1).underMotorway={deckNodes:[m[1],m[2]]};
   let h=hubs.slice().sort((u,v)=>len(nodes[u],nodes[anchor])-len(nodes[v],nodes[anchor]))[0],H=nodes[h],P=nodes[anchor];
   if(len(H,P)>190){let p=H.clone().lerp(P,.5),j=point(p.x,p.z,p.y);local(h,j,wet(H,p));local(j,anchor,wet(p,P));}else local(h,anchor,wet(H,P));
  }
@@ -688,8 +691,8 @@ function rebuildCoastalWorld(){
  local(ids[116],spine[0],wet(nodes[ids[116]],nodes[spine[0]]));
  for(let i=1;i<spine.length;i++){let a=spine[i-1],b=spine[i];if(i===2)diamond(a,b,ids[135],145,100);else if(i===4)diamond(a,b,ids[78],145,100);else main(a,b,wet(nodes[a],nodes[b])||i>=5);}
  main(spine.at(-1),ids[128],true);
- diamond(ids[129],ids[130],ids[127],127,100);
- diamond(ids[131],ids[132],ids[161],125,100);
+ diamond(ids[129],ids[130],ids[127],127,85);
+ diamond(ids[131],ids[132],ids[161],125,85);
  let end=point(825,-1505,nodes[ids[61]].y);main(ids[133],end,wet(nodes[ids[133]],nodes[end]));local(end,ids[61],wet(nodes[end],nodes[ids[61]]));
  let bad=roadIncidence().map((arms,id)=>({arms,id})).filter(({arms})=>arms.some(q=>q.high)&&arms.length>2&&!(arms.filter(q=>q.high).length===2&&arms.filter(q=>q.ramp).length===1&&arms.length===3));
  console.info('v296 controlled motorway audit',{bad:bad.length,connected:networkConnected(),high:edges.filter(q=>q.high).length,ramps:edges.filter(q=>q.ramp).length});
@@ -738,7 +741,37 @@ const LANE_GROWTH=1.10,ROAD_WIDEN=1.06*LANE_GROWTH;LANE_WIDTH=7.4*ROAD_WIDEN;for
 // Original mainland only. Keep existing road/node IDs; no eastern expansion is generated.
 // Smooth abrupt vertical changes before constructing pavement, retaining bridge and parking elevations.
  {let links=roadIncidence(),original=nodes.map(n=>n.y);for(let pass=0;pass<5;pass++){let next=nodes.map(n=>n.y);for(let i=0;i<nodes.length;i++){let es=links[i];if(es.length<2||es.some(e=>!e.newCoastalRoad||e.bridge||e.parking||e.ramp))continue;let sum=0,w=0;for(let e of es){let n=e.a===i?e.q:e.p,d=Math.max(30,Math.hypot(n.x-nodes[i].x,n.z-nodes[i].z)),weight=1/d;sum+=n.y*weight;w+=weight;}let change=(sum/w-nodes[i].y)*.40;next[i]=Math.max(original[i]-12,Math.min(original[i]+12,nodes[i].y+change));}nodes.forEach((n,i)=>n.y=next[i]);}}
- limitRoadGrades(edges,nodes.length+2);for(let e of edges)e.len=e.p.distanceTo(e.q);for(let b of transitStops)b.p.y=b.e.p.y+(b.e.q.y-b.e.p.y)*b.t;
+ limitRoadGrades(edges,nodes.length+2);
+ // Audit actual paved widths including slip-road offset. Protect bridges after grade smoothing.
+ function protectCoastalDecks(){
+  const active=edges.filter(e=>!e.parking&&!e.cloudRoad&&!e.dirt),floor=new Map(),wetEdges=[];
+  const raise=(id,h)=>floor.set(id,Math.max(floor.get(id)??-Infinity,h));
+  function endpoint(e,id){let p=nodes[id].clone();if(e.ramp&&freewayRampNodes.has(id)&&e.mergeHeading){let h=active.find(k=>k.high&&(k.a===id||k.b===id)),d=e.mergeHeading;p.addScaledVector(new T.Vector3(-d.z,0,d.x),(h?.w||0)/2+e.w/2-.2);}return p;}
+  for(let e of active){
+   let A=endpoint(e,e.a),B=endpoint(e,e.b),dx=B.x-A.x,dz=B.z-A.z,l=Math.hypot(dx,dz)||1,nx=-dz/l,nz=dx/l,wet=false;
+   let steps=Math.max(2,Math.ceil(l/9));
+   for(let i=0;i<=steps&&!wet;i++)for(let off of [0,-e.w/2-2.6,e.w/2+2.6]){
+    let t=i/steps;if(waterGap(A.x+dx*t+nx*off,A.z+dz*t+nz*off)<1){wet=true;break;}
+   }
+   if(wet&&!e.skiTunnel){e.bridge=true;e.riverBridge=true;wetEdges.push(e);raise(e.a,5.5);raise(e.b,5.5);}
+   if(e.skiTunnel){raise(e.a,22);raise(e.b,22);}
+  }
+  // Preserve the vertical difference between a diamond's collector and its through deck.
+  // An upward-only relaxation cannot pull a coastal bridge back below water.
+  for(let [id,h] of floor)nodes[id].y=Math.max(nodes[id].y,h);
+  for(let pass=0;pass<Math.min(100,nodes.length);pass++){
+   let change=false;
+   for(let e of active){
+    if(e.underMotorway){let h=(e.p.y+e.q.y)*.5+9.5;for(let id of e.underMotorway.deckNodes)if(nodes[id].y<h-.001){nodes[id].y=h;change=true;}}
+    let rise=Math.hypot(e.q.x-e.p.x,e.q.z-e.p.z)*(e.high?.065:.085);
+    if(e.p.y<e.q.y-rise-.001){e.p.y=e.q.y-rise;change=true;}
+    if(e.q.y<e.p.y-rise-.001){e.q.y=e.p.y-rise;change=true;}
+   }
+   if(!change)break;
+  }
+  console.info('v298 coastline audit',{wetBridges:wetEdges.length,lowestWetDeck:wetEdges.length?Math.min(...wetEdges.flatMap(e=>[e.p.y,e.q.y])):null,connected:networkConnected()});
+ }
+ protectCoastalDecks();for(let e of edges)e.len=e.p.distanceTo(e.q);for(let b of transitStops)b.p.y=b.e.p.y+(b.e.q.y-b.e.p.y)*b.t;
 // Real single-entry turnaround roundabouts at actual street ends. Preserve node and edge identities.
 var terminalRoundabouts=new Map();{
  let links=roadIncidence();for(let id=0;id<nodes.length;id++){let list=links[id];if(list.length!==1)continue;let e=list[0],p=nodes[id];if(!e.newCoastalRoad||e.parking||e.bridge||e.high||e.ramp||e.dirt||e.oneWay||e.len<40)continue;
@@ -1131,7 +1164,7 @@ const rainbowColors=[0xd76b7f,0xe6a26c,0xead487,0x86cfa5,0x78b6e9,0xa597d7];
 for(let e of rainbowRoads){let a=pavementStart(e),b=pavementEnd(e),band=e.w/6;for(let i=0;i<6;i++)strip(e,(i-2.5)*band,band+.025,rainbowColors[i],.176,a,b);}
 
 function buildSnowTunnel(e){
- const l=flat(e.p,e.q),a=Math.max(pavementStart(e),.045),b=Math.min(pavementEnd(e),.955);if(b<=a)return;
+ const l=flat(e.p,e.q),portal=Math.min(.045,12/Math.max(1,l)),a=Math.max(pavementStart(e),portal),b=Math.min(pavementEnd(e),1-portal);if(b<=a)return;
  const d=e.q.clone().sub(e.p).setY(0).normalize(),n=new T.Vector3(-d.z,0,d.x),r=e.w/2+3.1,wall=5.8,arch=5.5;
  const at=(t,x,y)=>{let p=e.p.clone().lerp(e.q,t).addScaledVector(n,x);p.y=roadDeckY(e,t)+y;return p;};const lightV=[],lightI=[];
  function ribbon(x0,y0,x1,y1,color,start=a,end=b){let v=[],ix=[],steps=Math.max(1,Math.ceil(l*(end-start)/8));for(let i=0;i<=steps;i++){let t=start+(end-start)*i/steps;for(let p of [at(t,x0,y0),at(t,x1,y1)])v.push(p.x,p.y,p.z);if(i){let j=2*i;ix.push(j-2,j,j-1,j-1,j,j+1);}}if(color===0xfff4d8){let offset=lightV.length/3;lightV.push(...v);lightI.push(...ix.map(i=>i+offset));}else batchRoad(v,ix,color);}
@@ -2752,7 +2785,7 @@ function refreshRoadFlow(now=performance.now()){
  for(let w of roadWorkSites){let parts=Math.max(1,Math.ceil(w.e.len/90)),k=Math.min(parts-1,Math.floor(w.start*parts)),key=edgeIds.get(w.e)+':'+w.dir+':'+k;if(!bins.has(key))bins.set(key,{e:w.e,dir:w.dir,k,parts,count:1,ratio:.45,slow:1});bins.get(key).incident=true;bins.get(key).roadWork=true;}for(let b of bins.values()){let ratio=b.ratio/b.count,level=b.incident?2:b.count>=2&&b.slow>=2&&ratio<.32?2:b.count>=2&&ratio<.62?1:0;let penalty=b.incident?4.5:level===2?2.8:level===1?1.65:1;let p=roadFlowIndex.get(b.e);if(!p){p={1:1,'-1':1};roadFlowIndex.set(b.e,p);}p[b.dir]=Math.max(p[b.dir],penalty);roadFlowSections.push({...b,level});}
 }
 function liveDelay(e,dir){refreshRoadFlow();let p=roadFlowIndex.get(e);return p?(dir?p[dir]:Math.max(p[1],p[-1])):1;}
-function regionalRoadCost(e,dir=0){let speed=trafficFreeSpeed(e,'bus');return e.len/speed*19*(e.high?.78:e.ramp?1.05:e.parking?2.5:e.dirt?2.2:1.30)*liveDelay(e,dir)*routeWeatherPenalty(e);}
+function motorwayPreference(e){return e.high?.60:e.ramp?.88:e.parking?1.8:e.dirt?1.65:e.roadClass==='boulevard'?1.12:1.30;}function regionalRoadCost(e,dir=0){let speed=trafficFreeSpeed(e,'bus');return e.len/speed*19*motorwayPreference(e)*liveDelay(e,dir)*routeWeatherPenalty(e);}
 // Live travel time in game seconds, measured by direction and congested section.
 function taxiFreeSeconds(e){return e.len/Math.max(4,speedLimit(e)*.6*.86)*(e.dirt?1.45:e.parking?1.25:1)*routeWeatherPenalty(e);}
 let taxiTrafficStamp=-Infinity,taxiTrafficBins=new Map();
@@ -2764,8 +2797,8 @@ function fastestTaxiPlan(from,to,excluded=null){if(!from||!to||!from.e||!to.e)re
  if(from.e===to.e&&from.dir===to.dir&&from.t<=to.t)return {path:[from],seconds:taxiEdgeSeconds(from.e,from.dir,from.t,to.t)};
  let ids=new Map(edges.map((e,i)=>[e,i])),key=k=>ids.get(k.e)+':'+k.dir,start={...from},sk='start',goal=key(to),dist=new Map([[sk,0]]),prev=new Map(),states=new Map([[sk,start]]),queue=[{k:sk,d:0}];
  while(queue.length){queue.sort((a,b)=>b.d-a.d);let q=queue.pop();if(q.d!==dist.get(q.k))continue;let u=states.get(q.k);
-  if(q.k===goal){let path=[];for(let k=q.k;k!==undefined;k=prev.get(k))path.unshift(states.get(k));return {path,seconds:q.d+taxiEdgeSeconds(to.e,to.dir,0,to.t)};}
-  let id=u.dir===1?u.e.b:u.e.a,roadCost=taxiEdgeSeconds(u.e,u.dir,q.k===sk?from.t:0,1);
+  if(q.k===goal){let path=[];for(let k=q.k;k!==undefined;k=prev.get(k))path.unshift(states.get(k));return {path,seconds:taxiPlanRemaining(path,from,to)};}
+  let id=u.dir===1?u.e.b:u.e.a,roadCost=taxiEdgeSeconds(u.e,u.dir,q.k===sk?from.t:0,1)*motorwayPreference(u.e);
   for(let v of outgoing(id,false)){if(v.e===excluded||v.e===u.e&&adj[id].length>1||!freewayMovement(u.e,u.dir,id,v))continue;let k=key(v),d=q.d+roadCost+taxiTurnSeconds(u.e,u.dir,v.e,v.dir,id);if(d>=(dist.get(k)??Infinity))continue;dist.set(k,d);prev.set(k,q.k);states.set(k,v);queue.push({k,d});}
  }return null;
 }
@@ -5019,7 +5052,7 @@ setInterval(cloudSave,5000);setInterval(liveHeartbeat,15000);document.addEventLi
 (async()=>{try{const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm');sb=createClient('https://pzxupuryrjgbboldfrna.supabase.co','sb_publishable_DfP264XeZ6SIO2zlyLZOVg_HtMk0a_h',{auth:{storage:sessionStorageAdapter,persistSession:true}});sb.auth.onAuthStateChange((event,session)=>{if(session&&event==='TOKEN_REFRESHED')setTimeout(()=>sb.realtime.setAuth(session.access_token),0);});const {data}=await sb.auth.getSession();if(data.session)await joinOnline(data.session);else statusOnline('Log in to see other players');}catch(e){statusOnline('Offline — account unavailable');}})();
 
 
-const liveVersion='2026-11-30-live-297';
+const liveVersion='2026-11-30-live-298';
 // Account-scoped, local-first checkpoint: committed before the page reloads.
 const resumeKey='taxi-live-resume',resumeBackupKey=()=>resumeKey+':'+onlineUser?.id;
 let resumeRestoring=false,resumeFailed=false,lastResumeCheckpoint=0;
