@@ -684,16 +684,22 @@ function rebuildCoastalWorld(){
   }
   local(hubs[0],hubs[1],wet(nodes[hubs[0]],nodes[hubs[1]]));edges.at(-1).underMotorway={deckNodes:[m[1],m[2]]};
   let h=hubs.slice().sort((u,v)=>len(nodes[u],nodes[anchor])-len(nodes[v],nodes[anchor]))[0],H=nodes[h],P=nodes[anchor];
-  if(len(H,P)>190){let p=H.clone().lerp(P,.5),j=point(p.x,p.z,p.y);local(h,j,wet(H,p));local(j,anchor,wet(p,P));}else local(h,anchor,wet(H,P));
+  // Connect directly to the existing street graph; avoid a collector running along an existing street.
+  let localIds=new Set(edges.filter(q=>!q.high&&!q.ramp&&!q.interchangeCollector&&!q.parking).flatMap(q=>[q.a,q.b]));
+  function connectionScore(id){let P=nodes[id],distance=len(H,P);if(distance<35||distance>400)return Infinity;let dx=P.x-H.x,dz=P.z-H.z,l2=dx*dx+dz*dz,penalty=0;
+   for(let q of edges){if(q.a===id||q.b===id||q.a===h||q.b===h||q.high)continue;let ax=q.q.x-q.p.x,az=q.q.z-q.p.z,k2=ax*ax+az*az||1;for(let t of [.15,.30,.45,.60,.75,.90]){let x=H.x+t*dx,z=H.z+t*dz,u=Math.max(0,Math.min(1,((x-q.p.x)*ax+(z-q.p.z)*az)/k2)),d=Math.hypot(x-q.p.x-u*ax,z-q.p.z-u*az),y=H.y+(P.y-H.y)*t,yy=q.p.y+(q.q.y-q.p.y)*u;if(d<16&&Math.abs(y-yy)<9)penalty+=55;}
+   }return distance+penalty+(id===anchor?0:18);}
+  let best=[...localIds].map(id=>({id,c:connectionScore(id)})).sort((a,b)=>a.c-b.c)[0];if(best&&Number.isFinite(best.c))anchor=best.id;
+  P=nodes[anchor];if(len(H,P)>190){let p=H.clone().lerp(P,.5),j=point(p.x,p.z,p.y);local(h,j,wet(H,p));local(j,anchor,wet(p,P));}else local(h,anchor,wet(H,P));
  }
  for(let q of northHigh.filter(q=>q.a===ids[114]||q.b===ids[114]||q.a===ids[61]||q.b===ids[61]))edges.splice(edges.indexOf(q),1);
- const spine=[[-1460,1200],[-1600,1000],[-1950,400],[-2070,120],[-2070,-550],[-2010,-850],[-1910,-1120],[-1740,-1420],[-1510,-1640]].map(([x,z])=>point(x,z,Math.max(16,naturalGround(x,z)+14)));
- local(ids[116],spine[0],wet(nodes[ids[116]],nodes[spine[0]]));
+ const spine=[[-1525,1025],[-1600,1000],[-1950,400],[-2070,120],[-2070,-550],[-2010,-850],[-1910,-1120],[-1740,-1420],[-1510,-1640]].map(([x,z])=>point(x,z,Math.max(16,naturalGround(x,z)+14)));
+ local(ids[116],spine[0],wet(nodes[ids[116]],nodes[spine[0]]));Object.assign(edges.at(-1),{lanes:2,motorwayConnector:true,roadClass:'connector',motorwayApproach:true});
  for(let i=1;i<spine.length;i++){let a=spine[i-1],b=spine[i];if(i===2)diamond(a,b,ids[135],145,100);else if(i===4)diamond(a,b,ids[78],145,100);else main(a,b,wet(nodes[a],nodes[b])||i>=5);}
  main(spine.at(-1),ids[128],true);
  diamond(ids[129],ids[130],ids[127],127,85);
  diamond(ids[131],ids[132],ids[161],125,85);
- let end=point(825,-1505,nodes[ids[61]].y);main(ids[133],end,wet(nodes[ids[133]],nodes[end]));local(end,ids[61],wet(nodes[end],nodes[ids[61]]));
+ let end=point(825,-1505,nodes[ids[61]].y);main(ids[133],end,wet(nodes[ids[133]],nodes[end]));local(end,ids[61],wet(nodes[end],nodes[ids[61]]));Object.assign(edges.at(-1),{lanes:2,motorwayConnector:true,roadClass:'connector',motorwayApproach:true});
  let bad=roadIncidence().map((arms,id)=>({arms,id})).filter(({arms})=>arms.some(q=>q.high)&&arms.length>2&&!(arms.filter(q=>q.high).length===2&&arms.filter(q=>q.ramp).length===1&&arms.length===3));
  console.info('v296 controlled motorway audit',{bad:bad.length,connected:networkConnected(),high:edges.filter(q=>q.high).length,ramps:edges.filter(q=>q.ramp).length});
  // Unused legacy node IDs must never become taxi or bus destinations.
@@ -976,9 +982,23 @@ function buildMotorwaySurface(e){let [a,b]=motorwayRange(e);if(b<=a)return;let l
  if(last){let j=i*2;ix.push(j-2,j,j-1,j-1,j,j+1);addMotorwayTriangle(last[0],p,last[1]);addMotorwayTriangle(last[1],p,q);}last=[p,q];}batchRoad(v,ix,0x42474d);
 
 }
-function paintMotorwayDetails(e){let [a,b]=motorwayRange(e),l=motorwayCenter(e,0).distanceTo(motorwayCenter(e,1));if(b<=a||l<.1)return;
+// Pave the exact merge/diverge trajectories, including the part between the highway and slip road.
+ function buildMotorwayMergeDeck(id){
+  if(!freewayRampNodes.has(id))return;
+  let ramp=adj[id].find(e=>e.ramp),high=adj[id].filter(e=>e.high);if(!ramp||high.length!==2)return;
+  const exiting=ramp.ramp==='exit',rd=ramp.a===id?1:-1;
+  for(let e of high){let hd=exiting?(e.b===id?1:-1):(e.a===id?1:-1),travel=(hd===1?e.q.clone().sub(e.p):e.p.clone().sub(e.q)).setY(0).normalize(),m=ramp.mergeHeading;if(!m||travel.x*m.x+travel.z*m.z<.7)continue;
+   let a=exiting?e:ramp,b=exiting?ramp:e,ad=exiting?hd:-rd,bd=exiting?rd:hd;
+   let curve=junctionCurve(a,ad,0,b,bd,0,id),length=curve.getLength(),count=Math.max(8,Math.ceil(length/1.2)),v=[],ix=[],last=null;
+   let wa=(a.ramp?a.w:a.w/(2*a.lanes))/2+.45,wb=(b.ramp?b.w:b.w/(2*b.lanes))/2+.45;
+   for(let i=0;i<=count;i++){let t=i/count,p=curve.getPoint(t),d=curve.getTangent(t).setY(0).normalize(),normal=new T.Vector3(-d.z,0,d.x),w=T.MathUtils.lerp(wa,wb,t),l=p.clone().addScaledVector(normal,-w),r=p.clone().addScaledVector(normal,w);
+    v.push(l.x,l.y+.165,l.z,r.x,r.y+.165,r.z);if(last){let j=i*2;ix.push(j-2,j,j-1,j-1,j,j+1);addMotorwayTriangle(last[0],l,last[1]);addMotorwayTriangle(last[1],l,r);}last=[l,r];
+   }batchRoad(v,ix,0x42474d);
+  }
+ }
+ function paintMotorwayDetails(e){let [a,b]=motorwayRange(e),l=motorwayCenter(e,0).distanceTo(motorwayCenter(e,1));if(b<=a||l<.1)return;
  function line(offset,width,solid=false,filter=()=>true){let step=solid?2:9,ink=solid?2:4.5;for(let d=a*l;d<b*l;d+=step){let t=d/l,u=Math.min(b,(d+ink)/l);if(u<=t||!filter((t+u)/2))continue;let v=[];for(let f of [t,u])for(let side of [-1,1]){let p=motorwayPoint(e,f,offset(f)+side*width/2);v.push(p.x,p.y+.235,p.z);}batchRoad(v,[0,2,1,1,2,3],white);}}
- for(let side of [-1,1]){line(t=>side*(widthAt(e,t)/2+auxiliaryExtent(e,t,side)-.4),.22,true);if(e.high){line(t=>side*(widthAt(e,t)/2-.2),.23,false,t=>auxiliaryExtent(e,t,side)>1.6);for(let k=1;k<e.lanes;k++)line(t=>side*widthAt(e,t)*k/(2*e.lanes),.24);}}
+ for(let side of [-1,1]){line(t=>side*(widthAt(e,t)/2+auxiliaryExtent(e,t,side)-.4),.22,true,t=>!amenityOpening(e,t,side));if(e.high){line(t=>side*(widthAt(e,t)/2-.2),.23,false,t=>auxiliaryExtent(e,t,side)>1.6);for(let k=1;k<e.lanes;k++)line(t=>side*widthAt(e,t)*k/(2*e.lanes),.24);}}
  if(e.high){line(()=>-.19,.15,true);line(()=>.19,.15,true);}
 }
 
@@ -1018,15 +1038,15 @@ function joint(id,r,c,lift){if(internalMotorway(id))return;let data=junctionShap
 // Road geometry is immutable during normal play. Cache exact junction setbacks after construction.
 let runtimeRoadCache=false;const runtimeMouthCache=new WeakMap();
 function mouth(e,id){if(!runtimeRoadCache)return calculateMouth(e,id);let memo=runtimeMouthCache.get(e);if(!memo){memo=new Map();runtimeMouthCache.set(e,memo);}if(memo.has(id))return memo.get(id);let value=calculateMouth(e,id);memo.set(id,value);return value;}
-function calculateMouth(e,id){let terminal=terminalRoundabouts?.get(id);if(terminal?.e===e)return terminal.mouth;if(adj[id].length<2)return 0; if(adj[id].length===2){if(motorwayBend(id)){let desert=adj[id].some(k=>k.desertSmooth);return Math.min(flat(e.p,e.q)*(desert?.43:.36),Math.max(desert?23:12,...adj[id].map(k=>k.w*(desert?.95:.65))));}if(transitBend(id))return Math.min(flat(e.p,e.q)*(adj[id].every(k=>k.snowClimb)?.42:.38),Math.max(adj[id].every(k=>k.snowClimb)?36:22,...adj[id].map(k=>k.w*1.25)));return Math.min(flat(e.p,e.q)*.3,Math.max(5,...adj[id].map(k=>k.w/2)));}let w=Math.max(...adj[id].map(k=>k.w)),l=flat(e.p,e.q);if(!e.newCoastalRoad||adj[id].some(k=>k.high||k.ramp||k.parking||k.bridge))return Math.min(l*.39,w/2+5);let d=(e.a===id?e.q:e.p).clone().sub(nodes[id]).setY(0).normalize(),minAngle=Math.min(...adj[id].filter(k=>k!==e).map(k=>d.angleTo((k.a===id?k.q:k.p).clone().sub(nodes[id]).setY(0).normalize()))),desired=w/2+10+Math.max(0,1.35-minAngle)*8,cap=l*.39;if(e.busBay){let b=e.busBay;cap=Math.min(cap,Math.max(w/2+5,(e.a===id?b.t:1-b.t)*l-48));}if(e.taxiBay){let b=e.taxiBay;cap=Math.min(cap,Math.max(w/2+5,(e.a===id?b.f:1-b.f)*l-37));}return Math.min(cap,desired);}
+function calculateMouth(e,id){if(internalMotorway(id)){if(freewayRampNodes.has(id))return Math.min(flat(e.p,e.q)*.34,e.ramp?18:24);return Math.min(flat(e.p,e.q)*.28,18);}let terminal=terminalRoundabouts?.get(id);if(terminal?.e===e)return terminal.mouth;if(adj[id].length<2)return 0; if(adj[id].length===2){if(motorwayBend(id)){let desert=adj[id].some(k=>k.desertSmooth);return Math.min(flat(e.p,e.q)*(desert?.43:.36),Math.max(desert?23:12,...adj[id].map(k=>k.w*(desert?.95:.65))));}if(transitBend(id))return Math.min(flat(e.p,e.q)*(adj[id].every(k=>k.snowClimb)?.42:.38),Math.max(adj[id].every(k=>k.snowClimb)?36:22,...adj[id].map(k=>k.w*1.25)));return Math.min(flat(e.p,e.q)*.3,Math.max(5,...adj[id].map(k=>k.w/2)));}let w=Math.max(...adj[id].map(k=>k.w)),l=flat(e.p,e.q);if(!e.newCoastalRoad||adj[id].some(k=>k.high||k.ramp||k.parking||k.bridge))return Math.min(l*.39,w/2+5);let d=(e.a===id?e.q:e.p).clone().sub(nodes[id]).setY(0).normalize(),minAngle=Math.min(...adj[id].filter(k=>k!==e).map(k=>d.angleTo((k.a===id?k.q:k.p).clone().sub(nodes[id]).setY(0).normalize()))),desired=w/2+10+Math.max(0,1.35-minAngle)*8,cap=l*.39;if(e.busBay){let b=e.busBay;cap=Math.min(cap,Math.max(w/2+5,(e.a===id?b.t:1-b.t)*l-48));}if(e.taxiBay){let b=e.taxiBay;cap=Math.min(cap,Math.max(w/2+5,(e.a===id?b.f:1-b.f)*l-37));}return Math.min(cap,desired);}
 // Connect adjacent road mouths with curved curb corners, rather than isolated strips.
 // Only build raised sidewalk triangles outside the paved road footprint.
 const junctionPadMemo=new Map();function junctionSearchPad(id){if(runtimeRoadCache&&junctionPadMemo.has(id))return junctionPadMemo.get(id);let pad=Math.max(10,...adj[id].map(e=>mouth(e,id)+e.w/2+12));if(runtimeRoadCache)junctionPadMemo.set(id,pad);return pad;}
 let footprintGrid=null,junctionGrid=null;function initFootprintGrid(){footprintGrid=new Map();junctionGrid=new Map();for(let e of edges){let pad=e.w/2+12;spatialAdd(footprintGrid,e,Math.min(e.p.x,e.q.x)-pad,Math.max(e.p.x,e.q.x)+pad,Math.min(e.p.z,e.q.z)-pad,Math.max(e.p.z,e.q.z)+pad);}for(let id=0;id<nodes.length;id++){if(adj[id].length<2||ringSet.has(id)||internalMotorway(id))continue;let p=nodes[id],pad=junctionSearchPad(id);spatialAdd(junctionGrid,id,p.x-pad,p.x+pad,p.z-pad,p.z+pad);}}function roadFootprint(x,z,y,margin=.35){let access=parkingDrivewayAt(x,z,margin);if(access&&Math.abs(y-access.y)<2)return true;if(terminalCircleAt(x,z,y,margin))return true;let motorway=goldenRoadHeight(x,z,margin);if(motorway!==null&&Math.abs(y-motorway)<2.5)return true;let rr=Math.hypot(x-40,z-40);if(ringSet.size&&Math.abs(y)<6&&rr>=27.5-margin&&rr<=42.5+margin)return true;let mh=motorwayHeightAt(x,z,y);if(mh!==null&&Math.abs(mh-y)<2.5)return true;if(!footprintGrid)initFootprintGrid();for(let e of spatialAt(footprintGrid,x,z)){if(e.high||e.ramp)continue;let dx=e.q.x-e.p.x,dz=e.q.z-e.p.z,l2=dx*dx+dz*dz;if(l2<.001)continue;let raw=((x-e.p.x)*dx+(z-e.p.z)*dz)/l2,l=Math.sqrt(l2),a=e.dirt||e.oneWay||ringSet.has(e.a)?0:mouth(e,e.a)/l,b=e.dirt||e.oneWay||ringSet.has(e.b)?1:1-mouth(e,e.b)/l;if(raw<a-margin/l||raw>b+margin/l)continue;let t=T.MathUtils.clamp(raw,0,1),yy=roadDeckY(e,t);if(Math.abs(yy-y)>2)continue;let lateral=(dx*(z-e.p.z)-dz*(x-e.p.x))/l;if(Math.abs(lateral)<widthAt(e,t)/2+bayExtent(e,t,Math.sign(lateral))+margin)return true;}
-for(let id of spatialAt(junctionGrid,x,z)){if(Math.abs(nodes[id].y-y)>8)continue;let max=junctionSearchPad(id);if(Math.abs(nodes[id].x-x)>max||Math.abs(nodes[id].z-z)>max)continue;let poly=junctionShape(id).poly,inside=false,min=Infinity;for(let i=0,j=poly.length-1;i<poly.length;j=i++){let a=poly[i],b=poly[j];if((a.z>z)!==(b.z>z)&&x<(b.x-a.x)*(z-a.z)/(b.z-a.z)+a.x)inside=!inside;let dx=b.x-a.x,dz=b.z-a.z,t=T.MathUtils.clamp(((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz||1),0,1);let ex=x-a.x-t*dx,ez=z-a.z-t*dz;min=Math.min(min,ex*ex+ez*ez);}if(inside&&(margin>=0||min>=margin*margin)||margin>0&&min<margin*margin)return true;}
+for(let id of spatialAt(junctionGrid,x,z)){if(Math.abs(nodes[id].y-y)>8)continue;let jy=junctionHeightAt(id,x,z);if(jy!==null&&Math.abs(jy-y)>2.5)continue;let max=junctionSearchPad(id);if(Math.abs(nodes[id].x-x)>max||Math.abs(nodes[id].z-z)>max)continue;let poly=junctionShape(id).poly,inside=false,min=Infinity;for(let i=0,j=poly.length-1;i<poly.length;j=i++){let a=poly[i],b=poly[j];if((a.z>z)!==(b.z>z)&&x<(b.x-a.x)*(z-a.z)/(b.z-a.z)+a.x)inside=!inside;let dx=b.x-a.x,dz=b.z-a.z,t=T.MathUtils.clamp(((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz||1),0,1);let ex=x-a.x-t*dx,ez=z-a.z-t*dz;min=Math.min(min,ex*ex+ez*ez);}if(inside&&(margin>=0||min>=margin*margin)||margin>0&&min<margin*margin)return true;}
 return false;}
 function edgePaint(e,side){let l=flat(e.p,e.q),n=Math.ceil(l/2);for(let i=0;i<n;i++){let a=Math.max(i/n,mouth(e,e.a)/l),b=Math.min((i+1)/n,1-mouth(e,e.b)/l);if(b<=a)continue;let t=(a+b)/2;let p=e.p.clone().lerp(e.q,t),d=e.q.clone().sub(e.p).setY(0).normalize();if(bayExtent(e,t,side)>.05&&Math.floor(t*l/3)%2)continue;p.addScaledVector(new T.Vector3(-d.z,0,d.x),side*(e.w/2-.45)*taper(e,t));if(!footprintGrid)initFootprintGrid();let blocked=spatialAt(footprintGrid,p.x,p.z).some(k=>{if(k===e)return false;let dx=k.q.x-k.p.x,dz=k.q.z-k.p.z,u=T.MathUtils.clamp(((p.x-k.p.x)*dx+(p.z-k.p.z)*dz)/(dx*dx+dz*dz||1),0,1);return Math.abs(p.y-T.MathUtils.lerp(k.p.y,k.q.y,u))<2&&Math.hypot(p.x-k.p.x-dx*u,p.z-k.p.z-dz*u)<k.w*taper(k,u)/2-.6;});if(!blocked)strip(e,side*(e.w/2-.45),.24,white,.21,a,b);}}
-function junctionCurve(a,ad,ai,b,bd,bi,id){let ar=Math.min(.4,mouth(a,id)/a.len),br=Math.min(.4,mouth(b,id)/b.len),A=lane(a,ad,1-ar,ai),B=lane(b,bd,br,bi),reach=Math.min(A.p.distanceTo(B.p)*.48,30);let circle=terminalRoundabouts?.get(id);if(circle&&a===b)return terminalRoundCurve(A,B,circle);if(transitBend(id)||((a.busOnly||a.transitLane)&&(b.busOnly||b.transitLane)))return bendLaneCurve(A,B,id);return new T.CubicBezierCurve3(A.p,A.p.clone().addScaledVector(A.d,reach),B.p.clone().addScaledVector(B.d,-reach),B.p);}
+function junctionCurve(a,ad,ai,b,bd,bi,id){let ar=Math.min(.4,mouth(a,id)/a.len),br=Math.min(.4,mouth(b,id)/b.len),A=lane(a,ad,1-ar,ai),B=lane(b,bd,br,bi),reach=Math.min(A.p.distanceTo(B.p)*.48,30);if(freewayRampNodes.has(id)&&(a.ramp||b.ramp))return new T.CubicBezierCurve3(A.p,A.p.clone().addScaledVector(A.d,reach),B.p.clone().addScaledVector(B.d,-reach),B.p);let circle=terminalRoundabouts?.get(id);if(circle&&a===b)return terminalRoundCurve(A,B,circle);if(transitBend(id)||((a.busOnly||a.transitLane)&&(b.busOnly||b.transitLane)))return bendLaneCurve(A,B,id);return new T.CubicBezierCurve3(A.p,A.p.clone().addScaledVector(A.d,reach),B.p.clone().addScaledVector(B.d,-reach),B.p);}
 function laneMoves(e,dir,id,index){let d=lane(e,dir,1).d,n=endLanes(e,id),all=outgoing(id).filter(k=>k.e!==e&&!k.e.dirt&&!k.e.parking&&freewayMovement(e,dir,id,k)).map(k=>{let v=lane(k.e,k.dir,0).d,angle=d.angleTo(v),cross=d.clone().cross(v).y;return {...k,angle,turn:angle<.48?0:cross<0?1:-1};});index=Math.min(index,n-1);if(freewayRampNodes.has(id))return all.filter(k=>!k.e.ramp||index===0).map(k=>({...k,turn:k.e.ramp?1:0,li:e.ramp||k.e.ramp?0:Math.min(index,endLanes(k.e,id)-1)}));let valid=all.filter(k=>k.turn===0||n===1||k.turn===1&&(index===0||e.transitLane&&index===1)||k.turn===-1&&index===n-1);if(!valid.length&&all.length&&adj[id].length===2)valid=[all.slice().sort((a,b)=>a.angle-b.angle)[0]];return valid.filter(k=>!freewayRampNodes.has(id)||!k.e.ramp||index===0).map(k=>({...k,li:e.ramp&&freewayRampNodes.has(id)||k.e.ramp?0:k.turn===1?(k.e.transitLane&&index>0?1:0):k.turn===-1?endLanes(k.e,id)-1:Math.min(index,endLanes(k.e,id)-1)}));}
 // Directed lane boundaries are shared by GPS, dashboard and painted intersection guides.
 function laneBorderWidths(e,dir,t,index){let f=dir===1?t:1-t,w=widthAt(e,f),n=e.lanes||1,half=e.w/((e.oneWay||e.flowDir?1:2)*n*2),off=laneOffset(e,index,f);if(e.ramp)return {left:Math.max(.1,w/2-.45),right:Math.max(.1,w/2-.45)};return {left:Math.max(.1,Math.min(half,off+(e.oneWay||e.flowDir?w/2:0))),right:Math.max(.1,Math.min(half,w/2-off-.45))};}
@@ -1086,9 +1106,9 @@ function motorwayAmenity(e){return !!(e.high||e.ramp||e.motorwayConnector||e.sno
 function amenityPoint(e,t,side,offset=0){return e.high||e.ramp?motorwayPoint(e,t,motorwayBounds(e,t)[side<0?0:1]+side*offset):walkEdge(e,t,side,offset);}
 function amenityRange(e){return e.high||e.ramp?motorwayRange(e):[pavementStart(e),pavementEnd(e)];}
 function amenityOpening(e,t,side){
- let l=flat(e.p,e.q);
+ let l=flat(e.p,e.q);if(e.motorwayApproach&&(t*l<28||(1-t)*l<28))return true;
  for(let id of [e.a,e.b]){
-  let distance=(id===e.a?t:1-t)*l;if(distance>52||!freewayRampNodes.has(id))continue;
+  let distance=(id===e.a?t:1-t)*l;if(distance>76||!freewayRampNodes.has(id))continue;
   if(e.ramp)return true;
   let ramp=adj[id].find(k=>k.ramp);if(!ramp)continue;
   let d=e.q.clone().sub(e.p).setY(0).normalize(),n=new T.Vector3(-d.z,0,d.x),m=ramp.mergeHeading;
@@ -1105,21 +1125,22 @@ const dashBarrierSegments=[];function roadsideBarrier(points){
  }
  if(ix.length)batchRoad(rail,ix,0x939da4);if(pi.length)batchRoad(posts,pi,0x69747e);
 }
+function clearMotorwayFurniture(p){for(let dx of [-.65,0,.65])for(let dz of [-.65,0,.65])if(roadFootprint(p.x+dx,p.z+dz,p.y,.45))return false;return true;}
 function buildMotorwayAmenities(e){
  let [a,b]=amenityRange(e);if(b<=a)return;
  let l=flat(e.p,e.q),count=Math.max(2,Math.ceil((b-a)*l/2.5));
  for(let side of [-1,1]){
   let inside=[],outside=[],fence=[];
-  const flush=()=>{if(inside.length>1){if(e.high||e.ramp){let v=[],ix=[];for(let j=0;j<inside.length;j++){for(let p of [inside[j],outside[j]])v.push(p.x,p.y+.146,p.z);if(j){let k=j*2;ix.push(k-2,k,k-1,k-1,k,k+1);}}batchRoad(v,ix,0x50565b);}else sidewalkRibbon(inside,outside);roadsideBarrier(fence);}inside=[];outside=[];fence=[];};
+  const flush=()=>{if(inside.length>1){if(e.high||e.ramp||e.motorwayApproach){let v=[],ix=[];for(let j=0;j<inside.length;j++){for(let p of [inside[j],outside[j]])v.push(p.x,p.y+.146,p.z);if(j){let k=j*2;ix.push(k-2,k,k-1,k-1,k,k+1);}}batchRoad(v,ix,0x50565b);}else sidewalkRibbon(inside,outside);roadsideBarrier(fence);}inside=[];outside=[];fence=[];};
   for(let i=0;i<=count;i++){let t=a+(b-a)*i/count,p=amenityPoint(e,t,side),q=amenityPoint(e,t,side,2.6),f=amenityPoint(e,t,side,2.42);
-   if(amenityOpening(e,t,side)||roadFootprint(f.x,f.z,f.y,.4)||roadFootprint(q.x,q.z,q.y,.4)){flush();continue;}
-   if(fence.length){let prev=fence.at(-1),mid=prev.clone().lerp(f,.5);if(roadFootprint(mid.x,mid.z,mid.y,.35))flush();}
+   if(amenityOpening(e,t,side)||!clearMotorwayFurniture(f)||!clearMotorwayFurniture(q)){flush();continue;}
+   if(fence.length){let prev=fence.at(-1),mid=prev.clone().lerp(f,.5);if(!clearMotorwayFurniture(mid))flush();}
    inside.push(p);outside.push(q);fence.push(f);
   }flush();
  }
 }
 function buildSidewalk(e){if(e.skiTunnel)return;if(motorwayAmenity(e)){buildMotorwayAmenities(e);return;}if(e.bridge||e.dirt||e.oneWay||e.parking)return;let l=flat(e.p,e.q),a=mouth(e,e.a)/l,b=1-mouth(e,e.b)/l;if(b<=a)return;for(let side of [-1,1]){let p=[],q=[],steps=Math.max(1,Math.ceil((b-a)*l/1.5));for(let i=0;i<=steps;i++){let t=T.MathUtils.lerp(a,b,i/steps);p.push(walkEdge(e,t,side));q.push(walkEdge(e,t,side,walkWidth(e)));}sidewalkRibbon(p,q);}}
-function curbCorners(id){if(ringSet.has(id)||internalMotorway(id))return;for(let {a,b,pts} of junctionShape(id).corners){let outer=[];for(let i=0;i<pts.length;i++){let p=pts[i],d=pts[Math.min(i+1,pts.length-1)].clone().sub(pts[Math.max(0,i-1)]).setY(0).normalize(),n=new T.Vector3(d.z,0,-d.x);if(i===0)n=a.n.clone();if(i===pts.length-1)n=b.n.clone().negate();let q=p.clone().addScaledVector(n,1.4),other=p.clone().addScaledVector(n,-1.4);if(roadFootprint(q.x,q.z,q.y,.08)&&!roadFootprint(other.x,other.z,other.y,.08))n.negate();let t=i/Math.max(1,pts.length-1),wa=motorwayAmenity(a.e)||a.e.bridge?2.6:walkWidth(a.e),wb=motorwayAmenity(b.e)||b.e.bridge?2.6:walkWidth(b.e);outer.push(p.clone().addScaledVector(n,T.MathUtils.lerp(wa,wb,smooth(t))));}sidewalkRibbon(pts,outer);if(adj[id].length>=2&&motorwayAmenity(a.e)&&motorwayAmenity(b.e)&&!freewayRampNodes.has(id)){let run=[];for(let p of outer){if(roadFootprint(p.x,p.z,p.y,.4)){roadsideBarrier(run);run=[];}else run.push(p);}roadsideBarrier(run);}}}
+function curbCorners(id){if(ringSet.has(id)||internalMotorway(id)||adj[id].some(e=>e.high||e.ramp||e.motorwayApproach))return;for(let {a,b,pts} of junctionShape(id).corners){let outer=[];for(let i=0;i<pts.length;i++){let p=pts[i],d=pts[Math.min(i+1,pts.length-1)].clone().sub(pts[Math.max(0,i-1)]).setY(0).normalize(),n=new T.Vector3(d.z,0,-d.x);if(i===0)n=a.n.clone();if(i===pts.length-1)n=b.n.clone().negate();let q=p.clone().addScaledVector(n,1.4),other=p.clone().addScaledVector(n,-1.4);if(roadFootprint(q.x,q.z,q.y,.08)&&!roadFootprint(other.x,other.z,other.y,.08))n.negate();let t=i/Math.max(1,pts.length-1),wa=motorwayAmenity(a.e)||a.e.bridge?2.6:walkWidth(a.e),wb=motorwayAmenity(b.e)||b.e.bridge?2.6:walkWidth(b.e);outer.push(p.clone().addScaledVector(n,T.MathUtils.lerp(wa,wb,smooth(t))));}sidewalkRibbon(pts,outer);if(adj[id].length>=2&&motorwayAmenity(a.e)&&motorwayAmenity(b.e)&&!freewayRampNodes.has(id)){let run=[];for(let p of outer){if(roadFootprint(p.x,p.z,p.y,.4)){roadsideBarrier(run);run=[];}else run.push(p);}roadsideBarrier(run);}}}
 function laneOffset(e,index=0,t=.5){let n=e.lanes||1,w=widthAt(e,t),lw=e.flowDir?e.w/n:e.w/(2*n);return e.oneWay?0:e.widthProfiles?Math.min(w/2-lw/2,Math.max(lw/2,(n-Math.min(n-1,index)-.5)*lw)):e.w/2-(Math.min(n-1,index)+.5)*lw;}
 function roadPaintArrow(e,t,dir,index=0,turn=0){
  let d=e.q.clone().sub(e.p).setY(0).normalize().multiplyScalar(dir),n=new T.Vector3(-d.z,0,d.x),p=e.p.clone().lerp(e.q,t).addScaledVector(n,laneOffset(e,index,t)),turns=Array.isArray(turn)?turn:[turn];if(t*flat(e.p,e.q)<3.5||(1-t)*flat(e.p,e.q)<3.5)return;
@@ -1133,7 +1154,7 @@ function roadPaintArrow(e,t,dir,index=0,turn=0){
 function laneTurn(e,id,index){let dir=e.b===id?1:-1;let incoming=e.q.clone().sub(e.p).setY(0).normalize().multiplyScalar(dir),n=endLanes(e,id),turns=[];for(let other of adj[id]){if(other===e||other.dirt||other.parking)continue;let out=other.a===id?1:-1;if(other.oneWay&&out!==1||other.flowDir&&other.flowDir!==out)continue;let d=other.q.clone().sub(other.p).setY(0).normalize().multiplyScalar(out),angle=incoming.angleTo(d),turn=angle<.48?0:incoming.clone().cross(d).y<0?1:-1;if(turn===0||n===1||turn===1&&index===0||turn===-1&&index===n-1||adj[id].length===2)turns.push(turn);}return turns.length?[...new Set(turns)]:[0];}
 await boot('Building road surfaces…');
 for(const e of edges){let l=flat(e.p,e.q);if(!Number.isFinite(l)||l<.01)continue;if(e.parking&&(e.a===parkingEnd||e.b===parkingEnd))continue;if(e.high||e.ramp){buildMotorwaySurface(e);continue;}let a=pavementStart(e),b=e.parking&&e.b===entrance?1:pavementEnd(e);strip(e,0,e.w,e.cloudStreet?0x8195ab:e.dirt?0x96744e:0x42474d,.15,e.dirt||e.oneWay||ringSet.has(e.a)?0:Math.max(0,a-.20/l),e.dirt||e.oneWay||ringSet.has(e.b)?1:Math.min(1,b+.20/l));if(e.auxiliary&&b>a){let normal=e.q.clone().sub(e.p).setY(0).normalize();normal.set(-normal.z,0,normal.x);for(let side of [-1,1]){let v=[],ix=[],steps=Math.max(2,Math.ceil((b-a)*l/2));for(let i=0;i<=steps;i++){let t=a+(b-a)*i/steps,p=e.p.clone().lerp(e.q,t),w=widthAt(e,t)/2,ext=auxiliaryExtent(e,t,side);for(let off of [w-.2,w+ext]){let q=p.clone().addScaledVector(normal,side*off);v.push(q.x,q.y+.15,q.z);}if(i){let j=i*2;ix.push(j-2,j,j-1,j-1,j,j+1);}}batchRoad(v,ix,0x42474d);}}}
-for(let i=0;i<nodes.length;i++){if(adj[i].length<2||ringSet.has(i)||goldenThroughNode(i)||i===entrance||i===parkingEnd)continue;joint(i,Math.max(...adj[i].map(e=>e.w))/2,adj[i].every(e=>e.cloudStreet)?0x8195ab:0x42474d,.16);}
+for(let i=0;i<nodes.length;i++){if(adj[i].length<2||ringSet.has(i)||goldenThroughNode(i)||i===entrance||i===parkingEnd)continue;joint(i,Math.max(...adj[i].map(e=>e.w))/2,adj[i].every(e=>e.cloudStreet)?0x8195ab:0x42474d,.16);}for(let id of freewayRampNodes)buildMotorwayMergeDeck(id);
 // Structural bridge deck, pedestrian/maintenance paths and barriers.
 function buildBridgeStructure(e){
  if(!e.bridge)return;
@@ -1143,7 +1164,7 @@ function buildBridgeStructure(e){
  const at=(t,s,o,h)=>{let w=hw?motorwayBounds(e,t)[s<0?0:1]:s*(widthAt(e,t)/2+bayExtent(e,t,s));let p=hw?motorwayPoint(e,t,w+s*o):center(t).addScaledVector(normal,w+s*o);p.y+=h;return p;};
  function ribbon(A,B,color){let v=[],ix=[];for(let i=0;i<=n;i++){let t=a+(b-a)*i/n;for(let p of [A(t),B(t)])v.push(p.x,p.y,p.z);if(i){let j=i*2;ix.push(j-2,j,j-1,j-1,j,j+1);}}batchRoad(v,ix,color);}
  ribbon(t=>at(t,1,walk+.18,-1.35),t=>at(t,-1,walk+.18,-1.35),0x747a80);
- for(let s of [-1,1]){if(hw){ribbon(t=>at(t,s,walk+.18,.15),t=>at(t,s,walk+.18,-1.35),0x858b90);continue;}ribbon(t=>at(t,s,0,.31),t=>at(t,s,walk+.18,.31),0xbfc3c4);
+ for(let s of [-1,1]){if(hw){continue;}ribbon(t=>at(t,s,0,.31),t=>at(t,s,walk+.18,.31),0xbfc3c4);
   ribbon(t=>at(t,s,0,.15),t=>at(t,s,0,.31),0xe3e1da);
   ribbon(t=>at(t,s,walk+.18,.31),t=>at(t,s,walk+.18,-1.35),0x858b90);
   ribbon(t=>at(t,s,.12,.16),t=>at(t,s,.12,.92),0x9ca1a4);
@@ -5052,7 +5073,7 @@ setInterval(cloudSave,5000);setInterval(liveHeartbeat,15000);document.addEventLi
 (async()=>{try{const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm');sb=createClient('https://pzxupuryrjgbboldfrna.supabase.co','sb_publishable_DfP264XeZ6SIO2zlyLZOVg_HtMk0a_h',{auth:{storage:sessionStorageAdapter,persistSession:true}});sb.auth.onAuthStateChange((event,session)=>{if(session&&event==='TOKEN_REFRESHED')setTimeout(()=>sb.realtime.setAuth(session.access_token),0);});const {data}=await sb.auth.getSession();if(data.session)await joinOnline(data.session);else statusOnline('Log in to see other players');}catch(e){statusOnline('Offline — account unavailable');}})();
 
 
-const liveVersion='2026-11-30-live-298';
+const liveVersion='2026-11-30-live-299';
 // Account-scoped, local-first checkpoint: committed before the page reloads.
 const resumeKey='taxi-live-resume',resumeBackupKey=()=>resumeKey+':'+onlineUser?.id;
 let resumeRestoring=false,resumeFailed=false,lastResumeCheckpoint=0;
