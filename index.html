@@ -1077,7 +1077,7 @@ function buildMotorwayAmenities(e){
  let l=flat(e.p,e.q),count=Math.max(2,Math.ceil((b-a)*l/2.5));
  for(let side of [-1,1]){
   let inside=[],outside=[],fence=[];
-  const flush=()=>{if(inside.length>1){if(e.high||e.ramp){let v=[],ix=[];for(let j=0;j<inside.length;j++){for(let p of [inside[j],outside[j]])v.push(p.x,p.y+.146,p.z);if(j){let k=j*2;ix.push(k-2,k-1,k-1,k,k+1);}}batchRoad(v,ix,0x50565b);}else sidewalkRibbon(inside,outside);roadsideBarrier(fence);}inside=[];outside=[];fence=[];};
+  const flush=()=>{if(inside.length>1){if(e.high||e.ramp){let v=[],ix=[];for(let j=0;j<inside.length;j++){for(let p of [inside[j],outside[j]])v.push(p.x,p.y+.146,p.z);if(j){let k=j*2;ix.push(k-2,k,k-1,k-1,k,k+1);}}batchRoad(v,ix,0x50565b);}else sidewalkRibbon(inside,outside);roadsideBarrier(fence);}inside=[];outside=[];fence=[];};
   for(let i=0;i<=count;i++){let t=a+(b-a)*i/count,p=amenityPoint(e,t,side),q=amenityPoint(e,t,side,2.6),f=amenityPoint(e,t,side,2.42);
    if(amenityOpening(e,t,side)||roadFootprint(f.x,f.z,f.y,.4)||roadFootprint(q.x,q.z,q.y,.4)){flush();continue;}
    if(fence.length){let prev=fence.at(-1),mid=prev.clone().lerp(f,.5);if(roadFootprint(mid.x,mid.z,mid.y,.35))flush();}
