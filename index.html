@@ -5144,7 +5144,7 @@ setInterval(cloudSave,5000);setInterval(liveHeartbeat,15000);document.addEventLi
 (async()=>{try{const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm');sb=createClient('https://pzxupuryrjgbboldfrna.supabase.co','sb_publishable_DfP264XeZ6SIO2zlyLZOVg_HtMk0a_h',{auth:{storage:sessionStorageAdapter,persistSession:true}});sb.auth.onAuthStateChange((event,session)=>{if(session&&event==='TOKEN_REFRESHED')setTimeout(()=>sb.realtime.setAuth(session.access_token),0);});const {data}=await sb.auth.getSession();if(data.session)await joinOnline(data.session);else statusOnline('Log in to see other players');}catch(e){statusOnline('Offline — account unavailable');}})();
 
 
-const liveVersion='2026-11-30-live-301';
+const liveVersion='2026-11-30-live-302';
 // Account-scoped, local-first checkpoint: committed before the page reloads.
 const resumeKey='taxi-live-resume',resumeBackupKey=()=>resumeKey+':'+onlineUser?.id;
 let resumeRestoring=false,resumeFailed=false,lastResumeCheckpoint=0;
@@ -5175,33 +5175,50 @@ function restoreLiveUpdate(){resumeRestoring=true;try{let candidates=[];for(let 
  sessionStorage.removeItem(resumeKey);try{localStorage.removeItem(resumeBackupKey());}catch{}
  console.info('Ride restored', {exactPosition:exact,bus:restoredBus,mission:!!job||!!busLine});return true;
  }catch(e){resumeFailed=true;console.warn('Update restore failed; checkpoint retained',e);return false;}finally{resumeRestoring=false;}}
-let checkingLiveVersion=false,liveUpdateRetryAfter=0;
+let checkingLiveVersion=false,liveUpdateRetryAfter=0,lastLiveHtmlProbe=0,pendingLiveRelease=null;
 const liveUpdateAttemptKey='taxi-live-update-attempt-v2';
 function releaseNumber(value){let m=/^(\d{4})-(\d{2})-(\d{2})-live-(\d+)$/.exec(String(value||'').trim());return m?Number(m[1]+m[2]+m[3])*1000000+Number(m[4]):-1;}
 function isNewLiveRelease(candidate,current=liveVersion){return releaseNumber(candidate)>releaseNumber(current)&&releaseNumber(current)>=0;}
 function readLiveAttempt(){try{return JSON.parse(sessionStorage.getItem(liveUpdateAttemptKey)||'null');}catch{return null;}}
 function liveAttemptBlocked(version,now=Date.now()){let p=readLiveAttempt();return !!(p&&p.version===version&&Number.isFinite(p.at)&&now-p.at>=0&&now-p.at<600000);}
-async function checkLiveUpdate(){if(document.hidden||checkingLiveVersion||window.taxiUpdating||!checkpointAllowed()||renderer.xr.isPresenting||Date.now()<liveUpdateRetryAfter)return;checkingLiveVersion=true;const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),12000);try{
- let response=await fetch('/version.txt?updatecheck='+Date.now(),{cache:'no-store',signal:abort.signal});if(!response.ok||document.hidden)return;
- let version=(await response.text()).trim();if(!isNewLiveRelease(version)||liveAttemptBlocked(version)||!checkpointAllowed())return;
- // The version marker and executable document must agree. A rolling deployment
- // or stale CDN response must never trigger a reload of the same old build.
- let next=new URL(location.href);next.searchParams.set('v',version);let probe=new URL(next);probe.searchParams.set('_buildcheck',String(Date.now()));
- let htmlResponse=await fetch(probe.href,{cache:'no-store',signal:abort.signal,headers:{Accept:'text/html'}});if(!htmlResponse.ok){liveUpdateRetryAfter=Date.now()+60000;return;}
- let html=await htmlResponse.text(),embedded=/\bconst\s+liveVersion\s*=\s*['"]([^'"]+)['"]/.exec(html)?.[1];
- if(embedded!==version){liveUpdateRetryAfter=Date.now()+60000;return;}
- if(document.hidden||!checkpointAllowed()||!saveResumeCheckpoint(true))return;
- // Persist the attempt before leaving, so an unsuccessful reload cannot loop.
- try{sessionStorage.setItem(liveUpdateAttemptKey,JSON.stringify({version,at:Date.now()}));}catch{liveUpdateRetryAfter=Date.now()+60000;return;}
- window.taxiUpdating=true;clearDriveInput();
- let overlay=document.createElement('div');overlay.id='taxiLiveUpdateOverlay';overlay.style.cssText='position:fixed;inset:0;z-index:99999;background:#101c30f5;color:white;display:grid;place-content:center;text-align:center;font:18px Arial';overlay.innerHTML='<h1 style="color:#ffcc22;font-size:48px">UPDATE</h1><p>Ride saved. Loading the new city...</p><progress style="width:280px"></progress>';document.body.append(overlay);
- await Promise.race([cloudSave(),new Promise(resolve=>setTimeout(resolve,1800))]);location.replace(next.href);
- }catch(e){window.taxiUpdating=false;liveUpdateRetryAfter=Date.now()+60000;document.getElementById('taxiLiveUpdateOverlay')?.remove();if(e?.name!=='AbortError')console.warn('Update check failed',e);}finally{clearTimeout(timeout);checkingLiveVersion=false;}}
+function showPendingLiveUpdate(version){
+ let el=document.getElementById('taxiPendingUpdate');
+ if(!el){el=document.createElement('div');el.id='taxiPendingUpdate';el.style.cssText='position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:9999;pointer-events:none;background:#162438;color:#fff;border:1px solid #ffcc22;border-radius:10px;padding:10px 20px;text-align:center;font:bold 14px Arial';document.body.append(el);}
+ el.textContent=weatherMapText('UPDATE available — saving your ride before loading','UPDATE — עדכון זמין, שומר את הנסיעה לפני טעינה')+' · '+version.split('-').at(-1);
+}
+async function checkLiveUpdate(force=false){
+ if(document.hidden||checkingLiveVersion||window.taxiUpdating||renderer.xr.isPresenting||Date.now()<liveUpdateRetryAfter&&!force)return;
+ checkingLiveVersion=true;const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),20000);
+ try{
+  let marker=null;
+  try{let response=await fetch('/version.txt?updatecheck='+Date.now(),{cache:'no-store',signal:abort.signal});if(response.ok)marker=(await response.text()).trim();}catch(e){if(e.name==='AbortError')throw e;}
+  let version=pendingLiveRelease;
+  if(!version||isNewLiveRelease(marker)&&releaseNumber(marker)>releaseNumber(version)){
+   if(!force&&!isNewLiveRelease(marker)&&Date.now()-lastLiveHtmlProbe<90000)return;
+   lastLiveHtmlProbe=Date.now();
+   let probe=new URL(location.pathname,location.origin);probe.searchParams.set('_buildcheck',String(Date.now()));
+   let htmlResponse=await fetch(probe.href,{cache:'no-store',signal:abort.signal,headers:{Accept:'text/html'}});
+   if(!htmlResponse.ok)return;
+   let html=await htmlResponse.text(),embedded=/\bconst\s+liveVersion\s*=\s*['"]([^'"]+)['"]/.exec(html)?.[1];
+   if(!isNewLiveRelease(embedded))return;
+   version=embedded;pendingLiveRelease=version;
+  }
+  if(!isNewLiveRelease(version)||liveAttemptBlocked(version)||document.hidden)return;
+  showPendingLiveUpdate(version);
+  if(!checkpointAllowed()||!saveResumeCheckpoint(true))return;
+  let next=new URL(location.href);next.searchParams.set('v',version);next.searchParams.set('_reload',String(Date.now()));next.searchParams.delete('_buildcheck');
+  try{sessionStorage.setItem(liveUpdateAttemptKey,JSON.stringify({version,at:Date.now()}));}catch{liveUpdateRetryAfter=Date.now()+60000;return;}
+  window.taxiUpdating=true;clearDriveInput();document.getElementById('taxiPendingUpdate')?.remove();
+  let overlay=document.createElement('div');overlay.id='taxiLiveUpdateOverlay';overlay.style.cssText='position:fixed;inset:0;z-index:99999;background:#101c30f5;color:white;display:grid;place-content:center;text-align:center;font:18px Arial';
+  overlay.innerHTML='<h1 style="color:#ffcc22;font-size:48px">UPDATE</h1><p>'+weatherMapText('Ride saved. Loading the new city...','הנסיעה נשמרה. טוען את הגרסה החדשה...')+'</p><progress style="width:280px"></progress>';document.body.append(overlay);
+  await Promise.race([Promise.resolve().then(()=>cloudSave()).catch(console.warn),new Promise(resolve=>setTimeout(resolve,1800))]);location.replace(next.href);
+ }catch(e){window.taxiUpdating=false;liveUpdateRetryAfter=Date.now()+30000;document.getElementById('taxiLiveUpdateOverlay')?.remove();if(e?.name!=='AbortError')console.warn('Update check failed',e);}finally{clearTimeout(timeout);checkingLiveVersion=false;}
+}
 try{let p=readLiveAttempt();if(p&&!isNewLiveRelease(p.version))sessionStorage.removeItem(liveUpdateAttemptKey);}catch{}
 setInterval(()=>{if(!document.hidden)saveResumeCheckpoint();},5000);
 window.addEventListener('pagehide',()=>saveResumeCheckpoint());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveResumeCheckpoint();});
-setInterval(checkLiveUpdate,20000);
+setInterval(checkLiveUpdate,15000);setTimeout(()=>checkLiveUpdate(true),5000);window.addEventListener('focus',()=>checkLiveUpdate(true));document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkLiveUpdate(true);});
 
 let announcementChannel,announcementTimer;function startAnnouncements(){if(announcementChannel)return;const banner=document.createElement('div');banner.style.cssText='display:none;position:fixed;top:65px;left:50%;transform:translateX(-50%);max-width:85vw;width:max-content;z-index:90;background:#142337ee;color:white;padding:14px 24px;border-radius:12px;border:1px solid #ffcc22;font: bold 17px Arial;overflow-wrap:anywhere;pointer-events:none';document.body.append(banner);sb.from('taxi_announcements').select('id,created_at,kind').eq('kind','george').order('id',{ascending:false}).limit(1).then(({data})=>{if(data?.[0])startGeorge(data[0]);});sb.from('taxi_announcements').select('id,created_at,kind,message').like('message','[WEATHER_V1]%').gte('created_at',new Date(Date.now()-370000).toISOString()).order('id',{ascending:true}).limit(100).then(({data})=>{for(let row of data||[])applyAdminStorm(row);});announcementChannel=sb.channel('taxi-announcements').on('postgres_changes',{event:'INSERT',schema:'public',table:'taxi_announcements'},({new:row})=>{if(applyAdminStorm(row))return;if(row.message==='[BILLIONAIRE_EVENT_V1]'){startRich(row);return;}if(row.kind==='george'){startGeorge(row);return;}if(row.kind==='update'){checkLiveUpdate();return;}banner.textContent='George: '+row.message;banner.style.display='block';clearTimeout(announcementTimer);announcementTimer=setTimeout(()=>banner.style.display='none',12000);}).subscribe();}
 
