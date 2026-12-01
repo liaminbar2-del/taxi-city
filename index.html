@@ -2138,25 +2138,8 @@ roundedCabin(taxiCabinShell,.72,.10,.34,.045,0xc4c1b9,0,3.40,-.39);
 let mirror=roundedCabin(taxiCabinShell,.57,.18,.085,.07,0x252b31,0,3.36,-1.19);roundedCabin(taxiCabinShell,.49,.125,.025,.012,0x8397a0,0,3.36,-1.13,'metal');
 cabinTrim(taxiCabinShell,.05,.10,.05,0x252b31,0,3.48,-1.19);
 roundedCabin(taxiCabinShell,1.40,.38,.54,.16,0x222426,-.96,2.41,-1.46,'leather');mountInstruments(taxiCabinShell,-.96,2.46,-1.18,1.18,.43);
-// Mounted driver dispatch smartphone: original 3D geometry, one reusable screen texture.
-// Low passenger-side windshield mount, clear of the driver's central sightline.
-const taxiPhone=new T.Group();taxiPhone.position.set(-1.39,2.98,-1.16);taxiPhone.rotation.set(-.10,.20,.012);taxiPhone.scale.setScalar(.60);taxiCabinShell.add(taxiPhone);
-const phoneCup=new T.Group();phoneCup.position.set(-1.39,2.96,-1.499);phoneCup.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(0,-.73,.68).normalize());taxiCabinShell.add(phoneCup);
-cyl(.105,.025,0x20262c,0,0,0,phoneCup);cyl(.075,.045,0x353c42,0,.027,0,phoneCup);cyl(.043,.065,0x191f24,0,.065,0,phoneCup);
-function phoneMountArm(a,b,r=.035){let d=b.clone().sub(a),mesh=new T.Mesh(new T.CylinderGeometry(r,r,d.length(),12),M(0x30363b));mesh.position.copy(a).lerp(b,.5);mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());taxiCabinShell.add(mesh);}
-phoneMountArm(new T.Vector3(-1.39,2.91,-1.438),new T.Vector3(-1.39,2.91,-1.30));phoneMountArm(new T.Vector3(-1.39,2.91,-1.30),new T.Vector3(-1.39,2.98,-1.20));
-let mountJoint=new T.Mesh(new T.SphereGeometry(.048,12,8),M(0x30363b));mountJoint.position.set(-1.39,2.91,-1.30);taxiCabinShell.add(mountJoint);
-
-roundedCabin(taxiPhone,.51,.90,.078,.044,0x121820,0,0,0);
-roundedCabin(taxiPhone,.485,.875,.062,.030,0x57616a,0,0,.009,'metal');
-roundedCabin(taxiPhone,.467,.855,.040,.018,0x080d12,0,0,.034);
-roundedCabin(taxiPhone,.34,.40,.075,.035,0x292e33,0,0,-.053);
-for(let side of [-1,1])roundedCabin(taxiPhone,.06,.22,.09,.022,0x252b30,side*.24,-.08,0);
-roundedCabin(taxiPhone,.20,.055,.085,.018,0x292e33,0,-.435,-.008);
 const dispatchPhoneCanvas=document.createElement('canvas');dispatchPhoneCanvas.width=360;dispatchPhoneCanvas.height=660;
 const dispatchPhoneTexture=new T.CanvasTexture(dispatchPhoneCanvas);dispatchPhoneTexture.colorSpace=T.SRGBColorSpace;dispatchPhoneTexture.minFilter=T.LinearFilter;dispatchPhoneTexture.generateMipmaps=false;
-const dispatchPhoneScreen=new T.Mesh(new T.PlaneGeometry(.431,.790),new T.MeshBasicMaterial({map:dispatchPhoneTexture,toneMapped:false}));dispatchPhoneScreen.position.set(0,0,.066);dispatchPhoneScreen.name='Taxi dispatch smartphone display';taxiPhone.add(dispatchPhoneScreen);
-roundedCabin(taxiPhone,.11,.018,.012,.005,0x10151c,0,.411,.061);roundedCabin(taxiPhone,.015,.12,.026,.006,0x222930,.25,.16,0);roundedCabin(taxiPhone,.015,.08,.026,.006,0x222930,-.25,.19,0);
 // Transparent individual panes, thin seals around their borders, no opaque cabin overlay.
 const clearCabinGlass=new T.MeshBasicMaterial({color:0xd9edf3,transparent:true,opacity:.026,depthWrite:false,side:T.DoubleSide,toneMapped:false});
 const windowSealMaterial=M(0x30383c),windowEdgeMaterial=new T.MeshBasicMaterial({color:0xaac3ce,transparent:true,opacity:.22,depthWrite:false});
@@ -2185,7 +2168,7 @@ rearPanel([[-1.45,3.40,1.85],[1.45,3.40,1.85],[1.38,3.44,2.09],[-1.38,3.44,2.09]
 cabinWindow([[-1.76,2.15,3.40],[1.76,2.15,3.40],[1.39,3.41,2.05],[-1.39,3.41,2.05]],taxiRearEnclosure);
 for(let j=1;j<=7;j++){let t=j/8,w=T.MathUtils.lerp(1.76,1.39,t),yy=T.MathUtils.lerp(2.15,3.41,t),zz=T.MathUtils.lerp(3.40,2.05,t)-.011;let geo=new T.BufferGeometry().setFromPoints([new T.Vector3(-w,yy,zz),new T.Vector3(w,yy,zz)]);taxiRearEnclosure.add(new T.Line(geo,new T.LineBasicMaterial({color:0x89796b,transparent:true,opacity:.28})));}
 
-const dashCanvas=document.createElement('canvas');dashCanvas.width=1280;dashCanvas.height=768;const dashWork=document.createElement('canvas');dashWork.width=dashCanvas.width;dashWork.height=dashCanvas.height;const dc=dashWork.getContext('2d',{alpha:false}),dashOutput=dashCanvas.getContext('2d',{alpha:false}),dashTexture=new T.CanvasTexture(dashCanvas);dashTexture.colorSpace=T.SRGBColorSpace;dashTexture.generateMipmaps=false;dashTexture.minFilter=T.LinearFilter;dashTexture.magFilter=T.LinearFilter;const dashboardMount=new T.Group();dashboardMount.position.set(.43,2.46,-1.19);dashboardMount.scale.setScalar(.79);dashboardMount.rotation.y=-.28;dashboardMount.rotation.x=-.055;interior.add(dashboardMount);roundedCabin(dashboardMount,1.88,1.17,.19,.075,0x26282a,0,0,-.025);roundedCabin(dashboardMount,1.80,1.105,.06,.025,0x151719,0,0,.067);let dashDisplay=new T.Mesh(new T.PlaneGeometry(1.73,1.04),new T.MeshBasicMaterial({map:dashTexture,toneMapped:false}));dashDisplay.position.set(0,0,.105);dashDisplay.name='Navigation screen';dashboardMount.add(dashDisplay);roundedCabin(dashboardMount,.72,.30,.30,.07,0x292b2c,0,-.62,-.19,'leather');box(.65,.12,.09,dark,0,3.47,-2.02,interior);const wheelMount=new T.Group();wheelMount.position.set(-.96,2.05,-.79);wheelMount.rotation.x=-.12;interior.add(wheelMount);let wheel=new T.Group();wheelMount.add(wheel);let rimWheel=new T.Mesh(new T.TorusGeometry(.365,.071,16,48),cabinMaterial(0x242321,'leather'));wheel.add(rimWheel);for(let i=0;i<24;i++){let a=i*Math.PI/12,stitch=box(.024,.013,.018,0x68717b,Math.cos(a)*.365,Math.sin(a)*.365,.057,wheel);stitch.rotation.z=a+Math.PI/2;}for(let side of [-1,1]){let spoke=box(.26,.075,.055,0x333b45,side*.20,0,0,wheel);spoke.rotation.z=side*.12;box(.13,.06,.025,0x687484,side*.20,.035,.04,wheel);}box(.07,.26,.055,0x333b45,0,-.18,0,wheel);let hub=roundedCabin(wheel,.34,.28,.15,.065,0x292826,0,0,.015,'leather');for(let side of [-1,1])for(let j=0;j<3;j++)roundedCabin(wheel,.038,.035,.018,.008,0x969fa5,side*.20,.03+j*.042,.056);let logo=box(.075,.035,.014,0xb7c5d3,0,0,.053,wheel);let column=box(.17,.17,.39,0x272e37,-.96,2.17,-1.25,interior);let exterior=taxi.children.filter(o=>o!==interior);let indicator=0,headlights=false,headlightMode='AUTO',nightLevel=0;function toggleHeadlights(){headlightMode=headlightMode==='AUTO'?'ON':headlightMode==='ON'?'OFF':'AUTO';}
+const dashCanvas=document.createElement('canvas');dashCanvas.width=1280;dashCanvas.height=768;const dashWork=document.createElement('canvas');dashWork.width=dashCanvas.width;dashWork.height=dashCanvas.height;const dc=dashWork.getContext('2d',{alpha:false}),dashOutput=dashCanvas.getContext('2d',{alpha:false}),dashTexture=new T.CanvasTexture(dashCanvas);dashTexture.colorSpace=T.SRGBColorSpace;dashTexture.generateMipmaps=false;dashTexture.minFilter=T.LinearFilter;dashTexture.magFilter=T.LinearFilter;const dashboardMount=new T.Group();dashboardMount.name='Integrated center navigation display';dashboardMount.position.set(.43,2.48,-1.19);dashboardMount.scale.setScalar(.79);dashboardMount.rotation.y=-.28;dashboardMount.rotation.x=-.055;interior.add(dashboardMount);roundedCabin(dashboardMount,2.06,1.24,.22,.085,0x202326,0,0,-.025);roundedCabin(dashboardMount,1.98,1.17,.065,.028,0x090d11,0,0,.075);roundedCabin(dashboardMount,1.91,1.075,.028,.012,0x11171c,0,0,.103);let dashDisplay=new T.Mesh(new T.PlaneGeometry(1.86,1.045),new T.MeshBasicMaterial({map:dashTexture,toneMapped:false}));dashDisplay.position.set(0,0,.105);dashDisplay.name='Navigation screen';dashboardMount.add(dashDisplay);roundedCabin(dashboardMount,.72,.30,.30,.07,0x292b2c,0,-.62,-.19,'leather');box(.65,.12,.09,dark,0,3.47,-2.02,interior);const wheelMount=new T.Group();wheelMount.position.set(-.96,2.05,-.79);wheelMount.rotation.x=-.12;interior.add(wheelMount);let wheel=new T.Group();wheelMount.add(wheel);let rimWheel=new T.Mesh(new T.TorusGeometry(.365,.071,16,48),cabinMaterial(0x242321,'leather'));wheel.add(rimWheel);for(let i=0;i<24;i++){let a=i*Math.PI/12,stitch=box(.024,.013,.018,0x68717b,Math.cos(a)*.365,Math.sin(a)*.365,.057,wheel);stitch.rotation.z=a+Math.PI/2;}for(let side of [-1,1]){let spoke=box(.26,.075,.055,0x333b45,side*.20,0,0,wheel);spoke.rotation.z=side*.12;box(.13,.06,.025,0x687484,side*.20,.035,.04,wheel);}box(.07,.26,.055,0x333b45,0,-.18,0,wheel);let hub=roundedCabin(wheel,.34,.28,.15,.065,0x292826,0,0,.015,'leather');for(let side of [-1,1])for(let j=0;j<3;j++)roundedCabin(wheel,.038,.035,.018,.008,0x969fa5,side*.20,.03+j*.042,.056);let logo=box(.075,.035,.014,0xb7c5d3,0,0,.053,wheel);let column=box(.17,.17,.39,0x272e37,-.96,2.17,-1.25,interior);let exterior=taxi.children.filter(o=>o!==interior);let indicator=0,headlights=false,headlightMode='AUTO',nightLevel=0;function toggleHeadlights(){headlightMode=headlightMode==='AUTO'?'ON':headlightMode==='ON'?'OFF':'AUTO';}
 function createDriverHands(column,radius,bus=false){
  let root=new T.Group();root.name='Articulated driver hands';column.add(root);
  let skin=new T.MeshStandardMaterial({color:0xc99978,roughness:.77}),knuckle=new T.MeshStandardMaterial({color:0xc38d6e,roughness:.8}),nail=new T.MeshStandardMaterial({color:0xd8ad97,roughness:.47}),sleeve=new T.MeshStandardMaterial({color:0x344759,roughness:.96}),cuffMat=new T.MeshStandardMaterial({color:0x293844,roughness:.94}),scale=bus?1.18:1;
@@ -4129,24 +4112,6 @@ let busAppIndex=0,busAppLines=[],busAppLast=-Infinity,busAppPreview=null,busAppH
 const busAppLex={'Bus driver':'נהג אוטובוס','New line offer':'הצעת קו חדשה','Decline':'לא עכשיו','Waiting for a line':'ממתין להצעת קו','Accept line':'התחל קו','Fleet terminal':'מסוף נהג','Choose line':'בחירת קו','Local service':'קו מקומי','Intercity service':'קו בין־עירוני','Start line':'הפעל קו','Next line':'הקו הבא','Previous line':'הקו הקודם','Next stop':'התחנה הבאה','Stops':'תחנות','First stop':'תחנה ראשונה','Line payout':'תשלום לקו','Passengers':'נוסעים','Completed':'הושלמו','In service':'בנסיעה','Ready':'מוכן','No lines available':'אין קווים זמינים','Cancel line':'בטל קו','On board':'באוטובוס','Line':'קו','Refresh':'רענן','Boarding passengers':'העלאת נוסעים','Total distance':'מרחק כולל','Earned':'הכנסה','Route overview':'מפת הקו'};
 function busAppT(k){return tr(k);}
 function busAppSelected(){return busLine||busAppLines[busAppIndex]||null;}
-function addFleetTablet(g){
- // Same portrait smartphone, on the left of the driver's windshield as in the taxi.
- let mount=new T.Group();mount.name='Bus windshield smartphone';mount.position.set(-1.49,3.00,-7.05);mount.rotation.set(-.10,.20,.012);mount.scale.setScalar(.60);g.add(mount);
- roundedCabin(mount,.51,.90,.078,.044,0x121820,0,0,0);
- roundedCabin(mount,.485,.875,.062,.030,0x57616a,0,0,.009,'metal');
- roundedCabin(mount,.467,.855,.040,.018,0x080d12,0,0,.034);
- roundedCabin(mount,.34,.40,.075,.035,0x292e33,0,0,-.053);
- for(let side of [-1,1])roundedCabin(mount,.06,.22,.09,.022,0x252b30,side*.24,-.08,0);
- roundedCabin(mount,.20,.055,.085,.018,0x292e33,0,-.435,-.008);
- let screen=new T.Mesh(new T.PlaneGeometry(.431,.790),new T.MeshBasicMaterial({map:busTabletTexture,toneMapped:false}));screen.position.z=.066;screen.name='Bus smartphone touch screen';mount.add(screen);g.userData.fleetScreen=screen;
- roundedCabin(mount,.11,.018,.012,.005,0x10151c,0,.411,.061);
- roundedCabin(mount,.015,.12,.026,.006,0x222930,.25,.16,0);
- let cup=new T.Group();cup.position.set(-1.76,3.0,-8.43);cup.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(0,0,1));g.add(cup);
- cyl(.105,.025,0x20262c,0,0,0,cup);cyl(.075,.045,0x353c42,0,.027,0,cup);cyl(.043,.065,0x191f24,0,.065,0,cup);
- function arm(a,b){let d=b.clone().sub(a),m=new T.Mesh(new T.CylinderGeometry(.035,.035,d.length(),12),M(0x30363b));m.position.copy(a).lerp(b,.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());g.add(m);}
- let p=new T.Vector3(-1.76,2.95,-8.34),q=new T.Vector3(-1.76,2.95,-7.55),r=new T.Vector3(-1.49,3.0,-7.09);arm(p,q);arm(q,r);
- let joint=new T.Mesh(new T.SphereGeometry(.048,12,8),M(0x30363b));joint.position.copy(q);g.add(joint);
-}
 function makePlayerBus(){
  let g=new T.Group(),paint=busVehicle.color,trimColor=0x283b47,roofColor=0xe3e7e6;const variant=busFleet.indexOf(busVehicle);g.userData.busVariant=variant;taxi.add(g);g.visible=false;busRiderGroup=new T.Group();g.add(busRiderGroup);const cabin=new T.Group();cabin.name='Bus interior detail';g.add(cabin);g.userData.cabinDetail=cabin;cabin.visible=false;
  const rubber=0x202b32,bright=0xb9c8ca,lower=0x1b667b;
@@ -4231,12 +4196,12 @@ for(let side of [-1,1]){for(let [a,b] of (side<0?[[-8.08,8.08]]:[[-8.08,-7.00],[
  for(let angle of [-1.10,1.10,Math.PI]){let spoke=roundedCabin(busSteering,.105,.35,.065,.028,0x505b62,Math.sin(angle)*.19,Math.cos(angle)*.19,0);spoke.rotation.z=-angle;}
  roundedCabin(busSteering,.32,.29,.15,.075,0x272f35,0,0,.06);roundedCabin(busSteering,.15,.08,.022,.018,0x9aa5ab,0,.02,.145,'metal');
  busDriverHands=createDriverHands(wm,.49,true);busDriverHands.horizontalWheel=true;g.userData.driverHands=busDriverHands.root;
- let mount=new T.Group();mount.position.set(.46,2.62,-7.07);mount.rotation.y=-.30;mount.rotation.x=-.10;g.add(mount);
- roundedCabin(mount,1.67,1.00,.19,.065,0x252b31,0,0,-.025);roundedCabin(mount,1.55,.90,.05,.02,0x111719,0,0,.065);
- let display=new T.Mesh(new T.PlaneGeometry(1.48,.83),new T.MeshBasicMaterial({map:dashTexture,toneMapped:false}));display.position.z=.106;display.name='Bus navigation screen';mount.add(display);
+ let mount=new T.Group();mount.name='Integrated bus center navigation display';mount.position.set(.34,2.62,-7.07);mount.rotation.y=-.30;mount.rotation.x=-.10;g.add(mount);
+ roundedCabin(mount,2.00,1.19,.22,.08,dashCharcoal,0,0,-.025);roundedCabin(mount,1.92,1.11,.065,.025,0x10161b,0,0,.075);
+ let display=new T.Mesh(new T.PlaneGeometry(1.82,1.025),new T.MeshBasicMaterial({map:dashTexture,toneMapped:false}));display.position.z=.106;display.name='Bus navigation screen';mount.add(display);
  roundedCabin(g,.65,.40,.48,.09,dashCharcoal,.46,2.10,-7.26);
  for(let i=0;i<5;i++)roundedCabin(g,.13,.06,.10,.018,i===2?0xb34842:0x778890,.12+i*.17,2.04,-6.79);
- addFleetTablet(g);
+
  for(let side of [-1,1]){
   let panel=roundedCabin(cabin,.32,.09,.52,.038,0x20282d,side<0?-1.88:.10,2.30,-6.02);panel.rotation.x=.08;
   for(let j=0;j<4;j++)roundedCabin(cabin,.102,.036,.10,.014,j===0?0x9c4b43:0x65747a,(side<0?-1.88:.10)+(j%2-.5)*.13,2.36,-6.14+Math.floor(j/2)*.17);
@@ -5388,7 +5353,7 @@ setInterval(cloudSave,5000);setInterval(liveHeartbeat,15000);document.addEventLi
 (async()=>{try{const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm');sb=createClient('https://pzxupuryrjgbboldfrna.supabase.co','sb_publishable_DfP264XeZ6SIO2zlyLZOVg_HtMk0a_h',{auth:{storage:sessionStorageAdapter,persistSession:true}});sb.auth.onAuthStateChange((event,session)=>{if(session&&event==='TOKEN_REFRESHED')setTimeout(()=>sb.realtime.setAuth(session.access_token),0);});const {data}=await sb.auth.getSession();if(data.session)await joinOnline(data.session);else statusOnline('Log in to see other players');}catch(e){statusOnline('Offline — account unavailable');}})();
 
 
-const liveVersion='2026-11-30-live-311';
+const liveVersion='2026-12-01-live-312';
 // Account-scoped, local-first checkpoint: committed before the page reloads.
 const resumeKey='taxi-live-resume',resumeBackupKey=()=>resumeKey+':'+onlineUser?.id;
 let resumeRestoring=false,resumeFailed=false,lastResumeCheckpoint=0;
