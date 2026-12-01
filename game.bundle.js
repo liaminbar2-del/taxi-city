@@ -93,8 +93,11 @@ const northernRangePeaks=[[-1740,-1500,95,155,190],[-1440,-1750,100,170,130],[-1
 function northRangeRise(x,z){if(z>-1050||x<-2200||x>1350)return 0;let v=0;for(let [px,pz,h,rx,rz] of northernRangePeaks)v+=h*Math.exp(-((x-px)**2/(rx*rx)+(z-pz)**2/(rz*rz)));let gate=Math.min(1,Math.hypot(x+344,z+1775)/115,Math.hypot(x-148,z+1750)/115);return v*smooth(gate)*(1+.09*Math.sin(x*.041+z*.026)+.055*Math.cos(z*.069-x*.033));}
 function coastalTerrain(x,z){
  let g=waterGap(x,z),worldX=x,worldZ=z;x/=1.23;z/=1.23;let h=4.1+1.8*Math.sin(x*.009)*Math.cos(z*.006);
- let mountain=132*Math.exp(-((x+1230)**2/175000+(z+1210)**2/139000))+73*Math.exp(-((x+1510)**2/95000+(z+820)**2/135000))+46*Math.exp(-((x+900)**2/110000+(z+1380)**2/68000));
- let ridges=smooth((-z-580)/540)*smooth((-x-340)/540)*(13*Math.sin(x*.013+z*.014)**2+9*Math.cos(z*.032-x*.019)**2+4*Math.sin(x*.055+z*.041)**2);
+ let mountain=285*Math.exp(-((x+1230)**2/150000+(z+1210)**2/118000))+178*Math.exp(-((x+1510)**2/82000+(z+820)**2/112000))+118*Math.exp(-((x+900)**2/100000+(z+1380)**2/62000));
+ let ridges=smooth((-z-500)/470)*smooth((-x-280)/470)*(32*Math.sin(x*.013+z*.014)**2+23*Math.cos(z*.032-x*.019)**2+12*Math.sin(x*.055+z*.041)**2);
+ // Deep alpine folds add tall shoulders and sharp valleys instead of broad low rolling hills.
+ let alpineFold=smooth((-z-650)/390)*smooth((-x-420)/390)*(34*Math.pow(Math.max(0,Math.sin(x*.009+z*.011)),4)+22*Math.pow(Math.max(0,Math.cos(z*.017-x*.012)),6));
+ mountain+=alpineFold;
  let wetland=smooth((z-350)/180)*smooth((-x-350)/270);h=h*(1-.74*wetland)+mountain+ridges;h+=wetland*.8*Math.sin(x*.04)*Math.cos(z*.031);h+=northRangeRise(worldX,worldZ);
  if(x>1200||z>1350)h=2.15+1.15*Math.sin(z*.016+x*.008)+.36*Math.cos(x*.06-z*.05);
  if(Math.hypot(worldX+90,worldZ-122)<95)h*=smooth((Math.hypot(worldX+90,worldZ-122)-42)/53);
@@ -122,10 +125,11 @@ function terrainMeshHeight(x,z){if(coastalWorldActive&&waterGap(x,z)<0)return co
 function tunnelTerrainHeight(x,z,h){if(!roadClearanceGrid)return h;
  for(let e of snowTunnelEdges){let dx=e.q.x-e.p.x,dz=e.q.z-e.p.z,l=Math.hypot(dx,dz),t=((x-e.p.x)*dx+(z-e.p.z)*dz)/(l*l),d=Math.abs(dx*(z-e.p.z)-dz*(x-e.p.x))/l,r=e.w/2+3.3,end=Math.min(t,1-t)*l;
   if(end< -40||d>r+26)continue;
-  let y=roadDeckY(e,Math.max(0,Math.min(1,t))),floor=y-.75,roof=y+15.8;
-  if(end<12){let blend=1-smooth((d-r-2)/22);h=Math.min(h,T.MathUtils.lerp(h,floor,blend));}
-  else if(end<32){let core=T.MathUtils.lerp(floor,Math.max(h,roof),smooth((end-12)/20));h=T.MathUtils.lerp(h,core,1-smooth((d-r-2)/22));}
-  else if(d<r+4)h=Math.max(h,roof);
+  let y=roadDeckY(e,Math.max(0,Math.min(1,t))),floor=y-.75,roof=y+19.5;
+  // Keep the portal fully open for vehicles, then blend into a thicker mountain roof.
+  if(end<16){let blend=1-smooth((d-r-2)/24);h=Math.min(h,T.MathUtils.lerp(h,floor,blend));}
+  else if(end<52){let along=smooth((end-16)/36),core=T.MathUtils.lerp(floor,Math.max(h,roof),along);h=T.MathUtils.lerp(h,core,1-smooth((d-r-2)/24));}
+  else if(d<r+5)h=Math.max(h,roof);
  }return h;
 }
 const lowGrass=new T.Color(0x79954b),hillGrass=new T.Color(0x687f48),mountainRock=new T.Color(0x92948e),mountainSnow=new T.Color(0xf2f5f7),desertSand=new T.Color(0xd9b477),desertOchre=new T.Color(0xc39a60),desertPale=new T.Color(0xe8cb94),oasisGreen=new T.Color(0x8c9a54);function biomeColor(x,z,h){if(coastalWorldActive){let gap=waterGap(x,z),wet=smooth((z-350)/170)*smooth((-x-350)/300),forest=smooth((-z-540)/330)*smooth((-x-380)/440),grain=.5+.25*Math.sin(x*.029+z*.018)+.25*Math.cos(z*.023-x*.016),c=new T.Color(0x819660).lerp(new T.Color(0x406b43),Math.max(forest,wet)*(.62+.28*grain));
