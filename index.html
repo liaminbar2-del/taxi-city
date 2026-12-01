@@ -3468,7 +3468,25 @@ function drawDashboardLabels(c,now){
  let routeDistance=goal?remainingRoadDistance():null,turn=null,turnDistance=0;const progress=measureRouteProgress(now);
  if(goal&&progress?.matched){for(let instruction of dashNav.turns){if(!Number.isFinite(instruction.routeAt)||instruction.routeAt<progress.at-4)continue;let meters=Math.max(0,instruction.routeAt-progress.at);if(!turn||meters<turnDistance){turn=instruction;turnDistance=meters;}}}
  function card(xx,yy,ww,hh,fill){c.fillStyle=fill;c.beginPath();c.roundRect(xx,yy,ww,hh,10);c.fill();}
- c.fillStyle=palette.ink;c.font='bold 38px Arial';c.fillText(Math.round(Math.abs(s)*100/60),18,40);c.font='16px Arial';c.fillText(tr('KM/H'),98,38);let nearest=null,nearestD=Infinity;for(let e of nearby){let d=dist(x,z,e).d;if(d<nearestD){nearest=e;nearestD=d;}}if(nearest){c.strokeStyle='#e4555b';c.lineWidth=3;c.beginPath();c.arc(190,27,19,0,7);c.stroke();c.fillStyle=palette.ink;c.font='bold 19px Arial';c.textAlign='center';c.fillText(speedLimit(nearest),190,34);c.textAlign='left';}
+ c.fillStyle=palette.ink;c.font='bold 38px Arial';c.fillText(Math.round(Math.abs(s)*100/60),18,40);
+ // Close-vehicle camera callout: highlight an actual nearby vehicle in the driving-visualization half.
+ const closeVehicles=dashNearbyVehicles(28).filter(o=>o.distanceSquared>0).sort((a,b)=>a.distanceSquared-b.distanceSquared);
+ if(closeVehicles.length&&!dashReverseActive()){
+  const v=closeVehicles[0],meters=Math.max(1,Math.sqrt(v.distanceSquared)),side=v.side,front=v.forward;
+  const heClose=signIsHebrew(),danger=meters<7,warning=meters<13;
+  const bx=18,by=66,bw=206,bh=warning?82:65;
+  c.save();c.fillStyle=danger?'#8f2525ed':warning?'#8c5b20ed':(darkMode?'#202a35ed':'#ffffffed');
+  c.beginPath();c.roundRect(bx,by,bw,bh,10);c.fill();
+  c.strokeStyle=danger?'#ff7777':warning?'#f3bd58':(darkMode?'#637486':'#c6d0da');c.lineWidth=1.4;c.stroke();
+  c.fillStyle=danger||warning?'#fff':palette.ink;c.textAlign='left';c.font='bold 12px Arial';
+  c.fillText(heClose?(danger?'רכב קרוב מאוד':'רכב בקרבתך'):(danger?'VEHICLE VERY CLOSE':'VEHICLE NEARBY'),bx+10,by+18);
+  c.font='bold 24px Arial';c.fillText(Math.round(meters)+' m',bx+10,by+47);
+  c.font='bold 20px Arial';c.textAlign='right';
+  const arrow=front>5?(side< -2?'↖':side>2?'↗':'↑'):front< -4?(side< -2?'↙':side>2?'↘':'↓'):(side<0?'←':'→');
+  c.fillText(arrow,bx+bw-15,by+43);
+  c.textAlign='left';c.font='10px Arial';c.fillText(heClose?'מוצג במצלמת הנהיגה':'VISIBLE IN DRIVE CAMERA',bx+10,by+bh-9);
+  c.restore();
+ }c.font='16px Arial';c.fillText(tr('KM/H'),98,38);let nearest=null,nearestD=Infinity;for(let e of nearby){let d=dist(x,z,e).d;if(d<nearestD){nearest=e;nearestD=d;}}if(nearest){c.strokeStyle='#e4555b';c.lineWidth=3;c.beginPath();c.arc(190,27,19,0,7);c.stroke();c.fillStyle=palette.ink;c.font='bold 19px Arial';c.textAlign='center';c.fillText(speedLimit(nearest),190,34);c.textAlign='left';}
  c.fillStyle=palette.muted;c.font='bold 17px Arial';c.fillText(tr((busMode?busVehicle:vehicle).name),627,25,165);if(nearest){c.font='10px Arial';c.fillText(dashRoadLabel(nearest,signIsHebrew()),627,43,166);}
  // Floating signal recognition on the left, independent of projected scenery and route selection.
  if(now-dashHudAt>=100||dashForce){dashHudLane=dashboardCurrentLane();dashHudSignal=dashboardUpcomingSignal(dashHudLane);dashHudAt=now;}let upcoming=dashReverseActive()?null:dashHudSignal;if(upcoming&&upcoming.meters<=350){let {head,meters}=upcoming;c.save();card(232,7,149,65,darkMode?'#303338ee':'#fafbfcf5');dashboardSignal(c,254,12,head.state,.84,true);c.fillStyle=palette.ink;c.font='bold 21px Arial';c.textAlign='left';c.fillText(Math.round(meters)+' m',274,35);c.fillStyle=head.state===2?'#19a85b':head.state===1?'#c28a19':'#d7474b';c.font='bold 11px Arial';c.fillText(signIsHebrew()?(head.state===2?'ירוק':head.state===1?'צהוב':'אדום'):(head.state===2?'GREEN':head.state===1?'YELLOW':'RED'),274,54,100);let estimate=dashSignalEstimate(head);if(estimate!==null){c.fillStyle=palette.ink;c.font='bold 11px Arial';c.fillText('~'+Math.ceil(estimate)+'s',274,67,100);}c.restore();}
