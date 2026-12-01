@@ -101,12 +101,12 @@ function makePlayerWorkTruck(service){
  }
  cabinWindow([[-1.79,2.50,-6.75],[1.79,2.50,-6.75],[1.79,4.01,-6.75],[-1.79,4.01,-6.75]],cab);
  mountInstruments(cab,-.98,2.58,-5.96,1.17,.42);
- let wm=new T.Group();wm.position.set(-.98,2.42,-5.38);wm.rotation.x=-.85;cab.add(wm);
+ let wm=new T.Group();wm.position.set(-1.08,2.32,-5.38);wm.rotation.x=-.85;cab.add(wm);
  let steering=new T.Group();wm.add(steering);steering.add(new T.Mesh(new T.TorusGeometry(.43,.065,12,44),cabinMaterial(0x22292e,'leather')));
  for(let side of [-1,1])box(.27,.075,.07,0x4c565f,side*.22,0,0,steering);
  box(.075,.29,.06,0x4c565f,0,-.19,0,steering);roundedCabin(steering,.32,.28,.14,.06,0x30383d,0,0,.03,'leather');
  const hands=createDriverHands(wm,.43,true);
- const sm=new T.Group();sm.position.set(.48,2.58,-5.96);sm.rotation.y=-.24;cab.add(sm);
+ const sm=new T.Group();sm.position.set(.68,2.88,-6.10);sm.rotation.y=-.24;cab.add(sm);
  roundedCabin(sm,1.48,.93,.13,.05,0x22282d,0,0,0);
  let screen=new T.Mesh(new T.PlaneGeometry(1.39,.83),new T.MeshBasicMaterial({map:dashTexture,toneMapped:false}));screen.position.z=.08;sm.add(screen);
  for(let j=0;j<5;j++)roundedCabin(cab,.13,.07,.07,.02,j===2?0x98473e:0x718089,.15+j*.15,2.12,-5.88);
