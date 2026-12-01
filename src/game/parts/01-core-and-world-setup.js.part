@@ -93,8 +93,11 @@ const northernRangePeaks=[[-1740,-1500,95,155,190],[-1440,-1750,100,170,130],[-1
 function northRangeRise(x,z){if(z>-1050||x<-2200||x>1350)return 0;let v=0;for(let [px,pz,h,rx,rz] of northernRangePeaks)v+=h*Math.exp(-((x-px)**2/(rx*rx)+(z-pz)**2/(rz*rz)));let gate=Math.min(1,Math.hypot(x+344,z+1775)/115,Math.hypot(x-148,z+1750)/115);return v*smooth(gate)*(1+.09*Math.sin(x*.041+z*.026)+.055*Math.cos(z*.069-x*.033));}
 function coastalTerrain(x,z){
  let g=waterGap(x,z),worldX=x,worldZ=z;x/=1.23;z/=1.23;let h=4.1+1.8*Math.sin(x*.009)*Math.cos(z*.006);
- let mountain=132*Math.exp(-((x+1230)**2/175000+(z+1210)**2/139000))+73*Math.exp(-((x+1510)**2/95000+(z+820)**2/135000))+46*Math.exp(-((x+900)**2/110000+(z+1380)**2/68000));
- let ridges=smooth((-z-580)/540)*smooth((-x-340)/540)*(13*Math.sin(x*.013+z*.014)**2+9*Math.cos(z*.032-x*.019)**2+4*Math.sin(x*.055+z*.041)**2);
+ let mountain=285*Math.exp(-((x+1230)**2/150000+(z+1210)**2/118000))+178*Math.exp(-((x+1510)**2/82000+(z+820)**2/112000))+118*Math.exp(-((x+900)**2/100000+(z+1380)**2/62000));
+ let ridges=smooth((-z-500)/470)*smooth((-x-280)/470)*(32*Math.sin(x*.013+z*.014)**2+23*Math.cos(z*.032-x*.019)**2+12*Math.sin(x*.055+z*.041)**2);
+ // Deep alpine folds add tall shoulders and sharp valleys instead of broad low rolling hills.
+ let alpineFold=smooth((-z-650)/390)*smooth((-x-420)/390)*(34*Math.pow(Math.max(0,Math.sin(x*.009+z*.011)),4)+22*Math.pow(Math.max(0,Math.cos(z*.017-x*.012)),6));
+ mountain+=alpineFold;
  let wetland=smooth((z-350)/180)*smooth((-x-350)/270);h=h*(1-.74*wetland)+mountain+ridges;h+=wetland*.8*Math.sin(x*.04)*Math.cos(z*.031);h+=northRangeRise(worldX,worldZ);
  if(x>1200||z>1350)h=2.15+1.15*Math.sin(z*.016+x*.008)+.36*Math.cos(x*.06-z*.05);
  if(Math.hypot(worldX+90,worldZ-122)<95)h*=smooth((Math.hypot(worldX+90,worldZ-122)-42)/53);
