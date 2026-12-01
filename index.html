@@ -124,13 +124,13 @@ function waterGap(x,z){x/=1.23;z/=1.23;let v=Math.max(polyGap(x,z,mainland),poly
 const northwestVillageAreas=[[-1630,-810,60,155],[-1390,-1300,108,155],[-1060,-1350,88,145],[-705,-1380,67,105],[-228,-1562,62,85],[318,-1472,72,100],[873,-1433,63,105],[848,-1269,57,85]];
 // Northern ridge: several distinct peaks, with a lower valley separating them.
 const northernRangePeaks=[[-1740,-1500,95,155,190],[-1440,-1750,100,170,130],[-1020,-1710,125,155,125],[-680,-1765,142,128,116],[-490,-1520,124,130,110],[-105,-1838,155,151,88],[90,-1680,175,160,105],[365,-1615,188,145,110],[535,-1510,147,135,105],[750,-1705,156,125,112],[1020,-1510,139,110,140],[1070,-1260,107,100,120]];
-function northRangeRise(x,z){if(z>-1050||x<-2200||x>1350)return 0;let v=0;for(let [px,pz,h,rx,rz] of northernRangePeaks)v+=h*Math.exp(-((x-px)**2/(rx*rx)+(z-pz)**2/(rz*rz)));let gate=Math.min(1,Math.hypot(x+344,z+1775)/115,Math.hypot(x-148,z+1750)/115);return v*smooth(gate)*(1+.09*Math.sin(x*.041+z*.026)+.055*Math.cos(z*.069-x*.033));}
+function northRangeRise(x,z){if(z>-900||x<-2450||x>1500)return 0;let v=0;for(let [px,pz,h,rx,rz] of northernRangePeaks)v+=h*1.10*Math.exp(-((x-px)**2/(rx*rx*1.24)+(z-pz)**2/(rz*rz*1.24)));let broad=52*Math.exp(-((x+300)**2/1050000+(z+1580)**2/390000)),westShoulder=28*Math.exp(-((x+1770)**2/430000+(z+1250)**2/260000)),eastShoulder=24*Math.exp(-((x-850)**2/390000+(z+1230)**2/230000));return (v+broad+westShoulder+eastShoulder)*(1+.075*Math.sin(x*.041+z*.026)+.045*Math.cos(z*.069-x*.033));}
 function coastalTerrain(x,z){
  let g=waterGap(x,z),worldX=x,worldZ=z;x/=1.23;z/=1.23;let h=4.1+1.8*Math.sin(x*.009)*Math.cos(z*.006);
  let mountain=132*Math.exp(-((x+1230)**2/175000+(z+1210)**2/139000))+73*Math.exp(-((x+1510)**2/95000+(z+820)**2/135000))+46*Math.exp(-((x+900)**2/110000+(z+1380)**2/68000));
  let ridges=smooth((-z-580)/540)*smooth((-x-340)/540)*(13*Math.sin(x*.013+z*.014)**2+9*Math.cos(z*.032-x*.019)**2+4*Math.sin(x*.055+z*.041)**2);
  let wetland=smooth((z-350)/180)*smooth((-x-350)/270);h=h*(1-.74*wetland)+mountain+ridges;h+=wetland*.8*Math.sin(x*.04)*Math.cos(z*.031);h+=northRangeRise(worldX,worldZ);
- if(x>1200||z>1350)h=2.15+1.15*Math.sin(z*.016+x*.008)+.36*Math.cos(x*.06-z*.05);
+ if(x>1500||z>1350)h=2.15+1.15*Math.sin(z*.016+x*.008)+.36*Math.cos(x*.06-z*.05);
  if(Math.hypot(worldX+90,worldZ-122)<95)h*=smooth((Math.hypot(worldX+90,worldZ-122)-42)/53);
  for(let [vx,vz,level,r] of northwestVillageAreas){let d=Math.hypot(worldX-vx,worldZ-vz);h=T.MathUtils.lerp(h,level,1-smooth((d-r)/145));}
  return T.MathUtils.lerp(-15,h,smooth((g+3)/29));
@@ -660,11 +660,13 @@ function rebuildCoastalWorld(){
  const northIds=[114,128,129,130,131,132,133,61].map(i=>ids[i]);
  const northHigh=edges.filter(q=>q.high&&northIds.includes(q.a)&&northIds.includes(q.b));
  // Keep the tunnel approaches on an inland, gradual grade rather than dipping to the coast.
- for(let [i,y] of [[128,76],[129,52],[130,32],[131,32],[132,42],[133,52]])nodes[ids[i]].y=y;
+ for(let [i,y] of [[128,225],[129,198],[130,170],[131,143],[132,133],[133,119]])nodes[ids[i]].y=y;
  for(let q of northHigh)q.len=q.p.distanceTo(q.q);
  for(let q of edges)if(q.high&&!northHigh.includes(q)){q.high=false;q.roadClass='boulevard';q.motorwayConnector=false;q.organicBend=true;}
- const tunnel=northHigh.find(q=>q.a===ids[130]&&q.b===ids[131]||q.a===ids[131]&&q.b===ids[130]);
+ const tunnel=northHigh.find(q=>q.a===ids[128]&&q.b===ids[129]||q.a===ids[129]&&q.b===ids[128]);
  if(tunnel){tunnel.skiTunnel=true;tunnel.northTunnel=true;tunnel.bridge=false;tunnel.riverBridge=false;snowTunnelEdges.push(tunnel);}
+ // Mountain motorway: elevated, smoothly graded viaducts cross the broad saddle between the northern peaks.
+ for(let q of northHigh){let pair=[q.a,q.b];if([[129,130],[130,131],[131,132]].some(([a,b])=>pair.includes(ids[a])&&pair.includes(ids[b]))){q.bridge=true;q.riverBridge=false;q.mountainViaduct=true;}}
  const point=(x,z,y=naturalGround(x,z))=>N(x,z,y);
  const len=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
  const wet=(A,B)=>Array.from({length:21},(_,i)=>i/20).some(t=>waterGap(A.x+(B.x-A.x)*t,A.z+(B.z-A.z)*t)<12);
