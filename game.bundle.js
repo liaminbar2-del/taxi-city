@@ -3214,7 +3214,58 @@ function drawDashFallback(now){
  function road(e,extra,col){let A=project(e.p.x,e.p.z),B=project(e.q.x,e.q.z);if(A[3]<-32&&B[3]<-32||A[3]>170&&B[3]>170)return;let dx=e.q.x-e.p.x,dz=e.q.z-e.p.z,n=Math.hypot(dx,dz)||1,w=e.w/2+extra;let p=[project(e.p.x-dz/n*w,e.p.z+dx/n*w),project(e.q.x-dz/n*w,e.q.z+dx/n*w),project(e.q.x+dz/n*w,e.q.z-dx/n*w),project(e.p.x+dz/n*w,e.p.z-dx/n*w)];c.fillStyle=col;c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();c.fill();}
  let roads=[...dashSpatial(edges,105,dashRoadBounds)].filter(e=>dist(x,z,e).d<105).slice(0,90);for(let e of roads)road(e,2,dark?'#606060':'#c3c3c3');for(let e of roads)road(e,0,dark?'#414141':'#f8f8f8');
  let path=rear?[]:remainingMapRoute();c.strokeStyle='#2587ec';c.lineWidth=9;c.lineJoin='round';c.lineCap='round';c.beginPath();let drawing=false;for(let p of path){let q=project(p.x,p.z);if(q[3]<-25||q[3]>140||Math.abs(q[0]-310)>700){drawing=false;continue;}drawing?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]);drawing=true;}c.stroke();
- function vehicle(g,ego=false,a=null){if(!g?.position)return;let p=g.position,q=project(p.x,p.z);if(q[3]<-28||q[3]>120||q[0]<-30||q[0]>646||Math.abs(p.y-y)>16)return;let w=Math.max(4,Math.min(50,(g.userData.hitW||2)*q[2]*1.65)),len=Math.max(5,Math.min(50,(g.userData.hitL||4)*q[2]*.75));let status=dashTrafficStatus(g,a,now);c.fillStyle=ego?currentVehicleColor():status.level===2?'#f04e50':status.level===1?'#e6ad58':dark?'#bebebe':'#ededed';c.strokeStyle='#929292';c.lineWidth=1;c.beginPath();c.roundRect(q[0]-w/2,q[1]-len,w,len,Math.min(4,w/4));c.fill();c.stroke();c.fillStyle='#777777';c.fillRect(q[0]-w*.31,q[1]-len*.65,w*.62,len*.23);if(!ego){for(let side of [-1,1]){c.fillStyle=status.brake?'#ff3038':'#96353b';c.fillRect(q[0]+side*w*.32-w*.13,q[1]-3,w*.26,2);if((status.signal===side||status.signal===2)&&Math.floor(Date.now()/360)%2===0){c.fillStyle='#ffae21';c.fillRect(q[0]+side*w*.42-w*.09,q[1]-6,w*.18,3);}}}}
+ function vehicle(g,ego=false,a=null){
+  if(!g?.position)return;
+  let p=g.position,q=project(p.x,p.z);
+  if(q[3]<-28||q[3]>120||q[0]<-30||q[0]>646||Math.abs(p.y-y)>16)return;
+  let ud=g.userData||{},rawW=ud.hitW||2,rawL=ud.hitL||4;
+  let w=Math.max(4,Math.min(50,rawW*q[2]*1.65)),len=Math.max(5,Math.min(50,rawL*q[2]*.75));
+  let status=dashTrafficStatus(g,a),bus=rawL>7.2,truck=!bus&&rawL>5.8;
+  let body=ego?currentVehicleColor():status.level===2?'#e65355':status.level===1?'#d7a04e':dark?'#c5cbd0':'#e9ecef';
+  let edge=dark?'#525960':'#70777d',glass=dark?'#263744':'#526b7b',glassHi=dark?'#6e8798':'#c5d4dc';
+  let heading=(g.rotation?.y||0)-viewH;
+  c.save();c.translate(q[0],q[1]);c.rotate(heading);
+  // Soft shadow and separate wheels make the vehicle read as a small 3D model.
+  c.fillStyle='rgba(0,0,0,.22)';c.beginPath();c.roundRect(-w*.48-len*.025,-len*.47+1,w*.96,len*.94,Math.min(5,w*.22));c.fill();
+  let wheelW=Math.max(1.2,w*.16),wheelL=Math.max(2,len*.15);
+  c.fillStyle='#25282b';
+  for(let side of [-1,1])for(let axle of [-1,1]){
+   let wx=side*(w*.5-wheelW*.35),wy=axle*(len*.29);
+   c.beginPath();c.roundRect(wx-wheelW/2,wy-wheelL/2,wheelW,wheelL,1.5);c.fill();
+  }
+  c.fillStyle=body;c.strokeStyle=edge;c.lineWidth=Math.max(.65,w*.035);
+  c.beginPath();c.roundRect(-w*.43,-len*.49,w*.86,len*.98,Math.min(5,w*.22));c.fill();c.stroke();
+  // Hood / front fascia.
+  c.fillStyle=ego?'rgba(255,255,255,.12)':'rgba(255,255,255,.16)';
+  c.beginPath();c.roundRect(-w*.32,-len*.44,w*.64,len*(bus?.13:.18),Math.min(2,w*.08));c.fill();
+  // Cabin silhouette, longer for buses and trucks.
+  let cabW=w*(bus?.72:.68),cabTop=-len*(bus?.29:.27),cabLen=len*(bus?.47:.43);
+  c.fillStyle=glass;c.strokeStyle='rgba(20,28,34,.55)';c.lineWidth=Math.max(.5,w*.025);
+  c.beginPath();c.roundRect(-cabW/2,cabTop,cabW,cabLen,Math.min(3,w*.14));c.fill();c.stroke();
+  // Front and rear windows, plus a central roof panel.
+  c.fillStyle=glassHi;c.globalAlpha=.82;
+  c.beginPath();c.roundRect(-cabW*.39,cabTop+len*.025,cabW*.78,len*(bus?.085:.105),Math.min(2,w*.07));c.fill();
+  c.globalAlpha=.62;c.fillStyle=dark?'#17232c':'#344b5b';
+  c.beginPath();c.roundRect(-cabW*.39,cabTop+cabLen-len*.105,cabW*.78,len*.075,Math.min(2,w*.06));c.fill();
+  c.globalAlpha=1;
+  if(bus){
+   c.strokeStyle='rgba(220,235,244,.62)';c.lineWidth=Math.max(.55,w*.025);
+   for(let i=1;i<=3;i++){let yy=cabTop+cabLen*(i/4);c.beginPath();c.moveTo(-cabW*.44,yy);c.lineTo(cabW*.44,yy);c.stroke();}
+  }else{
+   c.fillStyle=dark?'#a9c0ce':'#dce8ed';c.globalAlpha=.35;
+   c.beginPath();c.roundRect(-cabW*.31,cabTop+len*.17,cabW*.62,len*.11,2);c.fill();c.globalAlpha=1;
+  }
+  // Side mirrors and lights are visible at useful zoom levels only.
+  if(w>8){c.fillStyle=edge;c.fillRect(-w*.52,-len*.22,w*.12,Math.max(1,w*.07));c.fillRect(w*.40,-len*.22,w*.12,Math.max(1,w*.07));}
+  c.fillStyle='#fff3d0';c.beginPath();c.roundRect(-w*.31,-len*.485,w*.19,Math.max(1.2,len*.035),1);c.roundRect(w*.12,-len*.485,w*.19,Math.max(1.2,len*.035),1);c.fill();
+  c.fillStyle=status.brake&&!ego?'#ff343c':'#9b3439';
+  c.beginPath();c.roundRect(-w*.32,len*.445,w*.2,Math.max(1.2,len*.035),1);c.roundRect(w*.12,len*.445,w*.2,Math.max(1.2,len*.035),1);c.fill();
+  if(!ego&&(status.signal===-1||status.signal===1||status.signal===2)&&Math.floor(now/360)%2===0){
+   c.fillStyle='#ffb52e';let side=status.signal===2?[-1,1]:[status.signal];
+   for(let v of side){c.beginPath();c.arc(v*w*.39,-len*.36,Math.max(1.2,w*.055),0,Math.PI*2);c.fill();}
+  }
+  c.restore();
+ }
  let next=rear?null:dashboardUpcomingSignal(dashboardCurrentLane()),bar=dashboardStopBar(next);if(bar){let A=project(bar.a.x,bar.a.z),B=project(bar.b.x,bar.b.z);if(A[3]>-10&&A[3]<150){c.strokeStyle='#f33b43';c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(A[0],A[1]);c.lineTo(B[0],B[1]);c.stroke();}}
  for(let a of ai)if(!a.g.userData.overlapHidden)vehicle(a.g,false,a);for(let g of parkedCars)if(!g.userData.overlapHidden)vehicle(g);for(let a of peers.values())vehicle(a.g);
  for(let person of dashboardPeople(now,rear)){let q=project(person.p.x,person.p.z);dashboardPersonGlyph(c,q[0],q[1],q[2],person,dark);}
