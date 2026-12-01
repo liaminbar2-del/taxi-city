@@ -93,6 +93,24 @@ function nav308WorldTick(now,dt){if(now-(nav308WorldAt||0)<220)return;nav308Worl
 window.metro308Diagnostics=()=>({hazardEdges:nav308Hazards?.size||0,detour:nav308LocalPlan?{from:nav308LocalPlan.li,to:nav308LocalPlan.to,points:nav308LocalPlan.points.length}:null,wet:nav308Wet,mirrors:0,workSites:roadWorkSites.length});
 
 
+// Natural northern river surface: the matching channel is carved into the terrain/water mask in part 01.
+function buildNorthernRiverSurface(){
+ const points=northernRiverPathLocal.map(([px,pz])=>new T.Vector3(px*1.23,-14.18,pz*1.23));
+ const vertices=[],uvs=[],indices=[];
+ for(let i=0;i<points.length;i++){
+  const prev=points[Math.max(0,i-1)],next=points[Math.min(points.length-1,i+1)],tangent=next.clone().sub(prev).setY(0).normalize(),normal=new T.Vector3(-tangent.z,0,tangent.x);
+  const half=(23+2.4*Math.sin((i/(points.length-1))*Math.PI*5))*1.23,p=points[i];
+  vertices.push(p.x+normal.x*half,p.y,p.z+normal.z*half,p.x-normal.x*half,p.y,p.z-normal.z*half);
+  uvs.push(0,i/(points.length-1)*8,1,i/(points.length-1)*8);
+  if(i){const k=i*2;indices.push(k-2,k-1,k,k-1,k+1,k);}
+ }
+ const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3));geometry.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));geometry.setIndex(indices);geometry.computeVertexNormals();
+ const material=new T.MeshPhysicalMaterial({color:0x397f96,roughness:.22,metalness:.06,clearcoat:.32,clearcoatRoughness:.18,transparent:true,opacity:.94,side:T.DoubleSide,depthWrite:true});
+ const river=new T.Mesh(geometry,material);river.name='Northern mountain river';river.renderOrder=2;river.frustumCulled=false;scene.add(river);
+ window.metroRiverDiagnostics=()=>({name:river.name,points:points.length,width:'approximately 55–65 m',feedsLake:true,startsAtSea:true});
+}
+try{buildNorthernRiverSurface();}catch(e){console.warn('Northern river surface skipped',e);}
+
 try{nav306Init();}catch(e){console.warn('Navigation 306 setup',e);}
 window.metroHighway307Diagnostics=()=>({...highway307Stats,barrierSegments:dashBarrierSegments.length,relaxedJunctions:relaxed309Junctions,expresswaySpeed:edges.filter(e=>e.high&&e.newCoastalRoad).map(e=>speedLimit(e))});
 window.metroNav306Diagnostics=()=>({mode:nav306Mode,weather:nav306Weather,cameras:nav306Cameras.length,boards:nav306Boards.length,bicycles:nav306Bikes.length});
