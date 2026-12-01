@@ -1,0 +1,662 @@
+
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js';
+const perfDebug=new URLSearchParams(location.search).get('perf');
+let spectorStartup=null;
+if(perfDebug==='spector'){try{await new Promise((resolve,reject)=>{let script=document.createElement('script'),timer=setTimeout(()=>{script.remove();reject(Error('Spector load timeout'));},6000);script.src='https://cdn.jsdelivr.net/npm/spectorjs@0.9.33/dist/spector.bundle.js';script.onload=()=>{clearTimeout(timer);resolve();};script.onerror=()=>{clearTimeout(timer);reject(Error('Spector unavailable'));};document.head.append(script);});spectorStartup=new window.SPECTOR.Spector();spectorStartup.spyCanvases();}catch(e){console.warn('Optional Spector diagnostics unavailable',e);}}
+const $=id=>document.getElementById(id), scene=new T.Scene();scene.matrixAutoUpdate=false;scene.updateMatrix();scene.background=new T.Color(0x91c7eb);scene.fog=new T.Fog(0x91c7eb,350,1700);const camera=new T.PerspectiveCamera(65,innerWidth/innerHeight,.1,2200),renderer=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(1);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;renderer.setSize(innerWidth,innerHeight);document.body.prepend(renderer.domElement);const bootStart=performance.now();const boot=async(message)=>{document.getElementById('bootMessage').textContent=message;await new Promise(resolve=>setTimeout(resolve,0));};await boot('Preparing roads…');renderer.domElement.tabIndex=0;const hemi=new T.HemisphereLight(0xffffff,0x75866a,2.4);scene.add(hemi);const sun=new T.DirectionalLight(0xfff2dd,2);sun.position.set(-100,200,80);scene.add(sun);window.onresize=()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()};
+const mats=new Map(), M=c=>{if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c,roughness:.83,envMapIntensity:.28}));return mats.get(c)}, asphalt=0x343a42, walk=0xbdbeb6, white=0xf7f6eb;function box(w,h,d,c,x,y,z,g=scene){let o=new T.Mesh(new T.BoxGeometry(w,h,d),M(c));o.position.set(x,y,z);g.add(o);return o}function cyl(r,h,c,x,y,z,g=scene){let o=new T.Mesh(new T.CylinderGeometry(r,r,h,16),M(c));o.position.set(x,y,z);g.add(o);return o}
+// Small reusable procedural textures: no additional external requests.
+function surfaceGrain(seed,amount,repeat){const cv=document.createElement('canvas');cv.width=cv.height=128;const ctx=cv.getContext('2d'),im=ctx.createImageData(128,128);let v=seed;for(let j=0;j<im.data.length;j+=4){v=(Math.imul(v,1664525)+1013904223)>>>0;const q=Math.round(245-(v/4294967296)*amount);im.data[j]=im.data[j+1]=im.data[j+2]=q;im.data[j+3]=255;}ctx.putImageData(im,0,0);const t=new T.CanvasTexture(cv);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());t.repeat.setScalar(repeat);return t;}
+// World-space aggregate and concrete paving joints; only two shared textures.
+function pavingTexture(kind){let cv=document.createElement('canvas');cv.width=cv.height=256;let ctx=cv.getContext('2d'),im=ctx.createImageData(256,256),seed=1729;for(let y=0;y<256;y++)for(let x=0;x<256;x++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;let noise=seed/4294967296,grain=Math.sin(x*.44+y*.21)*Math.sin(y*.37-x*.13),broad=Math.sin(x*Math.PI/64)*Math.cos(y*Math.PI/64),v=kind==='asphalt'?201+noise*42+grain*9+broad*7:231-noise*20;if(kind==='asphalt'&&noise<.08)v-=26;if(kind==='walk'){let row=Math.floor(y/32);if(y%32<2||(x+(row%2)*16)%32<2)v=191+noise*10;}let i=(y*256+x)*4;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255;}ctx.putImageData(im,0,0);let tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return tex;}
+const terrainGrain=surfaceGrain(618,48,1),asphaltGrain=pavingTexture('asphalt'),walkGrain=pavingTexture('walk');
+// Original, lightweight procedural graphics; no external model or texture downloads.
+function finishUrbanPaving(tex,kind){
+ const cv=tex.image,ctx=cv.getContext('2d');let seed=941;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ if(kind==='asphalt'){
+  for(let i=0;i<2600;i++){let x=rand()*256,y=rand()*256,r=rand()*.9+.15;ctx.fillStyle=rand()>.48?'rgba(245,238,221,.18)':'rgba(27,24,22,.24)';ctx.fillRect(x,y,r,r);}
+  for(let i=0;i<8;i++){let x=rand()*230+13,y=rand()*230+13;ctx.beginPath();ctx.moveTo(x,y);for(let j=0;j<5;j++){x+=(rand()-.5)*13;y+=(rand()-.5)*13;ctx.lineTo(x,y);}ctx.strokeStyle='rgba(42,38,35,.18)';ctx.lineWidth=.6+rand()*.5;ctx.stroke();}
+  for(let i=0;i<4;i++){let x=rand()*256,y=rand()*256,r=5+rand()*12,g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(35,33,32,.16)');g.addColorStop(1,'rgba(35,33,32,0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);}
+ }else{for(let y=0;y<256;y+=32)for(let x=0;x<256;x+=32){ctx.fillStyle='rgba(92,84,72,'+(rand()*.055)+')';ctx.fillRect(x+2,y+2,30,30);}}
+ tex.needsUpdate=true;
+}
+finishUrbanPaving(asphaltGrain,'asphalt');finishUrbanPaving(walkGrain,'walk');
+// Seamless multi-scale ground detail, shared across every terrain chunk.
+(function(){let cv=terrainGrain.image,c=cv.getContext('2d'),im=c.getImageData(0,0,128,128);for(let y=0;y<128;y++)for(let x=0;x<128;x++){let i=(y*128+x)*4,a=x*Math.PI/64,b=y*Math.PI/64,n=15*Math.sin(a*3+b*2)*Math.cos(b*5-a*2)+8*Math.sin(a*13)*Math.cos(b*11)+10*Math.sin(a+b)*Math.cos(a*2-b);for(let k=0;k<3;k++)im.data[i+k]=Math.max(125,Math.min(255,im.data[i+k]+n));}c.putImageData(im,0,0);terrainGrain.needsUpdate=true;})();
+function createUrbanReflection(){
+ try{const cv=document.createElement('canvas');cv.width=512;cv.height=256;const c=cv.getContext('2d'),g=c.createLinearGradient(0,0,0,256);
+ for(let [p,col] of [[0,'#385f91'],[.27,'#7599ba'],[.46,'#b7cbd3'],[.5,'#d6d6c9'],[.58,'#888d87'],[.8,'#4c5050'],[1,'#353b3c']])g.addColorStop(p,col);
+ c.fillStyle=g;c.fillRect(0,0,512,256);for(let i=0;i<32;i++){let x=(i*79)%512,y=66+(i*17)%48,rr=8+i%5*3;let a=c.createRadialGradient(x,y,0,x,y,rr);a.addColorStop(0,'rgba(255,249,229,.38)');a.addColorStop(1,'rgba(255,249,229,0)');c.fillStyle=a;c.fillRect(x-rr,y-rr,rr*2,rr*2);}
+ let t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.mapping=T.EquirectangularReflectionMapping;let pm=new T.PMREMGenerator(renderer),rt=pm.fromEquirectangular(t);scene.environment=rt.texture;t.dispose();pm.dispose();return rt;
+ }catch(err){console.warn('Optional reflection map unavailable',err);return null;}
+}
+const urbanReflection=createUrbanReflection();
+const urbanSkyUniforms={horizon:{value:new T.Color(0xa8bed0)},zenith:{value:new T.Color(0x386c9d)},sunDir:{value:new T.Vector3(0,1,0)},light:{value:1},storm:{value:0},time:{value:0}};
+const urbanSky=new T.Mesh(new T.SphereGeometry(1800,24,12),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,depthTest:true,fog:false,uniforms:urbanSkyUniforms,vertexShader:`varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`varying vec3 dir;uniform vec3 horizon,zenith,sunDir;uniform float light,storm,time;
+ float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+ float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+ void main(){vec3 d=normalize(dir);float up=max(0.,d.y),grad=pow(up,.48);vec3 col=mix(horizon,zenith,grad);float sun=max(0.,dot(d,normalize(sunDir)));col+=vec3(1.,.75,.43)*pow(sun,48.)*.22*light*(1.-storm);col+=vec3(1.,.91,.72)*smoothstep(.99955,.9999,sun)*1.1*light*(1.-storm);
+ vec2 uv=d.xz/max(.15,up+.13)*3.6+vec2(time*.009,time*.004);float cloud=n(uv)*.53+n(uv*2.13+7.)*.27+n(uv*4.1)*.14+n(uv*8.2)*.06;
+ float mask=smoothstep(.49,.69,cloud)*smoothstep(.025,.18,up)*light;float rim=smoothstep(.48,.60,cloud)*smoothstep(.025,.18,up)*light;
+ vec3 cloudColor=mix(vec3(.67,.73,.79),vec3(.93,.91,.85),smoothstep(.51,.78,cloud));cloudColor=mix(cloudColor,vec3(.23,.28,.35),storm*.85);cloudColor=mix(cloudColor,vec3(.95,.63,.39),pow(sun,8.)*(1.-light*.55)*(1.-storm)*.55);col=mix(col,cloudColor,max(mask*.82,rim*.23));
+ if(light<.45&&up>.06){vec2 sp=vec2(atan(d.z,d.x)*180.,asin(clamp(d.y,-1.,1.))*180.);vec2 cell=floor(sp),off=fract(sp)-vec2(.18+.64*hash(cell+4.),.18+.64*hash(cell+9.));float star=(1.-smoothstep(.035,.115,length(off)))*step(.974,hash(cell))*smoothstep(.06,.22,up);col+=star*vec3(.70,.82,1.)*(1.-smoothstep(.02,.45,light))*(1.-storm)*.75;}
+ gl_FragColor=vec4(col,1.);
+ #include <colorspace_fragment>
+ }`}));
+urbanSky.frustumCulled=false;urbanSky.renderOrder=-1000;scene.add(urbanSky);
+
+const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
+let coastalWorldActive=false;
+const desertBlend=(x,z)=>coastalWorldActive?0:smooth((-z-680+85*Math.sin(x/170)+35*Math.sin(x/57))/420)*smooth((650-x+100*Math.sin(z/160))/480);
+const mountain=(x,z)=>{let main=65*Math.exp(-((x+500)**2/22000+(z+550)**2/26000)),west=smooth((-x-850)/450)*smooth((z-80)/300);let ridges=west*(8+9*Math.sin(x*.012+z*.007)**2+7*Math.cos(z*.017-x*.008)**2);return main+ridges;};
+const baseGround=(x,z)=>desertBlend(x,z)*(5+4*Math.sin(x/95)*Math.sin(z/80))+155*Math.exp(-((x+1650)**2/180000+(z-450)**2/220000))+105*Math.exp(-((x+1150)**2/90000+(z-1050)**2/110000))+24*smooth((-x-280)/160)*smooth((-z-180)/160)+38*smooth((-x-850)/350)*smooth((z-450)/350)+22*smooth((x-1150)/350)*smooth((-z-400)/350);
+const volcano={x:1840,z:-1300,radius:265,crater:47},secondaryVolcano={x:1940,z:-995,radius:121,crater:24};
+const lavaPools=[{x:1755,z:-1110,rx:31,rz:24},{x:1995,z:-1095,rx:22,rz:17}];
+const volcanicTowns=[
+{name:'Obsidian City',x:1205,z:-1435,kind:0,xs:[1058,1100,1142,1184,1226,1268,1310,1352],zs:[-1605,-1563,-1521,-1479,-1437,-1395,-1353,-1311]},
+{name:'Ember Village',x:1535,z:-1395,kind:1,xs:[1405,1445,1485,1525,1565,1605,1645,1685],zs:[-1595,-1555,-1515,-1475,-1435,-1395,-1355,-1315,-1275]},
+{name:'Basalt Heights',x:1870,z:-665,kind:2,xs:[1740,1778,1816,1854,1892,1930,1968,2006],zs:[-815,-777,-739,-701,-663,-625,-587,-549]}];
+const lavaStreams=[
+{width:22,points:[[1865,-1327],[1882,-1352],[1908,-1381],[1934,-1421],[1967,-1454],[1994,-1496],[2010,-1560]]},
+{width:18,points:[[1860,-1270],[1892,-1243],[1921,-1204],[1957,-1169],[1995,-1152]]},
+{width:16,points:[[1840,-1340],[1849,-1382],[1827,-1416],[1839,-1462],[1866,-1516],[1870,-1590]]},
+{width:20,points:[[1814,-1270],[1795,-1236],[1775,-1205],[1780,-1170],[1755,-1110]]},
+{width:12,points:[[1955,-1010],[1970,-1040],[1987,-1064],[1995,-1095]]},
+{width:13,points:[[1962,-992],[1985,-968],[2008,-946],[2030,-921]]}];
+// Irregular overlapping geological deposits shared by the 3D terrain and both maps.
+const ashDeposits=[[1470,-1335,565,365,.18],[1810,-1125,390,490,-.23],[1870,-665,275,270,.30],[1205,-1435,290,245,-.35],[1535,-1395,310,285,.15],[1975,-1530,235,205,.42],[1900,-460,200,145,-.25]].map(([x,z,rx,rz,a])=>({x,z,rx,rz,cs:Math.cos(a),sn:Math.sin(a)}));
+function volcanoMask(x,z){if(coastalWorldActive)return 0;
+ if(x<500||z>80)return 0;
+ let warp=.065*Math.sin(x*.012+z*.007)+.04*Math.cos(z*.016-x*.009)+.015*Math.sin(x*.030+z*.019);
+ let natural=1;for(let d of ashDeposits){let dx=x-d.x,dz=z-d.z,u=(dx*d.cs+dz*d.sn)/d.rx,v=(-dx*d.sn+dz*d.cs)/d.rz,r=Math.hypot(u,v),w=1-smooth((r-.48+warp)/.72);natural*=1-w;}
+ return 1-natural;
+}
+function volcanicSceneryHash(x,z){let n=Math.sin(x*12.9898+z*78.233)*43758.5453;return n-Math.floor(n);}
+
+function coneHeight(x,z,v,height,depth){let r=Math.hypot(x-v.x,z-v.z);if(r>v.radius)return 0;let a=Math.atan2(z-v.z,x-v.x),cone=height*Math.pow(Math.max(0,1-r/v.radius),1.24),crater=depth*Math.exp(-r*r/(v.crater*v.crater*.97)),ridges=(Math.sin(a*9+r*.035)*5+Math.cos(a*14-r*.023)*3)*smooth(r/45)*(1-smooth((r-v.radius*.68)/(v.radius*.32)));return Math.max(0,cone-crater+ridges);}
+function volcanicHeight(x,z){let mask=volcanoMask(x,z);if(mask<=0)return 0;let hills=(9+7*Math.sin(x*.019+z*.008)+5*Math.cos(z*.022-x*.013))*mask,settled=1;for(let town of volcanicTowns)settled=Math.min(settled,smooth((Math.hypot(x-town.x,z-town.z)-105)/110));let h=coneHeight(x,z,volcano,160,72)+coneHeight(x,z,secondaryVolcano,75,32)+hills*settled;for(let p of lavaPools){let r=Math.hypot((x-p.x)/p.rx,(z-p.z)/p.rz);if(r<1.6)h-=Math.min(3,h)*(1-smooth((r-.65)/.95));}return Math.max(0,h);}
+function lavaDistance(x,z){if(coastalWorldActive)return Infinity;if(x<1650||z>-840||z<-1680)return Infinity;let best=Math.min(Math.hypot(x-volcano.x,z-volcano.z)-volcano.crater,Math.hypot(x-secondaryVolcano.x,z-secondaryVolcano.z)-secondaryVolcano.crater);for(let p of lavaPools)best=Math.min(best,(Math.hypot((x-p.x)/p.rx,(z-p.z)/p.rz)-1)*Math.min(p.rx,p.rz));for(let f of lavaStreams)for(let i=1;i<f.points.length;i++){let [ax,az]=f.points[i-1],[bx,bz]=f.points[i],dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)));best=Math.min(best,Math.hypot(x-ax-dx*t,z-az-dz*t)-f.width/2);}return best;}
+const WORLD_WIDTH=5200,WORLD_HEIGHT=4200,WORLD_CENTER_X=0,WORLD_COLS=521,WORLD_ROWS=421;
+function inGoldenRiver(x,z){return false;}
+const CLOUD_Y=125,CLOUD_MIN_X=3420,CLOUD_MAX_X=4350,CLOUD_MIN_Z=450,CLOUD_MAX_Z=1450,MAP_WORLD_WIDTH=5200,MAP_CENTER_X=0;
+function onCloudIsland(x,z){return x>=CLOUD_MIN_X&&x<=CLOUD_MAX_X&&z>=CLOUD_MIN_Z&&z<=CLOUD_MAX_Z;}
+function outsideMainWorld(x,z){return x<WORLD_CENTER_X-WORLD_WIDTH/2+3||x>WORLD_CENTER_X+WORLD_WIDTH/2-3||Math.abs(z)>WORLD_HEIGHT/2-3;}
+// New coastal geography: two tidal channels divide the mainland and the barrier islands.
+function channelCenter(z,i){return i===0?550+18*Math.sin(z*.003):1440+12*Math.sin(z*.004+1);}
+// Original peninsula silhouette inspired by Florida's natural geography, not a traced game map.
+const mainland=[[-1530,-1390],[-1250,-1520],[-900,-1610],[-530,-1620],[-200,-1570],[170,-1600],[490,-1500],[800,-1350],[1020,-1150],[1110,-850],[1090,-580],[1150,-370],[1080,-160],[1170,40],[1130,180],[1070,260],[1150,360],[1200,500],[1130,640],[1040,715],[1110,850],[1030,1050],[875,1160],[725,1270],[480,1300],[210,1260],[-45,1280],[-240,1205],[-490,1270],[-725,1200],[-950,1120],[-1160,1050],[-1350,940],[-1510,790],[-1670,620],[-1640,445],[-1750,320],[-1870,120],[-1810,-100],[-1710,-205],[-1840,-380],[-1760,-620],[-1700,-850],[-1630,-1120]],beach=[[1380,-340],[1580,-410],[1730,-300],[1790,-110],[1740,110],[1810,340],[1775,610],[1730,850],[1680,1050],[1470,1120],[1330,1030],[1300,850],[1345,645],[1260,485],[1290,285],[1250,100],[1310,-140],[1300,-245]],keysIslands=[[655,1430,148,104],[310,1510,158,100],[-60,1515,135,92],[-445,1510,168,111],[-825,1420,158,128],[-1120,1220,107,95],[1205,680,53,36],[1200,245,37,62],[1270,-95,42,56]],inlandLakes=[[-270,-1010,198,163],[-1130,550,125,88],[-905,710,105,57],[-680,845,91,55],[-1465,325,63,35],[-490,930,55,46],[-765,540,34,64]];
+function polyGap(x,z,poly){let inside=false,d=Infinity;for(let i=0,j=poly.length-1;i<poly.length;j=i++){let [a,b]=poly[j],[c,k]=poly[i],dx=c-a,dz=k-b,t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz||1)));d=Math.min(d,Math.hypot(x-a-t*dx,z-b-t*dz));if((b>z)!==(k>z)&&x<(c-a)*(z-b)/(k-b)+a)inside=!inside;}return inside?d:-d;}
+function waterGap(x,z){x/=1.23;z/=1.23;let v=Math.max(polyGap(x,z,mainland),polyGap(x,z,beach));for(let [a,b,rx,rz] of keysIslands)v=Math.max(v,(1-Math.hypot((x-a)/rx,(z-b)/rz))*Math.min(rx,rz));for(let [a,b,rx,rz] of inlandLakes)v=Math.min(v,(Math.hypot((x-a)/rx,(z-b)/rz)-1)*Math.min(rx,rz));return 1.23*(v+5.4*Math.sin(x*.021+z*.019)+3.6*Math.cos(z*.047)+2.5*Math.sin(x*.083-z*.062));}
+const northwestVillageAreas=[[-1630,-810,60,155],[-1390,-1300,108,155],[-1060,-1350,88,145],[-705,-1380,67,105],[-228,-1562,62,85],[318,-1472,72,100],[873,-1433,63,105],[848,-1269,57,85]];
+// Northern ridge: several distinct peaks, with a lower valley separating them.
+const northernRangePeaks=[[-1740,-1500,95,155,190],[-1440,-1750,100,170,130],[-1020,-1710,125,155,125],[-680,-1765,142,128,116],[-490,-1520,124,130,110],[-105,-1838,155,151,88],[90,-1680,175,160,105],[365,-1615,188,145,110],[535,-1510,147,135,105],[750,-1705,156,125,112],[1020,-1510,139,110,140],[1070,-1260,107,100,120]];
+function northRangeRise(x,z){if(z>-1050||x<-2200||x>1350)return 0;let v=0;for(let [px,pz,h,rx,rz] of northernRangePeaks)v+=h*Math.exp(-((x-px)**2/(rx*rx)+(z-pz)**2/(rz*rz)));let gate=Math.min(1,Math.hypot(x+344,z+1775)/115,Math.hypot(x-148,z+1750)/115);return v*smooth(gate)*(1+.09*Math.sin(x*.041+z*.026)+.055*Math.cos(z*.069-x*.033));}
+function coastalTerrain(x,z){
+ let g=waterGap(x,z),worldX=x,worldZ=z;x/=1.23;z/=1.23;let h=4.1+1.8*Math.sin(x*.009)*Math.cos(z*.006);
+ let mountain=132*Math.exp(-((x+1230)**2/175000+(z+1210)**2/139000))+73*Math.exp(-((x+1510)**2/95000+(z+820)**2/135000))+46*Math.exp(-((x+900)**2/110000+(z+1380)**2/68000));
+ let ridges=smooth((-z-580)/540)*smooth((-x-340)/540)*(13*Math.sin(x*.013+z*.014)**2+9*Math.cos(z*.032-x*.019)**2+4*Math.sin(x*.055+z*.041)**2);
+ let wetland=smooth((z-350)/180)*smooth((-x-350)/270);h=h*(1-.74*wetland)+mountain+ridges;h+=wetland*.8*Math.sin(x*.04)*Math.cos(z*.031);h+=northRangeRise(worldX,worldZ);
+ if(x>1200||z>1350)h=2.15+1.15*Math.sin(z*.016+x*.008)+.36*Math.cos(x*.06-z*.05);
+ if(Math.hypot(worldX+90,worldZ-122)<95)h*=smooth((Math.hypot(worldX+90,worldZ-122)-42)/53);
+ for(let [vx,vz,level,r] of northwestVillageAreas){let d=Math.hypot(worldX-vx,worldZ-vz);h=T.MathUtils.lerp(h,level,1-smooth((d-r)/145));}
+ return T.MathUtils.lerp(-15,h,smooth((g+3)/29));
+}
+const naturalGround=(x,z)=>coastalWorldActive?coastalTerrain(x,z):baseGround(x,z)+mountain(x,z)+volcanicHeight(x,z);
+const skiResort={x:-1650,z:450,w:164,d:98};
+const skiTrails=[
+{name:'Blue East',color:0x337fc9,points:[[-1557,423],[-1510,392],[-1430,370],[-1375,420],[-1300,515]],width:24},
+{name:'Red South',color:0xc85450,points:[[-1680,510],[-1690,574],[-1640,660],[-1580,735],[-1530,805]],width:22},
+{name:'North Ridge',color:0x337fc9,points:[[-1640,391],[-1610,338],[-1570,277],[-1505,210],[-1440,155]],width:24},
+{name:'West Bowl',color:0x343e48,points:[[-1740,439],[-1800,400],[-1840,330],[-1865,260]],width:20},
+{name:'Practice slope',color:0x4c9b68,points:[[-1736,481],[-1770,494],[-1800,520]],width:18}
+];function skiPisteDistance(x,z){if(coastalWorldActive)return Infinity;let best=Infinity;for(let t of skiTrails)for(let i=1;i<t.points.length;i++){let [ax,az]=t.points[i-1],[bx,bz]=t.points[i],dx=bx-ax,dz=bz-az,u=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz)));best=Math.min(best,Math.hypot(x-ax-dx*u,z-az-dz*u)-t.width/2);}return best;}
+// Desert landforms are blended outside the graded road corridor. The oasis is
+// offset west of the access road, so water and the driveable surface never overlap.
+const desertOasis={x:-925,z:-1360,rx:32,rz:21},desertVillageCenters=[[-1350,-1250],[-1750,-1300],[-1450,-1550],[360,-1370],[-820,-1480],[-925,-1360]];
+function desertRelief(x,z){let mask=desertBlend(x,z),village=1;for(let [a,b] of desertVillageCenters)village=Math.min(village,smooth((Math.hypot(x-a,z-b)-65)/120));let phase=x*.026+z*.014+1.4*Math.sin(z*.009),dune=Math.pow(.5+.5*Math.sin(phase),2.6)*(5+6*(.5+.5*Math.sin(z*.021-x*.008))),mesa=14*Math.exp(-((x+1960)**2/18000+(z+1080)**2/30000));return mask*village*(dune+mesa);}
+function oasisRadius(x,z){if(coastalWorldActive)return Infinity;return Math.hypot((x-desertOasis.x)/desertOasis.rx,(z-desertOasis.z)/desertOasis.rz);}
+function oasisWaterY(){return naturalGround(desertOasis.x,desertOasis.z)-.65;}
+let roadGrades=[],gradeGrid=null,roadClearanceGrid=null,junctionGradeGrid=null;const GRID_SIZE=96;function spatialAdd(grid,item,minX,maxX,minZ,maxZ){for(let ix=Math.floor(minX/GRID_SIZE);ix<=Math.floor(maxX/GRID_SIZE);ix++)for(let iz=Math.floor(minZ/GRID_SIZE);iz<=Math.floor(maxZ/GRID_SIZE);iz++){let key=ix*10000+iz;if(!grid.has(key))grid.set(key,[]);grid.get(key).push(item);}}const EMPTY_CELL=[];function spatialAt(grid,x,z){return grid.get(Math.floor(x/GRID_SIZE)*10000+Math.floor(z/GRID_SIZE))||EMPTY_CELL;}const ground=(x,z)=>{if(x>WORLD_WIDTH/2)return onCloudIsland(x,z)?CLOUD_Y-.18:-160;if(coastalWorldActive&&waterGap(x,z)<0)return coastalTerrain(x,z);let h=naturalGround(x,z),best=0,level=h,nearest=Infinity;for(const e of gradeGrid?spatialAt(gradeGrid,x,z):roadGrades){if(x<e.minX||x>e.maxX||z<e.minZ||z>e.maxZ)continue;let t=Math.max(0,Math.min(1,((x-e.p.x)*e.dx+(z-e.p.z)*e.dz)/e.l2)),d=Math.hypot(x-e.p.x-t*e.dx,z-e.p.z-t*e.dz),w=1-smooth((d-widthAt(e,t)/2-auxiliaryExtent(e,t,Math.sign(e.dx*(z-e.p.z)-e.dz*(x-e.p.x)))-(e.busBay?21:12))/24);if(w>best+1e-6||w>0&&Math.abs(w-best)<1e-6&&d<nearest){best=w;nearest=d;level=roadDeckY(e,t);}}let result=T.MathUtils.lerp(h,level,best);if(gradeGrid){result+=desertRelief(x,z)*(1-best);let r=oasisRadius(x,z);if(r<1.6&&best<.05){let bed=oasisWaterY()-2.0+3.0*smooth((r-.66)/.40);result=T.MathUtils.lerp(bed,result,smooth((r-1.08)/.52));}let d=Math.hypot(Math.max(0,Math.abs(x-skiResort.x)-skiResort.w/2),Math.max(0,Math.abs(z-skiResort.z)-skiResort.d/2));if(!coastalWorldActive&&d<35)result=T.MathUtils.lerp(result,nodes[skiLot].y,1-smooth(d/35));}return result;};
+// Terrain vertices must stay below the lowest nearby paved deck or sidewalk.
+function terrainMeshHeight(x,z){if(coastalWorldActive&&waterGap(x,z)<0)return coastalTerrain(x,z)-.45;let h=ground(x,z)-.45;if(Math.abs(x-parking.x)<parking.w/2+10&&Math.abs(z-parking.z)<parking.d/2+10)h=Math.min(h,nodes[parkingEnd].y-.85);for(let e of gradeGrid?spatialAt(gradeGrid,x,z):roadGrades){if(x<e.minX||x>e.maxX||z<e.minZ||z>e.maxZ)continue;let t=Math.max(0,Math.min(1,((x-e.p.x)*e.dx+(z-e.p.z)*e.dz)/e.l2)),d=Math.hypot(x-e.p.x-t*e.dx,z-e.p.z-t*e.dz),r=widthAt(e,t)/2+auxiliaryExtent(e,t,Math.sign(e.dx*(z-e.p.z)-e.dz*(x-e.p.x)))+(e.busBay?23:e.taxiBay?23:e.parkingBay?25:e.skiRoad?17:22);if(d<=r){let level=roadDeckY(e,t);h=Math.min(h,level-.75);}else if(d<r+12){let level=roadDeckY(e,t);h=Math.min(h,T.MathUtils.lerp(level-.85,h,smooth((d-r)/12)));}}if(roadClearanceGrid)for(let e of spatialAt(roadClearanceGrid,x,z)){let t=Math.max(0,Math.min(1,((x-e.p.x)*e.dx+(z-e.p.z)*e.dz)/e.l2)),d=Math.hypot(x-e.p.x-t*e.dx,z-e.p.z-t*e.dz),side=Math.sign(e.dx*(z-e.p.z)-e.dz*(x-e.p.x)),r=widthAt(e,t)/2+bayExtent(e,t,side)+22,level=roadDeckY(e,t)-.85;if(d<=r)h=Math.min(h,level);else if(d<r+13)h=Math.min(h,T.MathUtils.lerp(level,h,smooth((d-r)/13)));}if(junctionGradeGrid)for(let j of spatialAt(junctionGradeGrid,x,z)){let d=Math.hypot(x-j.p.x,z-j.p.z);if(d<j.r+12)h=Math.min(h,T.MathUtils.lerp(j.low-1.35,h,smooth((d-j.r)/12)));}if(!coastalWorldActive&&gradeGrid&&Math.abs(x-skiResort.x)<=skiResort.w/2&&Math.abs(z-skiResort.z)<=skiResort.d/2)return nodes[skiLot].y-.32;if(terminalRoundabouts)for(let q of terminalRoundabouts.values()){let dx=x-q.p.x,dz=z-q.p.z,r=Math.hypot(dx,dz);if(r<q.outer+12)h=Math.min(h,T.MathUtils.lerp(q.p.y-.6,h,smooth((r-q.outer)/12)));}return tunnelTerrainHeight(x,z,h);}
+function tunnelTerrainHeight(x,z,h){if(!roadClearanceGrid)return h;
+ for(let e of snowTunnelEdges){let dx=e.q.x-e.p.x,dz=e.q.z-e.p.z,l=Math.hypot(dx,dz),t=((x-e.p.x)*dx+(z-e.p.z)*dz)/(l*l),d=Math.abs(dx*(z-e.p.z)-dz*(x-e.p.x))/l,r=e.w/2+3.3,end=Math.min(t,1-t)*l;
+  if(end< -40||d>r+26)continue;
+  let y=roadDeckY(e,Math.max(0,Math.min(1,t))),floor=y-.75,roof=y+15.8;
+  if(end<12){let blend=1-smooth((d-r-2)/22);h=Math.min(h,T.MathUtils.lerp(h,floor,blend));}
+  else if(end<32){let core=T.MathUtils.lerp(floor,Math.max(h,roof),smooth((end-12)/20));h=T.MathUtils.lerp(h,core,1-smooth((d-r-2)/22));}
+  else if(d<r+4)h=Math.max(h,roof);
+ }return h;
+}
+const lowGrass=new T.Color(0x79954b),hillGrass=new T.Color(0x687f48),mountainRock=new T.Color(0x92948e),mountainSnow=new T.Color(0xf2f5f7),desertSand=new T.Color(0xd9b477),desertOchre=new T.Color(0xc39a60),desertPale=new T.Color(0xe8cb94),oasisGreen=new T.Color(0x8c9a54);function biomeColor(x,z,h){if(coastalWorldActive){let gap=waterGap(x,z),wet=smooth((z-350)/170)*smooth((-x-350)/300),forest=smooth((-z-540)/330)*smooth((-x-380)/440),grain=.5+.25*Math.sin(x*.029+z*.018)+.25*Math.cos(z*.023-x*.016),c=new T.Color(0x819660).lerp(new T.Color(0x406b43),Math.max(forest,wet)*(.62+.28*grain));
+ c.lerp(new T.Color(0x8e9182),smooth((h-72)/42)*.76);
+ let zone=metroZone(x,z),developed=zone==='downtown'?.72:zone==='industrial'?.62:zone==='coastal'?.40:zone==='suburban'?.22:0;
+ c.lerp(new T.Color(0xa5a49b),developed*(.78+.22*grain));
+ if(wet>.4)c.lerp(new T.Color(0x73845a),(.25+.30*grain)*wet);
+ c.lerp(new T.Color(0xe8d5b3),1-smooth((gap-7)/36));if(gap<0)c.set(0x769b96);return c;}let snow=smooth((x+2070)/100)*smooth((-x-1200)/160)*smooth((z-55)/125)*smooth((900-z)/170),piste=1-smooth(skiPisteDistance(x,z)/22);let sand=desertSand.clone().lerp(desertOchre,.30+.30*Math.sin(x*.022+z*.017)).lerp(desertPale,.30+.24*Math.cos(x*.052-z*.025));let r=oasisRadius(x,z);if(r<1.65)sand.lerp(oasisGreen,(1-smooth(Math.abs(r-1.10)/.55))*.68);let land=lowGrass.clone().lerp(hillGrass,smooth((h-24)/30)).lerp(mountainRock,smooth((h-65)/30)).lerp(mountainSnow,Math.max(smooth((h-110)/25),snow*.89,piste*.96)).lerp(sand,desertBlend(x,z)),volcanic=volcanoMask(x,z);if(volcanic>0){let ash=new T.Color(0x353437).lerp(new T.Color(0x826053),.28+.23*Math.sin(x*.06+z*.047)+.12*Math.cos(x*.025-z*.032)),transition=new T.Color(0x8b8062);let fringe=4*volcanic*(1-volcanic);ash.lerp(transition,fringe*.45);land.lerp(ash,volcanic);}return land;}
+const nodes=[],edges=[],N=(x,z,y=ground(x,z))=>{let i=nodes.length;nodes.push(new T.Vector3(x,y,z));return i};function edge(a,b,w=18,high=false,bridge=false){edges.push({a,b,w,high,bridge,p:nodes[a],q:nodes[b],len:nodes[a].distanceTo(nodes[b])})}function chain(ids,w=18,high=false,bridge=false){for(let i=1;i<ids.length;i++)edge(ids[i-1],ids[i],w,high,bridge)}
+// Irregular blocks and a four-entry roundabout
+const ring=Array.from({length:16},(_,i)=>N(40+35*Math.cos(i*Math.PI/8),40+35*Math.sin(i*Math.PI/8)));chain([ring[0],...ring.slice(1).reverse(),ring[0]],10);
+const west=N(-155,40), north=N(40,-150), east=N(230,40), south=N(40,240);
+chain([west,ring[8]]);chain([north,ring[12]]);chain([east,ring[0]]);chain([south,ring[4]]);
+const nw=N(-230,-120), ne=N(210,-190), se=N(250,300), sw=N(-220,280);
+chain([west,N(-205,-35),nw,N(-90,-190),north,ne,N(275,-75),east,N(290,155),se,south,sw,N(-260,150),west]);
+const nwWest=N(-365,-120);chain([nw,nwWest,N(-395,40),N(-340,205),sw]);
+chain([north,N(30,-280),N(180,-320),ne]);
+const southOuter=N(5,365);chain([south,southOuter,N(-160,385),sw]);
+const hill=N(-680,-430);chain([nwWest,N(-470,-125),N(-600,-135),N(-700,-230),hill]);
+// Mountain road crosses the tunnel at the natural summit, not its deck.
+const summit=N(-500,-550), ridgeEast=N(-350,-550), ridgeFoot=N(-260,-420);chain([hill,N(-600,-500),summit,ridgeEast,ridgeFoot,N(-170,-290),nodes.findIndex(p=>p.x===-90&&p.z===-190)]);
+const h0=N(365,275,0),h1=N(465,195,0),h2=N(520,80,0),h3=N(520,-180,0),h4=N(520,-430,0),h5=N(520,-650,0);const eastExit=N(520,-40,0),eastEntry=N(520,-340,0),freewayRampNodes=new Set([eastExit,eastEntry]);chain([se,h0,h1,h2,eastExit,h3,eastEntry,h4,h5],30,true);
+const e0=N(800,330),e1=N(960,250),e2=N(1060,80),e3=N(1010,-150),e4=N(850,-300),e5=N(720,-140),e6=N(740,90);chain([e0,e1,e2,e3,e4,e5,e6,e0]);chain([e6,N(890,45),e2]);// Separate directional east-side freeway ramps; the mainline remains continuous.
+ function freewayRamp(ids,kind){let start=edges.length;chain(ids,9);for(let e of edges.slice(start)){e.ramp=kind;e.rampFlow=1;}}
+ freewayRamp([e5,N(605,-195,0),N(550,-235,0),eastEntry],'entry');freewayRamp([eastExit,N(550,-125,0),N(610,-142,0),e5],'exit');chain([h1,e0],22);
+// Ground-level connector replaces overlapping elevated ramp.
+chain([h2,N(410,10),nodes.findIndex(p=>p.x===275&&p.z===-75)],18);
+// Removed the looping motorway spur: East City remains accessible from the existing local connections.
+// Extended countryside and coastal districts
+const trailEdges=new Set();
+function trail(ids){let start=edges.length;let curve=new T.CatmullRomCurve3(ids.map(i=>nodes[i]),false,'centripetal');let samples=curve.getSpacedPoints(Math.ceil(curve.getLength()/18));let path=[ids[0],...samples.slice(1,-1).map(p=>N(p.x,p.z)),ids.at(-1)];chain(path,8);for(let i=start;i<edges.length;i++){edges[i].dirt=true;trailEdges.add(edges[i]);}}
+const farm=N(-800,350), forest=N(-1250,700), lake=N(-1050,1200), village=N(-400,1150), port=N(950,1050), coast=N(1550,750);
+chain([sw,N(-470,370),farm,N(-1100,430),forest,N(-1450,950),lake,N(-760,1330),village,N(-120,850),N(-100,550),southOuter]);
+chain([village,N(100,1200),N(480,1300),port,N(1350,1150),coast,N(1450,350),e2]);
+chain([e1,N(1050,550),N(1000,800),port]);
+chain([e3,N(1350,-280),N(1650,-500),N(1700,-850),N(1350,-1100),N(900,-1050),h5]);
+
+
+
+const desertA=N(-500,-1010),desertB=N(-500,-1250),desertC=N(-180,-1390),desertD=N(100,-1100);const desertExit=N(30,-400), desertMid=N(42,-720), desertJoin=N(72,-920);chain([nodes.findIndex(p=>p.x===30&&p.z===-280),desertExit],18);chain([desertExit,desertMid,desertJoin],42,true);chain([desertJoin,desertD],42,true);chain([desertA,desertB,desertC,desertD],18);for(const e of edges)if(e.w===42)e.six=true;
+const oasisNode=N(-850,-1250), marketNode=N(-820,-1480), serviceNode=N(-220,-1010);chain([desertB,oasisNode,marketNode],16);chain([desertA,serviceNode,desertJoin],22);
+const westVillage=N(-1350,-1250), farWest=N(-1750,-1300), northWest=N(-1450,-950), southWest=N(-1450,-1550), eastVillage=N(360,-1370), eastJunction=N(420,-1000);
+chain([oasisNode,N(-1100,-1200),westVillage,farWest,N(-1800,-1530),southWest,marketNode],18);chain([westVillage,northWest,N(-1100,-950),N(-780,-970),desertA],18);chain([desertC,N(90,-1500),eastVillage,eastJunction,desertD],18);chain([eastJunction,N(480,-800),h5],22);
+for(const e of edges){e.rural=desertBlend((e.p.x+e.q.x)/2,(e.p.z+e.q.z)/2)>.5 && ![westVillage,southWest,farWest,eastVillage,marketNode,oasisNode].some(i=>nodes[i].distanceTo(e.p)<130&&nodes[i].distanceTo(e.q)<130);}
+// Snowpeak access: a gradual, constant-width mountain corridor and level arrival.
+const lavaVillage=N(1510,-1340,25),lavaJunction=N(1600,-1460,28),lavaLookout=N(1710,-1530,35);
+const volcanicRoadStart=edges.length,volcanicEntry=nodes.findIndex(p=>p.x===1350&&p.z===-1100),basaltEntry=nodes.findIndex(p=>p.x===1700&&p.z===-850);
+const obsidianNorth=N(1180,-1300,14),obsidianWest=N(1120,-1415,16),obsidianSouth=N(1120,-1545,17),obsidianEast=N(1300,-1545,19),obsidianCenter=N(1300,-1415,18);
+chain([volcanicEntry,N(1260,-1195,13),obsidianNorth,obsidianWest,obsidianSouth,obsidianEast,obsidianCenter,obsidianNorth],18);
+chain([obsidianWest,obsidianCenter,N(1380,-1340,21),lavaVillage],18);
+chain([volcanicEntry,N(1430,-1215,18),lavaVillage,lavaJunction,lavaLookout],18);chain([lavaVillage,N(1460,-1470,23),N(1510,-1575,24),lavaJunction],18);
+const basaltWest=N(1800,-760,19),basaltEast=N(1940,-730,19),basaltSouth=N(1940,-570,16),basaltCenter=N(1800,-570,15),basaltMiddle=N(1800,-655,17),basaltMidEast=N(1940,-655,18);
+chain([basaltEntry,basaltWest,basaltEast,basaltMidEast,basaltSouth,basaltCenter,basaltMiddle,basaltWest],18);chain([basaltMiddle,basaltMidEast],18);
+// A driveable circular turnaround at the crater lookout. Ordinary graph links
+// keep the NPC lane planner and player navigation valid without the downtown ring special case.
+const lavaTurnCenter={x:1755,z:-1530,r:45};
+const lavaTurnNodes=[lavaLookout,...Array.from({length:11},(_,i)=>{let a=Math.PI+(i+1)*Math.PI/6;return N(lavaTurnCenter.x+45*Math.cos(a),lavaTurnCenter.z+45*Math.sin(a),35);})];
+chain([...lavaTurnNodes,lavaLookout],18);
+const geothermalJunction=N(1940,-410,14),greenTerrace=N(1810,-350,12),greenLink=nodes.findIndex(p=>p.x===1650&&p.z===-500),greenEast=N(1980,-260,10),greenWest=N(1755,-245,9);
+chain([basaltSouth,geothermalJunction,greenTerrace,greenLink],18);
+chain([geothermalJunction,greenEast,greenWest,greenTerrace],18);
+for(let i=volcanicRoadStart;i<edges.length;i++)edges[i].volcanic=true;
+const skiGate=N(-1690,450,146),skiLot=N(-1610,450,146);
+nodes[forest].y=Math.min(nodes[forest].y,nodes[edges.find(e=>e.b===forest).a].y+Math.hypot(nodes[forest].x-nodes[edges.find(e=>e.b===forest).a].x,nodes[forest].z-nodes[edges.find(e=>e.b===forest).a].z)*.075);
+const skiRoute=[forest,N(-1190,460,32),N(-1210,190,51),N(-1420,65,68),N(-1660,55,86),N(-1870,150,103),N(-1950,355,118),N(-1870,600,132),N(-1670,630,144),N(-1540,550,146),N(-1535,450,146),skiLot,skiGate];let skiStart=edges.length;chain(skiRoute,18);for(let i=skiStart;i<edges.length;i++){edges[i].skiRoad=true;if(edges[i].a===skiLot&&edges[i].b===skiGate)edges[i].parking=true;}
+const parking={x:-90,z:122,w:78,d:64};
+const access=N(-90,40), entrance=N(-90,90), parkingEnd=N(-90,122);
+const old=edges.find(e=>e.a===west&&e.b===ring[8]);if(old){edges.splice(edges.indexOf(old),1);chain([west,access,ring[8]]);}chain([access,entrance,parkingEnd],18);for(const e of edges)if(e.a===access&&e.b===entrance||e.a===entrance&&e.b===parkingEnd)e.parking=true;
+const inParking=(x,z,r=0)=>(!coastalWorldActive&&Math.abs(x-skiResort.x)<skiResort.w/2+r&&Math.abs(z-skiResort.z)<skiResort.d/2+r)||Math.abs(x-parking.x)<parking.w/2+r&&Math.abs(z-parking.z)<parking.d/2+r;
+// Audit every road segment: remove duplicate links and connect same-level crossings.
+const seenRoads=new Set();for(let i=edges.length-1;i>=0;i--){let e=edges[i],k=[Math.min(e.a,e.b),Math.max(e.a,e.b)].join(':');if(e.a===e.b||e.p.distanceTo(e.q)<.1||seenRoads.has(k)){trailEdges.delete(e);edges.splice(i,1);}else seenRoads.add(k);}
+const originalRoads=edges.slice(),cuts=new Map(),cross2=(ax,az,bx,bz)=>ax*bz-az*bx;
+for(let i=0;i<originalRoads.length;i++){let a=originalRoads[i];if(a.bridge||a.dirt||a.parking)continue;for(let j=i+1;j<originalRoads.length;j++){let b=originalRoads[j];if(b.bridge||b.dirt||b.parking||a.a===b.a||a.a===b.b||a.b===b.a||a.b===b.b)continue;let ax=a.q.x-a.p.x,az=a.q.z-a.p.z,bx=b.q.x-b.p.x,bz=b.q.z-b.p.z,dx=b.p.x-a.p.x,dz=b.p.z-a.p.z,den=cross2(ax,az,bx,bz);if(Math.abs(den)<.001)continue;let t=cross2(dx,dz,bx,bz)/den,u=cross2(dx,dz,ax,az)/den;if(t<=.001||t>=.999||u<=.001||u>=.999)continue;let p=a.p.clone().lerp(a.q,t),q=b.p.clone().lerp(b.q,u);let id=nodes.findIndex(n=>Math.hypot(n.x-p.x,n.z-p.z)<.2);if(id<0)id=N(p.x,p.z,(p.y+q.y)/2);for(const [e,k] of [[a,t],[b,u]]){if(!cuts.has(e))cuts.set(e,[]);cuts.get(e).push({t:k,id});}}}
+for(const [e,list] of cuts){let ids=[e.a,...list.sort((a,b)=>a.t-b.t).map(k=>k.id),e.b].filter((id,i,a)=>i===0||id!==a[i-1]);let idx=edges.indexOf(e);edges.splice(idx,1,...ids.slice(1).map((b,i)=>({...e,a:ids[i],b,p:nodes[ids[i]],q:nodes[b],len:nodes[ids[i]].distanceTo(nodes[b])}))); }
+for(const e of edges){e.len=e.p.distanceTo(e.q);}
+// Merge nearly parallel approaches into a shared stem before the junction.
+for(let pass=0;pass<3;pass++){let changed=false;for(let id=0;id<nodes.length;id++){if(ring.includes(id))continue;let es=edges.filter(e=>e.a===id||e.b===id);if(es.length<3)continue;let p=nodes[id];if(Math.hypot(p.x-40,p.z-40)<500)continue;outer:for(let i=0;i<es.length;i++)for(let j=i+1;j<es.length;j++){let a=es[i],b=es[j];if([a,b].some(e=>e.bridge||e.parking||e.dirt||e.high||e.ramp))continue;let ai=a.a===id?a.b:a.a,bi=b.a===id?b.b:b.a,da=nodes[ai].clone().sub(p),db=nodes[bi].clone().sub(p),la=Math.hypot(da.x,da.z),lb=Math.hypot(db.x,db.z);if(Math.min(la,lb)<85)continue;da.setY(0).normalize();db.setY(0).normalize();if(da.dot(db)<.94)continue;let d=da.clone().add(db).normalize(),reach=Math.min(65,Math.min(la,lb)*.42),n=N(p.x+d.x*reach,p.z+d.z*reach,p.y+(nodes[ai].y+nodes[bi].y-2*p.y)*reach/(la+lb));edges.splice(edges.indexOf(a),1);edges.splice(edges.indexOf(b),1);edge(id,n,Math.max(a.w,b.w));edge(n,ai,a.w);edge(n,bi,b.w);changed=true;break outer;}}if(!changed)break;}
+// Collector roads: two converging local streets feed a wider four-lane continuation.
+const collectorPairs=[];
+for(let id=0;id<nodes.length;id++){
+ const es=edges.filter(e=>e.a===id||e.b===id);if(es.length!==3||es.some(e=>e.dirt||e.parking||e.bridge||e.high||e.ramp||e.w>22)||ring.includes(id))continue;
+ const dirs=es.map(e=>(e.a===id?e.q:e.p).clone().sub(nodes[id]).setY(0).normalize());
+ for(let k=0;k<3;k++){const a=(k+1)%3,b=(k+2)%3;if(dirs[a].dot(dirs[b])>.25&&dirs[k].dot(dirs[a])<-.45&&dirs[k].dot(dirs[b])<-.45){collectorPairs.push(es[k]);break;}}
+}
+// All paved travel lanes use the original 18-unit two-way street as their reference.
+let LANE_WIDTH=9;
+for(const e of collectorPairs){e.w=30;e.collector=true;}
+for(const e of edges){e.oneWay=ring.includes(e.a)&&ring.includes(e.b);e.lanes=e.oneWay?1:e.w>=40?3:e.w>=28?2:1;e.flowDir=e.rampFlow||0;if(e.ramp){e.lanes=1;e.w=LANE_WIDTH;}else if(!e.oneWay&&!e.dirt&&!e.parking)e.w=2*e.lanes*LANE_WIDTH;}
+// At a real Y collector, the two branches carry opposite one-way flows.
+// Keep the whole directed network reachable; never convert a branch into a trap.
+function networkConnected(){let links=nodes.map(()=>[]),rev=nodes.map(()=>[]);for(let e of edges){if(e.flowDir!==-1){links[e.a].push(e.b);rev[e.b].push(e.a);}if(!e.oneWay&&e.flowDir!==1){links[e.b].push(e.a);rev[e.a].push(e.b);}}let start=edges[0].a,need=new Set(edges.flatMap(e=>[e.a,e.b]));function visit(graph){let seen=new Set([start]),q=[start];for(let i=0;i<q.length;i++)for(let v of graph[q[i]])if(!seen.has(v)){seen.add(v);q.push(v);}return [...need].every(v=>seen.has(v));}return visit(links)&&visit(rev);}
+let splitCount=0;
+for(let id=0;id<nodes.length;id++){if(ring.includes(id))continue;let es=edges.filter(e=>e.a===id||e.b===id);if(es.length!==3||es.some(e=>e.dirt||e.parking||e.oneWay||e.flowDir))continue;let stem=es.find(e=>e.collector);if(!stem)continue;let branches=es.filter(e=>e!==stem);if(branches.some(e=>e.lanes!==1))continue;let dirs=branches.map(e=>(e.a===id?e.q:e.p).clone().sub(nodes[id]).setY(0).normalize()),back=(stem.a===id?stem.q:stem.p).clone().sub(nodes[id]).setY(0).normalize();if(dirs[0].dot(dirs[1])<.25||dirs.some(d=>d.dot(back)>-.45))continue;
+let forward=back.clone().negate(),right=new T.Vector3(-forward.z,0,forward.x);branches.sort((a,b)=>{let d=e=>(e.a===id?e.q:e.p).clone().sub(nodes[id]).setY(0).normalize().dot(right);return d(b)-d(a);});for(let i=0;i<2;i++){let e=branches[i];e.flowDir=(e.a===id?1:-1)*(i===0?1:-1);e.lanes=2;}
+if(!networkConnected()){for(let e of branches){e.flowDir=0;e.lanes=1;}}else splitCount++;
+}
+console.info('Directional collector pairs:',splitCount);
+// Align intersection approaches to a common orthogonal local axis, leaving genuine merges intact.
+const originalJunctionNodes=nodes.length,approachPlans=new Map();
+for(let id=0;id<originalJunctionNodes;id++){if(ring.includes(id))continue;let arms=edges.filter(e=>e.a===id||e.b===id);if(arms.length<3||arms.length>4||arms.some(e=>e.dirt||e.parking||e.oneWay||e.flowDir||e.bridge||e.high||e.ramp))continue;let p=nodes[id],angles=arms.map(e=>{let q=e.a===id?e.q:e.p;return Math.atan2(q.z-p.z,q.x-p.x);});let best=null;for(let angle of angles){let slots=angles.map(a=>Math.round((a-angle)/(Math.PI/2))),unique=new Set(slots.map(k=>(k%4+4)%4));if(unique.size!==arms.length)continue;let score=angles.reduce((v,a,i)=>v+Math.pow(Math.sin(a-angle-slots[i]*Math.PI/2),2),0);if(!best||score<best.score)best={angle,slots,score};}if(!best)continue;for(let i=0;i<arms.length;i++){let e=arms[i],q=e.a===id?e.q:e.p,l=Math.hypot(q.x-p.x,q.z-p.z),angle=best.angle+best.slots[i]*Math.PI/2,delta=Math.abs(Math.sin(angles[i]-angle));if(delta<.025)continue;let reach=Math.max(...arms.map(e=>e.w))/2+11;if(l<reach*3.1||delta>.72)continue;let pt=new T.Vector3(p.x+Math.cos(angle)*reach,p.y+(q.y-p.y)*reach/l,p.z+Math.sin(angle)*reach);if(!approachPlans.has(e))approachPlans.set(e,[]);approachPlans.get(e).push({id,pt,reach});}}
+let alignedApproaches=0;for(let [e,plans] of approachPlans){let ids=[e.a];for(let plan of plans.filter(p=>p.id===e.a))ids.push(N(plan.pt.x,plan.pt.z,plan.pt.y));for(let plan of plans.filter(p=>p.id===e.b))ids.push(N(plan.pt.x,plan.pt.z,plan.pt.y));ids.push(e.b);let i=edges.indexOf(e);if(i<0)continue;edges.splice(i,1,...ids.slice(1).map((b,j)=>({...e,a:ids[j],b,p:nodes[ids[j]],q:nodes[b],len:nodes[ids[j]].distanceTo(nodes[b])})));alignedApproaches+=plans.length;}
+console.info('Aligned approaches:',alignedApproaches);
+// Preserve lane count throughout mountain corridors. Width transitions are
+// permitted only outside the mountain footprint plus a 250-unit buffer.
+const mountainZones=[{x:-500,z:-550,rx:Math.sqrt(22000),rz:Math.sqrt(26000)},{x:-1650,z:450,rx:Math.sqrt(180000),rz:Math.sqrt(220000)},{x:-1150,z:1050,rx:Math.sqrt(90000),rz:Math.sqrt(110000)}];
+function mountainBuffer(p){return mountainZones.some(m=>Math.hypot(Math.max(0,Math.abs(p.x-m.x)-m.rx),Math.max(0,Math.abs(p.z-m.z)-m.rz))<=250);}
+// A corridor keeps its lane count at ordinary bends. A lone wide arm at a
+// junction is reduced before the junction, not inside its intersection.
+const widthEligible=e=>!e.dirt&&!e.parking&&!e.oneWay&&!e.flowDir;
+const widthAdj=nodes.map(()=>[]);for(let e of edges){widthAdj[e.a].push(e);widthAdj[e.b].push(e);}
+const widthPlans=new Map();
+for(let id=0;id<nodes.length;id++){let es=widthAdj[id].filter(widthEligible);if(es.length<3||ring.includes(id))continue;let sorted=es.map(e=>e.lanes).sort((a,b)=>b-a);if(sorted[0]===sorted[1])continue;let e=es.find(e=>e.lanes===sorted[0]),n=sorted[1];if(!widthPlans.has(e))widthPlans.set(e,[]);widthPlans.get(e).push({id,n});}
+// Propagate constant widths through degree-two bends inside the mountain buffer.
+for(let pass=0;pass<edges.length;pass++){let changed=false;for(let id=0;id<nodes.length;id++){let es=widthAdj[id].filter(widthEligible);if(es.length!==2||widthAdj[id].length!==2||!mountainBuffer(nodes[id])||es[0].lanes===es[1].lanes)continue;let n=Math.max(...es.map(e=>e.lanes));for(let e of es)if(e.lanes!==n){e.lanes=n;e.w=2*n*LANE_WIDTH;changed=true;}}if(!changed)break;}
+for(let [e,plans] of widthPlans){let l=Math.hypot(e.q.x-e.p.x,e.q.z-e.p.z),low=Math.min(...plans.map(p=>p.n));if(low>=e.lanes)continue;let profiles=[];
+for(let plan of plans){let fromA=e.a===plan.id,at=d=>e.p.clone().lerp(e.q,fromA?d/l:1-d/l),start=42,end=start+Math.max(65,(e.lanes-plan.n)*40);while(end<l*.48&&(mountainBuffer(at(start))||mountainBuffer(at((start+end)/2))||mountainBuffer(at(end)))){start+=10;end+=10;}if(end>l*.48||mountainBuffer(at(start))||mountainBuffer(at((start+end)/2))||mountainBuffer(at(end))){e.lanes=low;e.w=2*low*LANE_WIDTH;profiles=[];break;}profiles.push({fromA,n:plan.n,start:start/l,end:end/l});}
+if(profiles.length)e.widthProfiles=profiles;
+}
+// Keep physical pavement, curbs and markings on the same width profile.
+function widthAt(e,t){let w=e.w;for(let p of e.widthProfiles||[]){let d=p.fromA?t:1-t;let f=T.MathUtils.clamp((d-p.start)/(p.end-p.start),0,1);w=Math.min(w,2*LANE_WIDTH*p.n+(e.w-2*LANE_WIDTH*p.n)*smooth(f));}return w;}
+function endLanes(e,id){return e.oneWay?1:Math.min(e.lanes||1,Math.max(1,Math.round(widthAt(e,e.a===id?0:1)/(e.flowDir?LANE_WIDTH:2*LANE_WIDTH))));}
+// Lower steep connected mountain approaches without creating new height jumps.
+const snowEdges=edges.filter(e=>!e.bridge&&!e.dirt&&Math.min(Math.hypot(e.p.x-skiResort.x,e.p.z-skiResort.z),Math.hypot(e.q.x-skiResort.x,e.q.z-skiResort.z))<850);
+for(let pass=0;pass<nodes.length;pass++){let changed=false;for(let e of snowEdges){let l=Math.hypot(e.q.x-e.p.x,e.q.z-e.p.z),rise=l*.085;if(e.p.y>e.q.y+rise+1e-5){e.p.y=e.q.y+rise;changed=true;}if(e.q.y>e.p.y+rise+1e-5){e.q.y=e.p.y+rise;changed=true;}}if(!changed)break;}
+let skiLevel=Math.min(nodes[skiLot].y,nodes[skiGate].y);nodes[skiLot].y=nodes[skiGate].y=skiLevel;
+// Constrain every connected road, including short approaches created by junction splitting.
+function limitRoadGrades(list,iterations){for(let pass=0;pass<iterations;pass++){let changed=false;for(let e of list){let l=Math.hypot(e.q.x-e.p.x,e.q.z-e.p.z),rise=l*(e.parking?.035:e.dirt?.14:e.high?.065:.085);if(e.p.y>e.q.y+rise+1e-6){e.p.y=e.q.y+rise;changed=true;}if(e.q.y>e.p.y+rise+1e-6){e.q.y=e.p.y+rise;changed=true;}}if(!changed)break;}}
+limitRoadGrades(edges,nodes.length+2);nodes[skiLot].y=nodes[skiGate].y=Math.min(nodes[skiLot].y,nodes[skiGate].y);limitRoadGrades(edges,nodes.length+2);
+for(let e of edges)e.len=e.p.distanceTo(e.q);
+console.info('Snowpeak maximum road grade',Math.max(...snowEdges.map(e=>Math.abs(e.q.y-e.p.y)/Math.max(.001,Math.hypot(e.q.x-e.p.x,e.q.z-e.p.z))))*100);
+// Bus bays are physical extensions of the same road surface, not separate disconnected roads.
+const transitStops=[],transitEdges=[];function auxiliaryExtent(e,t,side,kind=null){let w=0;for(let p of e.auxiliary||[]){if(p.side!==side||kind&&p.kind!==kind)continue;let distance=(p.fromA?t:1-t)*e.len;w=Math.max(w,LANE_WIDTH*smooth(1-distance/p.length));}return w;}function bayExtent(e,t,side){let b=e.busBay,extent=auxiliaryExtent(e,t,side),tax=e.taxiBay,p=e.parkingBay;if(p&&p.side===side)extent=Math.max(extent,p.width*smooth((p.half-Math.abs((t-p.t)*p.length))/7));if(tax&&side===tax.dir)extent=Math.max(extent,6.8*LANE_GROWTH*smooth((33-Math.abs((t-tax.f)*tax.length))/20));if(!b||side!==b.dir)return extent;let v=(t-b.t)*b.length;return Math.max(extent,8.4*LANE_GROWTH*smooth((44-Math.abs(v))/24));}
+function expandTransitCorridors(){let added=0;for(let e of edges){if(added>=24)break;let l=Math.hypot(e.q.x-e.p.x,e.q.z-e.p.z),mx=(e.p.x+e.q.x)/2,mz=(e.p.z+e.q.z)/2;if(e.lanes!==1||e.dirt||e.bridge||e.parking||e.high||e.oneWay||e.flowDir||e.skiRoad||e.widthProfiles||l<105||Math.abs(e.q.y-e.p.y)/l>.05||!((mx>-430&&mx<350&&mz>-360&&mz<420)||(mx>650&&mx<1200&&mz>-400&&mz<430)||(mx>350&&mx<1450&&mz>500&&mz<1350)))continue;
+let safe=true;for(let t of [.22,.38,.5,.62,.78]){let x=e.p.x+(e.q.x-e.p.x)*t,z=e.p.z+(e.q.z-e.p.z)*t;for(let other of edges){if(other===e||other.a===e.a||other.a===e.b||other.b===e.a||other.b===e.b)continue;let dx=other.q.x-other.p.x,dz=other.q.z-other.p.z,f=Math.max(0,Math.min(1,((x-other.p.x)*dx+(z-other.p.z)*dz)/(dx*dx+dz*dz||1)));if(Math.hypot(x-other.p.x-f*dx,z-other.p.z-f*dz)<18+other.w/2+7){safe=false;break;}}if(!safe)break;}if(safe){e.w=36;e.lanes=2;e.transitLane=true;added++;}}return added;}
+const expandedTransitCount=expandTransitCorridors();
+function planTransit(){let eligible=edges.filter(e=>!e.high&&!e.bridge&&!e.dirt&&!e.parking&&!e.oneWay&&!e.flowDir&&!e.widthProfiles&&Math.hypot(e.q.x-e.p.x,e.q.z-e.p.z)>=150&&Math.abs(e.q.y-e.p.y)/Math.hypot(e.q.x-e.p.x,e.q.z-e.p.z)<.06);eligible.sort((a,b)=>Math.abs((a.p.x+a.q.x)/2-260)-Math.abs((b.p.x+b.q.x)/2-260));for(let e of eligible){if(transitStops.length>=22)break;let l=Math.hypot(e.q.x-e.p.x,e.q.z-e.p.z),d=e.q.clone().sub(e.p).setY(0).normalize(),n=new T.Vector3(-d.z,0,d.x);for(let dir of [transitStops.length%2?1:-1,transitStops.length%2?-1:1]){let p=e.p.clone().lerp(e.q,.5).addScaledVector(n,dir*(e.w/2+4.2));if(transitStops.some(b=>b.p.distanceTo(p)<125))continue;let safe=true;for(let u of [-43,-22,0,22,43]){let q=p.clone().addScaledVector(d,u).addScaledVector(n,dir*7);for(let k of edges){if(k===e)continue;let dx=k.q.x-k.p.x,dz=k.q.z-k.p.z,t=T.MathUtils.clamp(((q.x-k.p.x)*dx+(q.z-k.p.z)*dz)/(dx*dx+dz*dz||1),0,1);if(Math.hypot(q.x-k.p.x-dx*t,q.z-k.p.z-dz*t)<k.w/2+8){safe=false;break;}}if(!safe)break;}if(!safe)continue;let b={e,dir,t:.5,length:l,p,id:transitStops.length+1,people:[],lastBus:-Infinity};e.busBay=b;transitStops.push(b);break;}}for(let e of edges){if(e.lanes>=2&&e.len>=45&&!e.widthProfiles&&!e.dirt&&!e.bridge&&!e.parking&&!e.oneWay&&!e.flowDir&&(!e.high||e.lanes>=3)&&Math.abs(e.q.y-e.p.y)/Math.max(1,Math.hypot(e.q.x-e.p.x,e.q.z-e.p.z))<.075){e.transitLane=true;transitEdges.push(e);}}console.info('Transit stops / reserved corridors',transitStops.length,transitEdges.length,'widened',expandedTransitCount);}
+planTransit();
+// Classify local streets and preserve wide main roads. Retain existing stop IDs.
+const roadLinks=nodes.map(()=>[]);for(let e of edges){roadLinks[e.a].push(e);roadLinks[e.b].push(e);}
+for(let e of edges){e.transitLane=false;if(e.oneWay){e.w=12.6;continue;}if(e.parking){e.lanes=1;e.w=18;delete e.widthProfiles;continue;}if(e.dirt||e.flowDir)continue;let main=e.high||e.bridge||e.six,collector=e.collector&&e.len>=175&&[e.a,e.b].some(id=>roadLinks[id].some(k=>k!==e&&(k.high||k.collector&&k.len>=175)));e.lanes=main?(e.six?3:Math.max(2,e.lanes)):collector?2:1;e.w=2*e.lanes*LANE_WIDTH;delete e.widthProfiles;}
+// Demand-weighted continuous bus corridors, including short approaches.
+function transitStreetEligible(e){let l=Math.hypot(e.q.x-e.p.x,e.q.z-e.p.z);return !e.high&&!e.bridge&&!e.ramp&&!e.dirt&&!e.parking&&!e.oneWay&&!e.flowDir&&!e.volcanic&&!e.skiRoad&&!ring.includes(e.a)&&!ring.includes(e.b)&&l>=18&&Math.abs(e.q.y-e.p.y)/Math.max(1,l)<.075;}
+function transitCorridor(from,to,allowMain=false){let dist=new Map([[from,0]]),prev=new Map(),q=[from];while(q.length){q.sort((a,b)=>dist.get(b)-dist.get(a));let u=q.pop();if(u===to)break;for(let e of roadLinks[u]){if(!transitStreetEligible(e)&&!(allowMain&&!e.dirt&&!e.parking&&!e.oneWay&&!e.flowDir&&!e.skiRoad))continue;let v=e.a===u?e.b:e.a,d=dist.get(u)+e.len*(allowMain&&e.high?.68:1);if(d<(dist.get(v)??Infinity)){dist.set(v,d);prev.set(v,{u,e});if(!q.includes(v))q.push(v);}}}let path=[];for(let u=to;u!==from;){let p=prev.get(u);if(!p)return [];path.unshift(p.e);u=p.u;}return path;}
+transitEdges.length=0;
+const transitDemand=new Map();
+for(let [from,to,weight] of [[north,ne,3],[ne,east,2],[east,se,3],[south,se,2],[west,sw,2],[h2,e2,4],[e0,e4,5],[e2,e4,4],[e6,e2,5],[port,e1,3],[port,coast,3],[coast,e2,3],[e4,e3,2],[north,desertExit,3],[e0,port,3],[e3,coast,2]])for(let e of transitCorridor(from,to,true))transitDemand.set(e,(transitDemand.get(e)||0)+weight);
+for(let b of transitStops)transitDemand.set(b.e,(transitDemand.get(b.e)||0)+2);
+function reserveTransitPath(path){for(let e of path){if(!transitStreetEligible(e)||e.transitLane)continue;const previous=e.lanes||1;e.lanes=Math.max(2,previous+1);e.w=e.lanes*2*LANE_WIDTH;delete e.widthProfiles;e.transitLane=true;transitEdges.push(e);}}
+const corridorCandidates=[[h3,e2],[e0,e4],[e6,e2],[e2,e4],[e0,e2],[north,ne],[ne,east],[east,se],[south,se],[west,sw],[e1,port],[port,coast],[coast,e2],[h2,ne],[north,nw],[sw,nw]].map(([from,to],i)=>{let path=transitCorridor(from,to);return {i,path,length:path.reduce((d,e)=>d+e.len,0),score:path.reduce((d,e)=>d+e.len*(transitDemand.get(e)||0),0)};}).filter(c=>c.path.length&&c.length>=100);
+for(let c of corridorCandidates.filter(c=>c.i<2))reserveTransitPath(c.path);
+corridorCandidates.sort((a,b)=>b.score/b.length-a.score/a.length||b.length-a.length);
+for(let c of corridorCandidates){let additional=c.path.filter(e=>!e.transitLane);if(!additional.length||transitEdges.length>=24||additional.length+transitEdges.length>32)continue;reserveTransitPath(c.path);}
+for(let e of edges){if(e.transitLane||!transitStreetEligible(e)||e.len>110)continue;if(roadLinks[e.a].some(k=>k.transitLane)&&roadLinks[e.b].some(k=>k.transitLane))reserveTransitPath([e]);}
+edge(h2,e6,2*LANE_WIDTH);const eastBusLink=edges.at(-1);Object.assign(eastBusLink,{busOnly:true,lanes:1,flowDir:0,oneWay:false,transitLane:false});
+
+// Bus-only regional connections are planned before terrain, intersections and scenery.
+const regionalBusRoads=[],regionalBusBuild=[];
+function buildRegionalBusLink(region,from,to){
+ if(from===to||from<0||to<0||edges.some(e=>e.a===from&&e.b===to||e.a===to&&e.b===from))return false;
+ const A=nodes[from],B=nodes[to],dx=B.x-A.x,dz=B.z-A.z,len=Math.hypot(dx,dz);if(len<100||len>700)return false;
+ const nx=-dz/len,nz=dx/len;
+ function pointSafe(p,q){
+  let l=Math.hypot(q.x-p.x,q.z-p.z);if(l<48||Math.abs(q.y-p.y)>l*.085)return false;
+  // Reject geometric crossings of other paved roads except at the actual joined endpoints.
+  for(let e of edges){if(e.dirt)continue;let ux=q.x-p.x,uz=q.z-p.z,vx=e.q.x-e.p.x,vz=e.q.z-e.p.z,den=ux*vz-uz*vx;if(Math.abs(den)<.001)continue;let ex=e.p.x-p.x,ez=e.p.z-p.z,t=(ex*vz-ez*vx)/den,u=(ex*uz-ez*ux)/den;if(t>.003&&t<.997&&u>.003&&u<.997)return false;}
+  let steps=Math.ceil(l/12);for(let i=0;i<=steps;i++){let t=i/steps,xx=p.x+(q.x-p.x)*t,zz=p.z+(q.z-p.z)*t,yy=p.y+(q.y-p.y)*t;
+   if(outsideMainWorld(xx,zz)||lavaDistance(xx,zz)<21||oasisRadius(xx,zz)<1.6)return false;
+   if(region==='snow'&&skiPisteDistance(xx,zz)<10)return false;
+   if(Math.abs(naturalGround(xx,zz)-yy)>(region==='snow'?55:33))return false;
+   if(Math.min(Math.hypot(xx-A.x,zz-A.z),Math.hypot(xx-B.x,zz-B.z))<43)continue;
+   for(let e of edges){if(e.dirt)continue;let ex=e.q.x-e.p.x,ez=e.q.z-e.p.z,u=Math.max(0,Math.min(1,((xx-e.p.x)*ex+(zz-e.p.z)*ez)/(ex*ex+ez*ez||1))),gap=Math.hypot(xx-e.p.x-u*ex,zz-e.p.z-u*ez);
+    if(gap<e.w*.57+13&&Math.abs(yy-(e.p.y+(e.q.y-e.p.y)*u))<20)return false;
+   }
+  }return true;
+ }
+ let choices=[[A,B]];for(let off of [55,-55,90,-90,135,-135,185,-185,230,-230]){let m=new T.Vector3((A.x+B.x)/2+nx*off,(A.y+B.y)/2,(A.z+B.z)/2+nz*off);choices.push([A,m,B]);}
+ for(let pts of choices){if(!pts.slice(1).every((q,i)=>pointSafe(pts[i],q)))continue;
+  let ids=[from,...pts.slice(1,-1).map(p=>N(p.x,p.z,p.y)),to],added=[];
+  for(let i=1;i<ids.length;i++){edge(ids[i-1],ids[i],2*LANE_WIDTH);let e=edges.at(-1);Object.assign(e,{busOnly:true,lanes:1,flowDir:0,oneWay:false,transitLane:false,busRegion:region,volcanic:region==='volcano',skiRoad:region==='snow'});added.push(e);regionalBusRoads.push(e);roadLinks[e.a]??=[];roadLinks[e.b]??=[];roadLinks[e.a].push(e);roadLinks[e.b].push(e);}
+  regionalBusBuild.push({region,from,to,meters:Math.round(added.reduce((n,e)=>n+e.len,0))});return true;
+ }return false;
+}
+const regionalBusPairs=[
+ ['desert',p=>p.x<520&&p.z< -900,[[desertA,oasisNode],[serviceNode,desertC],[oasisNode,southWest],[northWest,farWest],[marketNode,desertC],[westVillage,marketNode],[desertJoin,eastVillage],[desertB,marketNode]]],
+ ['volcano',p=>p.x>1030&&p.z< -230,[[obsidianNorth,lavaVillage],[obsidianCenter,lavaJunction],[obsidianSouth,lavaVillage],[volcanicEntry,obsidianWest],[basaltWest,greenTerrace],[basaltMiddle,greenWest],[basaltCenter,greenWest],[basaltEntry,greenTerrace]]],
+ ['snow',p=>p.x< -1120&&p.z> -80&&p.z<880,[[skiRoute[1],skiRoute[3]],[skiRoute[2],skiRoute[4]],[skiRoute[4],skiRoute[6]],[skiRoute[5],skiRoute[7]],[skiRoute[6],skiRoute[8]],[skiRoute[7],skiLot],[skiRoute[8],skiLot],[skiRoute[3],skiRoute[5]],[forest,skiRoute[2]],[forest,skiRoute[3]]]],
+ ['coast',p=>p.x>470&&p.z>180,[[e2,port],[e0,port],[e1,coast],[port,coast],[e0,e2],[e3,e6]]],
+ ['countryside',p=>p.x<250&&p.x> -1550&&p.z>280,[[farm,village],[forest,village],[lake,farm],[farm,south],[sw,village],[hill,farm]]]
+];
+for(let [region,within,pairs] of regionalBusPairs){let n=0;for(let [from,to] of pairs){if(n>=2)break;if(buildRegionalBusLink(region,from,to))n++;}
+ if(n>=2)continue;
+ // Search additional links between existing local junctions, favoring useful shortcuts over parallel roads.
+ let candidates=nodes.map((p,i)=>({p,i,roads:roadLinks[i]||[]})).filter(q=>within(q.p)&&!ring.includes(q.i)&&!freewayRampNodes.has(q.i)&&q.roads.length>=2&&q.roads.length<=4&&q.roads.some(e=>!e.dirt&&!e.high&&!e.parking&&!e.oneWay&&!e.flowDir&&!e.busOnly)&&!q.roads.some(e=>e.parking||e.ramp));
+ let options=[];for(let i=0;i<candidates.length;i++)for(let j=i+1;j<candidates.length;j++){let a=candidates[i],b=candidates[j],d=Math.hypot(a.p.x-b.p.x,a.p.z-b.p.z);if(d<150||d>620||Math.abs(a.p.y-b.p.y)>d*.11)continue;if(a.roads.some(e=>e.a===b.i||e.b===b.i))continue;let score=d+Math.abs(a.p.y-b.p.y)*2-30*(a.roads.length+b.roads.length);options.push({a:a.i,b:b.i,score});}options.sort((a,b)=>a.score-b.score);for(let q of options.slice(0,100)){if(n>=2)break;if(buildRegionalBusLink(region,q.a,q.b))n++;}
+}
+// Add reserved lanes on well-used regional station approaches, while keeping ordinary lanes.
+function regionalLaneEligible(e){let len=Math.hypot(e.q.x-e.p.x,e.q.z-e.p.z);return !e.busOnly&&!e.high&&!e.bridge&&!e.ramp&&!e.dirt&&!e.parking&&!e.oneWay&&!e.flowDir&&!ring.includes(e.a)&&!ring.includes(e.b)&&len>=45&&Math.abs(e.q.y-e.p.y)/len<.055;}
+for(let [region,within] of regionalBusPairs){let local=edges.filter(e=>regionalLaneEligible(e)&&within(e.p)&&within(e.q)&&!e.transitLane);let demand=new Map();const regionalStops=transitStops.filter(b=>within(b.p));for(let i=0;i<regionalStops.length;i++)for(let j=i+1;j<regionalStops.length;j++){let a=regionalStops[i].e,b=regionalStops[j].e;for(let k of transitCorridor(a.a,b.a,true))demand.set(k,(demand.get(k)||0)+1);}
+ let budget=region==='snow'?3:5;while(budget--&&local.length){let score=e=>(demand.get(e)||0)*90+(transitDemand.get(e)||0)*45+(e.busBay?85:0)+[e.a,e.b].reduce((n,id)=>n+(roadLinks[id]||[]).filter(k=>k!==e&&(k.transitLane||k.busOnly)).length*110+Math.max(0,(roadLinks[id]?.length||0)-2)*28,0)+Math.min(e.len,220)*.08;local.sort((a,b)=>score(b)-score(a));let e=local.shift();if(score(e)<65)break;reserveTransitPath([e]);if(!e.transitLane){e.lanes=Math.max(2,(e.lanes||1)+1);e.w=2*e.lanes*LANE_WIDTH;delete e.widthProfiles;e.transitLane=true;transitEdges.push(e);}}
+}
+// All former transit roads and lanes are now public roads. Keep road connectivity, widths and bus stops.
+for(let e of edges){if(e.busOnly)e.formerBusLink=true;e.busOnly=false;e.v217TransitCandidate=!!e.transitLane;e.transitLane=false;}transitEdges.length=0;
+console.info('Former transit links opened to all vehicles',regionalBusBuild.length);
+// Consolidate physically overlapping local intersections before road meshes are built.
+const compactJunctions=new Set(),motorwayJoins=new Set();
+function roadIncidence(){let links=nodes.map(()=>[]);for(let e of edges){links[e.a].push(e);links[e.b].push(e);}return links;}
+function moveRoadEndpoint(e,from,to){if(e.a===from){e.a=to;e.p=nodes[to];}else if(e.b===from){e.b=to;e.q=nodes[to];}e.len=e.p.distanceTo(e.q);if(e.busBay){let b=e.busBay;b.length=Math.hypot(e.q.x-e.p.x,e.q.z-e.p.z);}}
+function compactLocalJunctions(){let count=0;for(let pass=0;pass<40;pass++){let links=roadIncidence(),candidates=edges.filter(e=>!e.high&&!e.ramp&&!e.bridge&&!e.dirt&&!e.parking&&!e.oneWay&&!e.flowDir&&!e.busBay&&!ring.includes(e.a)&&!ring.includes(e.b)).filter(e=>{let a=links[e.a],b=links[e.b];if(a.some(k=>k.high||k.ramp||k.bridge||k.dirt||k.parking||k.oneWay||k.flowDir||k.busBay)||b.some(k=>k.high||k.ramp||k.bridge||k.dirt||k.parking||k.oneWay||k.flowDir||k.busBay))return false;return a.length>=3&&b.length>=3&&a.length+b.length<=6&&Math.abs(e.p.y-e.q.y)<3&&Math.hypot(e.p.x-e.q.x,e.p.z-e.q.z)<Math.min(65,Math.max(...a.map(k=>k.w))/2+Math.max(...b.map(k=>k.w))/2+12);}).sort((a,b)=>a.len-b.len);let done=false;for(let e of candidates){let a=e.a,b=e.b,others=[...links[a],...links[b]].filter(k=>k!==e),ends=others.map(k=>k.a===a||k.a===b?k.b:k.a);if(new Set(ends).size!==ends.length||ends.some(id=>id===a||id===b||Math.hypot(nodes[id].x-nodes[a].x,nodes[id].z-nodes[a].z)<20))continue;nodes[a].lerp(nodes[b],.5);edges.splice(edges.indexOf(e),1);for(let k of links[b])if(k!==e)moveRoadEndpoint(k,b,a);for(let k of links[a])if(k!==e)k.len=k.p.distanceTo(k.q);compactJunctions.add(a);count++;done=true;break;}if(!done)break;}return count;}
+function pruneRedundantRoads(){
+ let removed=[];
+ function alternate(e,from,to,links){let q=[from],dist=new Map([[from,0]]);while(q.length){q.sort((a,b)=>dist.get(b)-dist.get(a));let u=q.pop();if(u===to)return dist.get(u);for(let k of links[u]){if(k===e||k.high||k.ramp||k.bridge||k.dirt||k.parking)continue;let dir=k.a===u?1:-1;if(k.flowDir&&k.flowDir!==dir||k.oneWay&&dir!==1)continue;let v=dir===1?k.b:k.a,c=dist.get(u)+k.len;if(c<(dist.get(v)??Infinity)){dist.set(v,c);if(!q.includes(v))q.push(v);}}}return Infinity;}
+ for(let e of edges.slice().filter(e=>e.formerBusLink&&!e.busBay&&!e.high&&!e.ramp&&!e.bridge&&!e.dirt&&!e.parking&&!e.flowDir&&!e.oneWay&&e!==eastBusLink).sort((a,b)=>a.len-b.len)){let links=roadIncidence();if(links[e.a].length<3||links[e.b].length<3||ring.includes(e.a)||ring.includes(e.b))continue;let a=alternate(e,e.a,e.b,links),b=alternate(e,e.b,e.a,links);if(Math.max(a,b)>e.len*1.5||Math.max(a,b)-e.len>220)continue;let i=edges.indexOf(e);edges.splice(i,1);if(!networkConnected()){edges.splice(i,0,e);continue;}removed.push({a:e.a,b:e.b,len:Math.round(e.len),alternative:Math.round(Math.max(a,b))});}
+ return removed;
+}
+// Audit complete shortcut chains, including two or more segments between the same local junctions.
+function pruneParallelLocalPaths(){
+ let removed=[];
+ function alternate(path,from,to,links){let q=[from],dist=new Map([[from,0]]);while(q.length){q.sort((a,b)=>dist.get(b)-dist.get(a));let u=q.pop();if(u===to)return dist.get(u);for(let e of links[u]){if(path.includes(e)||e.high||e.ramp||e.dirt||e.parking||e.bridge)continue;let dir=e.a===u?1:-1;if(e.flowDir&&e.flowDir!==dir||e.oneWay&&dir!==1)continue;let v=dir===1?e.b:e.a,c=dist.get(u)+e.len;if(c<(dist.get(v)??Infinity)){dist.set(v,c);if(!q.includes(v))q.push(v);}}}return Infinity;}
+ for(let pass=0;pass<24;pass++){let links=roadIncidence(),options=[];
+ for(let i=0;i<nodes.length;i++){if(links[i].length<3||ring.includes(i))continue;
+ for(let e of links[i]){if(!e.formerBusLink||e.busBay||e.high||e.ramp||e.flowDir||e.oneWay||e.parking||e.dirt)continue;let path=[e],k=e.a===i?e.b:e.a;while(links[k].length===2&&!ring.includes(k)){let f=links[k].find(v=>v!==path.at(-1));if(!f||!f.formerBusLink||f.busBay||f.high||f.ramp||f.flowDir||f.oneWay||path.includes(f))break;path.push(f);k=f.a===k?f.b:f.a;}if(k<=i||links[k].length<3||ring.includes(k))continue;
+ let len=path.reduce((n,e)=>n+e.len,0),alt=Math.max(alternate(path,i,k,links),alternate(path,k,i,links));if(alt<=len*1.35&&alt-len<125)options.push({path,i,k,len,alt});}}
+ options.sort((a,b)=>(a.alt/a.len)-(b.alt/b.len));let changed=false;
+ for(let o of options){let saved=edges.slice();for(let e of o.path)edges.splice(edges.indexOf(e),1);if(!networkConnected()){edges.splice(0,edges.length,...saved);continue;}removed.push({a:o.i,b:o.k,len:Math.round(o.len),alternative:Math.round(o.alt)});changed=true;break;}
+ if(!changed)break;
+ }return removed;
+}
+const redundantRoads=[...pruneRedundantRoads(),...pruneParallelLocalPaths()];console.info('Removed redundant former transit shortcuts',redundantRoads);
+const compactedCount=compactLocalJunctions();
+// Replace direct local-road junctions on a through motorway by directional slip roads.
+// The motorway's node and through lane count are preserved; no opposite-carriageway turn.
+// Freeway access is via separate directional ramps, never local crossroads.
+// Replace the entire old motorway and ramp network with two continuous corridors.
+function buildMotorwayInterchanges(){
+ for(let e of edges.slice().filter(e=>e.high||e.ramp||e===eastBusLink))edges.splice(edges.indexOf(e),1);
+ freewayRampNodes.clear();motorwayJoins.clear();
+ function main(ids,lanes){for(let i=1;i<ids.length;i++){edge(ids[i-1],ids[i],LANE_WIDTH*lanes*2,true);Object.assign(edges.at(-1),{lanes,flowDir:0,oneWay:false,motorwayRebuilt:true,six:lanes===3});}}
+ function local(a,b,lanes=1){edge(a,b,LANE_WIDTH*2*lanes);Object.assign(edges.at(-1),{lanes,flowDir:0,oneWay:false,motorwayConnector:true});}
+ function ramp(ids,kind,heading){for(let i=1;i<ids.length;i++){edge(ids[i-1],ids[i],LANE_WIDTH);Object.assign(edges.at(-1),{ramp:kind,rampFlow:1,flowDir:1,lanes:1,oneWay:false,mergeHeading:{x:heading.x,z:heading.z}});}}
+ function pair(hub,exit,entry,dx,dz,lanes){
+ let d=new T.Vector3(dx,0,dz),right=new T.Vector3(-dz,0,dx),off=LANE_WIDTH*lanes+LANE_WIDTH*.5,ex=nodes[exit],en=nodes[entry];
+ let x1=ex.clone().addScaledVector(d,38).addScaledVector(right,off+10),x2=ex.clone().addScaledVector(d,70).addScaledVector(right,off+32);
+ let y1=en.clone().addScaledVector(d,-38).addScaledVector(right,off+10),y2=en.clone().addScaledVector(d,-70).addScaledVector(right,off+32);
+ const node=p=>N(p.x,p.z,p.y);
+ ramp([exit,node(x1),node(x2),hub],'exit',d);ramp([hub,node(y2),node(y1),entry],'entry',d);
+ freewayRampNodes.add(exit);freewayRampNodes.add(entry);
+ }
+ let start=N(320,275,0),curve1=N(410,235,0),curve2=N(480,155,0),straight=N(520,35,0);
+ let eastOut=N(520,-5,0),westIn=N(520,-110,0),westOut=N(520,-290,0),eastIn=N(520,-410,0),end=N(520,-550,0);
+ local(se,start,2);main([start,curve1,curve2,straight,eastOut,westIn,westOut,eastIn,end],2);local(end,h5,2);
+ nodes[h1].set(650,nodes[h1].y,195);nodes[h2].set(405,nodes[h2].y,-195);
+ for(let e of edges){if(e.a===h1||e.b===h1||e.a===h2||e.b===h2){e.len=e.p.distanceTo(e.q);delete e.widthProfiles;if(e.busBay)e.busBay.length=Math.hypot(e.q.x-e.p.x,e.q.z-e.p.z);}}
+ local(h1,e5);pair(e5,eastOut,eastIn,0,-1,2);pair(h2,westOut,westIn,0,1,2);
+ let ds=N(30,-450,nodes[desertExit].y),d1=N(35,-610),de=N(47,-795),di=N(66,-970),dt=N(85,-1040);
+ local(desertExit,ds,2);main([ds,d1,de,di,dt],2);local(dt,desertD,2);
+ nodes[desertJoin].set(-95,nodes[desertJoin].y,-880);
+ for(let e of edges){if(e.a===desertJoin||e.b===desertJoin){e.len=e.p.distanceTo(e.q);delete e.widthProfiles;if(e.busBay)e.busBay.length=Math.hypot(e.q.x-e.p.x,e.q.z-e.p.z);}}
+ pair(desertJoin,di,de,0,1,2);
+ // Regional expressway bypass: resort gateway -> Desert Gateway -> volcanic region.
+ function express(points,bridges){let ids=points.map(p=>typeof p==='number'?p:N(...p));let first=edges.length;main(ids,2);for(let i=first;i<edges.length;i++){let e=edges[i];e.regionalExpress=true;if(bridges.includes(i-first)){e.bridge=true;e.expressViaduct=true;}}return ids;}
+ let resortStart=N(-1430,450,139),desertWest=N(-90,-1070,16);
+ local(skiRoute[10],resortStart,2);
+ express([resortStart,[-1340,270,128],[-1220,-50,107],[-1110,-450,80],[-900,-760,56],[-580,-850,34],[-300,-905,16],desertWest],[1,6]);
+ local(desertWest,desertD,2);
+ let desertEast=N(190,-1135,8),volcanoGate=N(1200,-1120,9);
+ local(desertD,desertEast,2);
+ // Consolidate the redundant two-way East City / volcano road into the expressway.
+ // Preserve the existing city-side road and its bus bay, and all other volcanic streets.
+ let cityAccess=nodes.findIndex(p=>Math.abs(p.x-900)<.1&&Math.abs(p.z+1050)<.1);
+ let accessPath=[],links=roadIncidence(),seen=new Set([cityAccess]),queue=cityAccess<0?[]:[{id:cityAccess,path:[]}];
+ while(queue.length){let u=queue.shift();if(u.id===volcanicEntry){accessPath=u.path;break;}
+  for(let e of links[u.id]){if(e.high||e.ramp||e.dirt||e.parking||e.busBay||e.flowDir||e.oneWay||e.transitLane||e.busOnly)continue;
+   let v=e.a===u.id?e.b:e.a,p=nodes[v];if(seen.has(v)||p.x<899||p.x>1351||p.z< -1120||p.z> -1020||v!==volcanicEntry&&links[v].length!==2)continue;
+   seen.add(v);queue.push({id:v,path:[...u.path,e]});
+  }
+ }
+ if(accessPath.length){
+  for(let e of accessPath)edges.splice(edges.indexOf(e),1);
+  let exit=N(760,-1180+35*(110/310),7-2*(110/310)),entry=N(1080,-1145+25*.5,7),bend=N(960,-1145,5);
+  express([desertEast,[335,-1170,14],[470,-1180,14],[650,-1180,7],exit,bend,entry,volcanoGate],[1]);
+  let outHeading=new T.Vector3(310,0,35).normalize(),inHeading=new T.Vector3(240,0,25).normalize();
+  const point=(id,d,along,side)=>{let p=nodes[id].clone().addScaledVector(d,along).addScaledVector(new T.Vector3(-d.z,0,d.x),side);p.y=ground(p.x,p.z);return N(p.x,p.z,p.y);};
+  // Right-side one-way off-ramp toward East City; the return entrance is separate.
+  let off=LANE_WIDTH*2.5;
+  let out1=point(exit,outHeading,45,off+12),out2=point(exit,outHeading,100,off+44);
+  let in1=point(entry,inHeading,-100,off+38),in2=point(entry,inHeading,-45,off+12);
+  ramp([exit,out1,out2,cityAccess],'exit',outHeading);
+  ramp([cityAccess,in1,in2,entry],'entry',inHeading);
+  freewayRampNodes.add(exit);freewayRampNodes.add(entry);
+  for(let e of edges)if(e.ramp&&(e.a===exit||e.b===entry||[out1,out2,in1,in2].includes(e.a)||[out1,out2,in1,in2].includes(e.b)))e.volcanoAccess=true;
+  local(volcanoGate,volcanicEntry,2);
+  console.info('Volcano expressway: redundant local road consolidated; directional city access');
+  return 4;
+ }
+ express([desertEast,[335,-1170,14],[470,-1180,14],[650,-1180,7],[960,-1145,5],volcanoGate],[1]);
+ local(volcanoGate,volcanicEntry,2);
+ return 3;
+}
+const interchangeCount=buildMotorwayInterchanges();
+// Snowpeak engineering: shared local approach, independent elevated deck and a through mountain tunnel.
+const snowTunnelEdges=[];
+function rebuildSnowpeakCorridor(){
+ const mainSet=new Set(skiRoute);
+ // Retire former parallel snow shortcuts only when the original public climb remains connected.
+ const redundant=edges.filter(e=>e.formerBusLink&&e.busRegion==='snow'&&!e.busBay);
+ for(let e of redundant){let i=edges.indexOf(e);edges.splice(i,1);if(!networkConnected())edges.splice(i,0,e);}
+ // Replace the tunnel shortcut with a gently graded open climb.
+ const openClimb=[[-1280,145],[-1440,85],[-1650,80],[-1845,165],[-1930,355],[-1855,570],[-1665,620],[-1535,550]];
+ // Replace the acute forest fork with a connection at the existing farm-road junction.
+ const approach=skiRoute[1],farmJunction=nodes.findIndex(p=>Math.abs(p.x+1100)<.01&&Math.abs(p.z-430)<.01);
+ const entry=edges.find(e=>(e.a===approach||e.b===approach)&&!e.skiRoad&&!e.high&&!e.ramp&&!e.dirt);
+ if(entry&&farmJunction>=0){let old=entry.a===approach?entry.b:entry.a;moveRoadEndpoint(entry,old,farmJunction);nodes[approach].set(-1300,32,345);entry.len=entry.p.distanceTo(entry.q);entry.skiAccess=true;}
+ for(let i=0;i<openClimb.length;i++){let p=nodes[skiRoute[i+2]];p.x=openClimb[i][0];p.z=openClimb[i][1];}
+ const route=skiRoute.slice(1,11),weights=[];let total=0;
+ for(let i=1;i<route.length;i++){let a=nodes[route[i-1]],b=nodes[route[i]],l=Math.hypot(a.x-b.x,a.z-b.z),weight=l*(i===route.length-1?.60:i===route.length-2?.84:1);weights.push(weight);total+=weight;}
+ const low=nodes[route[0]].y,high=nodes[route.at(-1)].y;let distance=0;
+ for(let i=1;i<route.length-1;i++){distance+=weights[i-1];nodes[route[i]].y=low+(high-low)*distance/total;}
+ for(let e of edges){e.len=e.p.distanceTo(e.q);if(e.busBay)e.busBay.length=Math.hypot(e.q.x-e.p.x,e.q.z-e.p.z);}
+ // Preserve the existing road graph, make the outward mountain-side runs free-standing.
+ for(let e of edges){
+  if(e.skiTunnel||e.parking||e.dirt||e.busBay)continue;
+  if(e.skiRoad&&mainSet.has(e.a)&&mainSet.has(e.b)){
+   e.snowClimb=true;
+   if(e.a!==skiLot&&e.b!==skiLot&&e.a!==skiGate&&e.b!==skiGate){
+    let gaps=[.2,.4,.6,.8].map(t=>{let p=e.p.clone().lerp(e.q,t);return p.y-naturalGround(p.x,p.z);});
+    if(gaps.filter(g=>g>3).length>=2){e.bridge=true;e.snowViaduct=true;}
+   }
+  }
+  if(e.regionalExpress&&Math.min(e.p.x,e.q.x)<-1100&&Math.max(e.p.z,e.q.z)>-100){
+   e.snowExpress=true;let gaps=[.2,.4,.6,.8].map(t=>{let p=e.p.clone().lerp(e.q,t);return p.y-naturalGround(p.x,p.z);});
+   if(gaps.some(g=>g>6)){e.bridge=true;e.snowViaduct=true;}
+  }
+ }
+ console.info('Snowpeak open climb / viaduct',edges.filter(e=>e.snowClimb).length,edges.filter(e=>e.snowViaduct).length);
+}
+rebuildSnowpeakCorridor();
+// Convert crowded intersections to two well-separated junctions with a shared approach.
+function simplifyLargeJunctions(){
+ let merged=0;
+ for(let pass=0;pass<100;pass++){
+  let links=roadIncidence(),changed=false;
+  for(let id=0;id<nodes.length;id++){
+   if(ring.includes(id)||freewayRampNodes.has(id))continue;
+   let arms=links[id],p=nodes[id];if(arms.length<=4)continue;
+   let local=arms.filter(e=>!e.high&&!e.ramp&&!e.bridge&&!e.skiTunnel&&!e.oneWay&&!e.flowDir&&!e.dirt&&!e.parking);
+   let options=[];
+   for(let i=0;i<local.length;i++)for(let j=i+1;j<local.length;j++){
+    let a=local[i],b=local[j],u=(a.a===id?a.q:a.p),v=(b.a===id?b.q:b.p),da=u.clone().sub(p).setY(0),db=v.clone().sub(p).setY(0),la=da.length(),lb=db.length();if(Math.min(la,lb)<65)continue;
+    da.normalize();db.normalize();let dot=da.dot(db);if(dot<-.10)continue;let axis=da.clone().add(db).normalize();
+    for(let reach of [105,96,88,80,75,70,65,58,50,42]){
+     if(reach>Math.min(la,lb)*.64||a.busBay&&la-reach<95||b.busBay&&lb-reach<95)continue;
+     let q=p.clone().addScaledVector(axis,reach);q.y=p.y+((u.y-p.y)/la+(v.y-p.y)/lb)*reach*.5;
+     if(Math.abs(q.y-p.y)>reach*.08||Math.abs(q.y-u.y)>q.distanceTo(u)*.085||Math.abs(q.y-v.y)>q.distanceTo(v)*.085)continue;
+     // Check the shared stem and new branches against unrelated roads and junctions.
+     const width=Math.max(a.w,b.w),other=arms.filter(e=>e!==a&&e!==b);
+     if(other.some(e=>{let k=(e.a===id?e.q:e.p).clone().sub(p).setY(0).normalize();return k.dot(axis)>.80;}))continue;
+     let bad=false;
+     for(let [A,B] of [[p,q],[q,u],[q,v]]){
+      let dx=B.x-A.x,dz=B.z-A.z,len=Math.hypot(dx,dz);if(len<32){bad=true;break;}
+      for(let k of edges){if(k===a||k===b||k.dirt)continue;let vx=k.q.x-k.p.x,vz=k.q.z-k.p.z,den=dx*vz-dz*vx;if(Math.abs(den)<.001)continue;let xx=k.p.x-A.x,zz=k.p.z-A.z,t=(xx*vz-zz*vx)/den,w=(xx*dz-zz*dx)/den;if(t>.025&&t<.975&&w>.025&&w<.975&&Math.abs(A.y+(B.y-A.y)*t-(k.p.y+(k.q.y-k.p.y)*w))<8){bad=true;break;}}
+      if(bad)break;
+     }
+     if(bad)continue;
+     let separation=Infinity;for(let k of edges){if(k===a||k===b||k.dirt)continue;let dx=k.q.x-k.p.x,dz=k.q.z-k.p.z,t=Math.max(0,Math.min(1,((q.x-k.p.x)*dx+(q.z-k.p.z)*dz)/(dx*dx+dz*dz||1)));if(Math.abs(q.y-(k.p.y+(k.q.y-k.p.y)*t))>8)continue;separation=Math.min(separation,Math.hypot(q.x-k.p.x-dx*t,q.z-k.p.z-dz*t)-k.w/2);}
+     if(separation<width/2+5)continue;
+     options.push({a,b,q,score:dot*100+Math.min(50,separation)+Math.min(100,reach)*.32});break;
+    }
+   }
+   options.sort((a,b)=>b.score-a.score);
+   if(!options.length)continue;
+   let {a,b,q}=options[0],newId=N(q.x,q.z,q.y);moveRoadEndpoint(a,id,newId);moveRoadEndpoint(b,id,newId);
+   let lanes=Math.max(1,a.lanes||1,b.lanes||1);edge(id,newId,2*LANE_WIDTH*lanes);Object.assign(edges.at(-1),{lanes,flowDir:0,oneWay:false,sharedApproach:true,sharedBranchId:newId});
+   merged++;changed=true;break;
+  }
+  if(!changed)break;
+ }
+ const remaining=roadIncidence().map((es,id)=>({id,n:es.length})).filter(q=>q.n>4);
+ console.info('Four-arm junction audit', {merged,remaining});
+}
+simplifyLargeJunctions();
+// Desert Gateway: realign the western connector and both directional ramps.
+// Keep every existing node/edge ID, bus stop and destination.
+function softenDesertMotorwayLinks(){
+ const locate=(x,z)=>nodes.findIndex(p=>Math.abs(p.x-x)<.01&&Math.abs(p.z-z)<.01);
+ const edits=[[-90,-1070,-130,-1045,11.8],[-7.5,-865,-49,-849,4.1],[14.5,-833,-3,-830,2.8],[33.5,-932,29,-932,5.7],[11.5,-900,-3,-898,5.9]];
+ let changed=new Set();
+ for(let [ox,oz,x,z,y] of edits){let id=locate(ox,oz);if(id<0)continue;nodes[id].set(x,y,z);changed.add(id);}
+ for(let e of edges){if(changed.has(e.a)||changed.has(e.b)){e.len=e.p.distanceTo(e.q);if(e.busBay)e.busBay.length=Math.hypot(e.q.x-e.p.x,e.q.z-e.p.z);e.desertSmooth=true;}}
+}
+softenDesertMotorwayLinks();
+// Smooth acute desert bends without changing any destination or motorway ramp.
+function repairDesertRoads(){
+ let links=roadIncidence(),fixed=0,removed=0;
+ const local=e=>!e.high&&!e.ramp&&!e.bridge&&!e.dirt&&!e.parking&&!e.oneWay&&!e.flowDir&&!e.busBay&&!e.motorwayConnector;
+ function distance(p,e){let dx=e.q.x-e.p.x,dz=e.q.z-e.p.z,t=Math.max(0,Math.min(1,((p.x-e.p.x)*dx+(p.z-e.p.z)*dz)/(dx*dx+dz*dz||1)));return Math.hypot(p.x-e.p.x-dx*t,p.z-e.p.z-dz*t);}
+ for(let id=0;id<nodes.length;id++){let p=nodes[id],es=links[id];if(p.z>-720||p.x>900||es.length!==2||!es.every(local)||ring.includes(id)||freewayRampNodes.has(id))continue;
+ let A=es[0].a===id?es[0].q:es[0].p,B=es[1].a===id?es[1].q:es[1].p,da=A.clone().sub(p).setY(0).normalize(),db=B.clone().sub(p).setY(0).normalize();if(da.dot(db)<-.42)continue;
+ let mid=A.clone().lerp(B,.5),old=p.clone(),best=null;for(let fraction of [.72,.56,.40,.25]){let q=old.clone().lerp(mid,fraction);if(Math.min(q.distanceTo(A),q.distanceTo(B))<52)continue;let u=A.clone().sub(q).setY(0).normalize(),v=B.clone().sub(q).setY(0).normalize();if(u.dot(v)>da.dot(db)-.12)continue;
+ let clear=true;for(let e of edges){if(es.includes(e)||e.p===A||e.q===A||e.p===B||e.q===B)continue;if(Math.abs((e.p.y+e.q.y)/2-q.y)>10)continue;for(let k=1;k<=5;k++)for(let endpoint of [A,B]){let probe=q.clone().lerp(endpoint,k/6);if(distance(probe,e)<(Math.max(...es.map(x=>x.w))+e.w)/2+5)clear=false;}}if(clear){best=q;break;}}
+ if(best){p.copy(best);for(let e of es){e.len=e.p.distanceTo(e.q);e.desertRepair=true;}fixed++;}
+ }
+ // Eliminate duplicate local links if connectivity is preserved.
+ let seen=new Map();for(let e of edges.slice()){if(!local(e)||Math.max(e.p.z,e.q.z)>-720||Math.min(e.p.x,e.q.x)>900)continue;let key=Math.min(e.a,e.b)+':'+Math.max(e.a,e.b);if(!seen.has(key)){seen.set(key,e);continue;}let pos=edges.indexOf(e);edges.splice(pos,1);if(networkConnected())removed++;else edges.splice(pos,0,e);}
+ console.info('Desert road geometry repair',{fixed,removed,connected:networkConnected()});
+}
+repairDesertRoads();
+function organizeDesertJunctions(){
+ const local=e=>!e.high&&!e.ramp&&!e.bridge&&!e.dirt&&!e.parking&&!e.oneWay&&!e.flowDir;
+ let merged=0,aligned=0;
+ function conflict(A,B,e){let dx=B.x-A.x,dz=B.z-A.z,ex=e.q.x-e.p.x,ez=e.q.z-e.p.z,den=dx*ez-dz*ex;if(Math.abs(den)<.001)return false;let px=e.p.x-A.x,pz=e.p.z-A.z,t=(px*ez-pz*ex)/den,u=(px*dz-pz*dx)/den;if(t<=.002||t>=.998||u<=.002||u>=.998)return false;return Math.abs(A.y+(B.y-A.y)*t-e.p.y-(e.q.y-e.p.y)*u)<9;}
+ let links=roadIncidence();
+ for(let id of [desertC,desertD]){
+  for(let stub of (links[id]||[]).slice()){
+   if(!local(stub)||stub.busBay||stub.motorwayConnector||stub.len>34)continue;
+   let mid=stub.a===id?stub.b:stub.a,branch=links[mid];if(branch.length!==2)continue;
+   let e=branch.find(v=>v!==stub);if(!e||!local(e)||e.motorwayConnector)continue;
+   let end=e.a===mid?e.b:e.a,p=nodes[id],q=nodes[end];if(p.distanceTo(q)<75||edges.some(k=>k!==stub&&k!==e&&k.a!==id&&k.b!==id&&k.a!==end&&k.b!==end&&conflict(p,q,k)))continue;
+   moveRoadEndpoint(e,mid,id);edges.splice(edges.indexOf(stub),1);e.desertRepair=true;merged++;links=roadIncidence();
+  }
+ }
+ for(let id of nodes.map((p,i)=>i).filter(i=>nodes[i].z< -720&&nodes[i].x<900&&!ring.includes(i)&&!freewayRampNodes.has(i))){
+  let arms=links[id].filter(local),p=nodes[id];if(arms.length<3||arms.length!==links[id].length)continue;
+  let ends=arms.map(e=>e.a===id?e.b:e.a),original=p.clone();
+  function score(q){let dirs=ends.map(i=>nodes[i].clone().sub(q).setY(0)),lens=dirs.map(v=>v.length());if(lens.some(l=>l<48))return Infinity;let max=-1,sum=0;dirs.forEach(v=>v.normalize());for(let i=0;i<dirs.length;i++)for(let j=i+1;j<dirs.length;j++){let d=dirs[i].dot(dirs[j]);max=Math.max(max,d);sum+=Math.max(0,d-.25)**2;}
+   return max*5+sum*2+Math.hypot(q.x-original.x,q.z-original.z)*.003+Math.max(0,90-Math.min(...lens))*.013;}
+  let best=original,bs=score(original);
+  for(let dx=-80;dx<=80;dx+=10)for(let dz=-80;dz<=80;dz+=10){if(Math.hypot(dx,dz)>80)continue;let q=original.clone();q.x+=dx;q.z+=dz;let s=score(q);if(s>=bs)continue;let bad=ends.some(end=>edges.some(e=>!arms.includes(e)&&e.a!==end&&e.b!==end&&!e.dirt&&!e.parking&&conflict(q,nodes[end],e)));if(bad)continue;
+   if(ends.some(end=>Math.abs(nodes[end].y-q.y)>Math.hypot(nodes[end].x-q.x,nodes[end].z-q.z)*.085+2))continue;best=q;bs=s;}
+  if(best!==original){p.copy(best);for(let e of arms){e.len=e.p.distanceTo(e.q);if(e.busBay)e.busBay.length=Math.hypot(e.p.x-e.q.x,e.p.z-e.q.z);e.desertRepair=true;}aligned++;}
+ }
+ console.info('Desert junction layout',{merged,aligned,connected:networkConnected()});
+}
+organizeDesertJunctions();
+// Reconcile independent at-grade desert street crossings before meshes and AI.
+function reconcileDesertCrossings(){
+ const local=e=>!e.high&&!e.ramp&&!e.bridge&&!e.dirt&&!e.parking&&!e.oneWay&&!e.flowDir&&!e.busBay&&!e.taxiBay&&!e.motorwayConnector&&!e.sharedApproach&&!e.widthProfiles&&!transitStops.some(b=>b.e===e);
+ const desert=e=>Math.max(e.p.z,e.q.z)<-720&&Math.max(e.p.x,e.q.x)<900;
+ let joined=0,removed=0;
+ function crossing(a,b){if(a.a===b.a||a.a===b.b||a.b===b.a||a.b===b.b)return null;let dx=a.q.x-a.p.x,dz=a.q.z-a.p.z,ex=b.q.x-b.p.x,ez=b.q.z-b.p.z,den=dx*ez-dz*ex,la=Math.hypot(dx,dz),lb=Math.hypot(ex,ez);if(Math.abs(den)<.001||la<1||lb<1)return null;let px=b.p.x-a.p.x,pz=b.p.z-a.p.z,t=(px*ez-pz*ex)/den,u=(px*dz-pz*dx)/den;if(t<.005||t>.995||u<.005||u>.995)return null;let p=a.p.clone().lerp(a.q,t),q=b.p.clone().lerp(b.q,u);if(Math.abs(p.y-q.y)>2.5)return null;p.y=(p.y+q.y)/2;return {p,t,u,la,lb,sin:Math.abs(den)/(la*lb)};}
+ function alternative(skip){let links=roadIncidence(),cost=new Map([[skip.a,0]]),queue=[skip.a];while(queue.length){queue.sort((a,b)=>cost.get(b)-cost.get(a));let id=queue.pop(),d=cost.get(id);if(id===skip.b)return d;for(let e of links[id]){if(e===skip||e.dirt||e.parking||e.high||e.ramp||e.oneWay||e.flowDir)continue;let k=e.a===id?e.b:e.a,n=d+e.len;if(n<(cost.get(k)??Infinity)){cost.set(k,n);if(!queue.includes(k))queue.push(k);}}}return Infinity;}
+ function split(e,id){let oldB=e.b,oldQ=e.q,tail={...e,a:id,b:oldB,p:nodes[id],q:oldQ,len:nodes[id].distanceTo(oldQ),desertRepair:true};e.b=id;e.q=nodes[id];e.len=e.p.distanceTo(e.q);e.desertRepair=true;edges.push(tail);}
+ for(let pass=0;pass<35;pass++){let changed=false,streets=edges.filter(e=>local(e)&&desert(e));
+  outer:for(let i=0;i<streets.length;i++)for(let j=i+1;j<streets.length;j++){let a=streets[i],b=streets[j],c=crossing(a,b);if(!c)continue;
+   let min=Math.max(a.w,b.w)*1.1667+34;
+   if(c.sin>.57&&Math.min(c.t*c.la,(1-c.t)*c.la,c.u*c.lb,(1-c.u)*c.lb)>min&&!nodes.some(p=>Math.hypot(p.x-c.p.x,p.z-c.p.z)<min*.8&&Math.abs(p.y-c.p.y)<5)){
+    let id=N(c.p.x,c.p.z,c.p.y);split(a,id);split(b,id);joined++;changed=true;break outer;
+   }
+   for(let e of [a,b].filter(e=>e.formerBusLink).sort((a,b)=>a.len-b.len)){if(alternative(e)>e.len*1.65+40)continue;let k=edges.indexOf(e);edges.splice(k,1);if(!networkConnected()){edges.splice(k,0,e);continue;}removed++;changed=true;break outer;}
+  }
+  if(!changed)break;
+ }
+ console.info('Desert at-grade crossing audit',{joined,removed,connected:networkConnected()});
+}
+reconcileDesertCrossings();
+for(let [id,arms] of roadIncidence().entries())if(nodes[id].z< -720&&nodes[id].x<900&&arms.length===2&&arms.every(e=>!e.high&&!e.ramp&&!e.bridge&&!e.dirt&&!e.parking&&!e.oneWay&&!e.flowDir&&!e.motorwayConnector)){for(let e of arms)e.desertRepair=true;}
+// Final topology audit after terrain-specific realignment.
+simplifyLargeJunctions();
+// Rebuild the street pattern with connected neighborhood blocks and parallel collectors.
+// Preserve the backbone IDs for transit and saved destinations; add only verified road corridors.
+function buildMetropolitanBlocks(){
+ let added=0,links=roadIncidence(),original=edges.slice();
+ const length=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+ const pointDist=(p,a,b)=>{let dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.z-a.z)*dz)/(dx*dx+dz*dz||1)));return Math.hypot(p.x-a.x-t*dx,p.z-a.z-t*dz);};
+ function allowed(a,b,anchorA,anchorB,skip){
+  let l=length(a,b);if(l<55)return false;
+  for(let i=0;i<=Math.ceil(l/7);i++){let t=i/Math.ceil(l/7),p={x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t};
+   if(outsideMainWorld(p.x,p.z)||Math.abs(p.x)>1980||Math.abs(p.z)>1580||lavaDistance(p.x,p.z)<30||inParking(p.x,p.z,20)||oasisRadius(p.x,p.z)<2||skiPisteDistance(p.x,p.z)<20||Math.hypot(p.x-40,p.z-40)<75)return false;
+   for(let e of edges){if(e===skip)continue;let shared=(e.a===anchorA||e.b===anchorA)&&length(p,nodes[anchorA])<39||(e.a===anchorB||e.b===anchorB)&&length(p,nodes[anchorB])<39;if(shared)continue;
+    if(pointDist(p,e.p,e.q)<e.w/2+14)return false;}
+  }return true;
+ }
+ const candidates=original.filter(e=>!e.high&&!e.ramp&&!e.bridge&&!e.dirt&&!e.parking&&!e.oneWay&&!e.flowDir&&!e.busOnly&&!e.busBay&&!e.skiRoad&&!e.volcanic&&length(e.p,e.q)>125&&length(e.p,e.q)<430&&Math.abs(e.p.y-e.q.y)<16&&!ring.includes(e.a)&&!ring.includes(e.b));
+ candidates.sort((a,b)=>Math.sin(a.a*34.74+a.b*1.7)-Math.sin(b.a*34.74+b.b*1.7));
+ for(let e of candidates){if(added>=32)break;if(links[e.a].length>=4||links[e.b].length>=4)continue;
+  let d=length(e.p,e.q),nx=-(e.q.z-e.p.z)/d,nz=(e.q.x-e.p.x)/d;
+  for(let side of [1,-1]){let offset=d>210?112:78,a={x:e.p.x+nx*offset*side,z:e.p.z+nz*offset*side},b={x:e.q.x+nx*offset*side,z:e.q.z+nz*offset*side};
+   if(Math.abs(naturalGround(a.x,a.z)-e.p.y)>12||Math.abs(naturalGround(b.x,b.z)-e.q.y)>12)continue;
+   if(!allowed(e.p,a,e.a,e.b,e)||!allowed(a,b,e.a,e.b,null)||!allowed(b,e.q,e.a,e.b,e))continue;
+   let u=N(a.x,a.z,naturalGround(a.x,a.z)),v=N(b.x,b.z,naturalGround(b.x,b.z));links.push([],[]);
+   for(let [i,j] of [[e.a,u],[u,v],[v,e.b]]){edge(i,j,2*LANE_WIDTH);let q=edges.at(-1);q.lanes=1;q.metropolitan=true;links[i].push(q);links[j].push(q);}
+   added++;break;
+  }
+ }
+ console.info('Metropolitan blocks',added,'new streets',added*3,'connected',networkConnected());
+}
+// The old network is retired before mesh generation, not overlaid with a second map.
+// Hand-planned independent districts, scenic circuits, a barrier island and small coastal keys.
+const coastalWorldLayout={"p":[[-90,40],[-90,90],[-90,122],[224,-111],[385,-178],[584,-299],[844,-345],[1019,-272],[326,118],[397,56],[638,-36],[825,-52],[1009,-49],[304,277],[464,277],[576,241],[782,122],[963,83],[215,534],[419,547],[555,471],[791,403],[1043,411],[246,703],[483,701],[661,724],[879,685],[1051,605],[360,864],[575,931],[715,894],[901,878],[1133,794],[370,1123],[565,1095],[717,1064],[878,1076],[1122,1033],[-648,-386],[-436,-450],[-247,-339],[-153,-224],[-660,-191],[-523,-219],[-396,-155],[-138,-82],[-803,64],[-636,59],[-369,76],[-170,85],[-834,289],[-625,338],[-386,338],[-120,298],[-833,502],[-651,520],[-371,625],[-276,579],[138,-1507],[318,-1472],[575,-1393],[873,-1433],[19,-1315],[332,-1277],[654,-1207],[884,-1150],[117,-998],[373,-1035],[639,-1012],[848,-908],[111,-700],[373,-774],[543,-801],[806,-714],[-1784,-520],[-1708,-540],[-1481,-518],[-1219,-497],[-1913,-173],[-1642,-299],[-1318,-253],[-1176,-193],[-1761,108],[-1587,-29],[-1313,-52],[-1132,22],[-1802,315],[-1540,262],[-1405,214],[-1223,236],[1686,-230],[1921,-290],[1736,53],[2043,-19],[1788,324],[2073,230],[1748,569],[1965,550],[1716,841],[1974,829],[1835,1097],[2054,1014],[1813,1237],[2077,1215],[246,-501],[925,-568],[-972,-474],[-1029,226],[1304,49],[1538,34],[1316,492],[1525,504],[1304,1181],[1574,1156],[-1402,-1636],[-732,-1378],[-1464,1046],[-271,1384],[-1857,-726],[-1783,-915],[-1673,-1279],[-1116,-1610],[-824,-1624],[-750,-1113],[-935,-873],[-1182,-643],[-504,-1488],[-228,-1562],[-1205,-1857],[-775,-1894],[-344,-1857],[148,-1820],[554,-1771],[849,-1648],[-1808,578],[-1697,824],[-1193,1230],[-898,1341],[-560,1415],[25,1328],[209,1242],[-517,818],[-480,1076],[627,1378],[836,1550],[806,1759],[381,1857],[-74,1863],[-547,1857],[-1015,1747],[-1378,1501],[-14,-534],[-109,-740],[-56,-438],[27,-903],[314,440],[415,418],[589,321],[1035,222],[-416,493],[-188,449],[231,-1590],[427,-1408],[207,-1276],[333,-1398],[495,-1250],[848,-1269],[-2,-1154],[353,-1211],[893,-1005],[146,-849],[285,-784],[339,-941],[475,-808],[760,-779],[-1937,-343],[-1409,-398],[-1216,-302],[-1875,-24],[-1362,-193],[-1184,-125],[-1798,217],[-1201,98],[1781,-311],[1689,-60],[1734,240],[1939,254],[1813,468],[1671,750],[1978,1082],[86,-252],[-76,527],[-1093,-515],[-821,-391],[-1816,-585],[-1855,-879],[-1696,-1134],[-1570,-1482],[-1230,-1634],[-940,-1697],[-808,-1490],[-709,-1243],[-871,-1015],[-976,-720],[-631,-1460],[-357,-1492],[-39,-1575],[-1773,447],[-1782,714],[-1554,907],[-1311,1071],[-1032,1250],[-738,1418],[-419,1365],[-116,1392],[-648,673],[-529,951],[-342,1207],[669,-253],[691,-193],[720,-157],[386,-103],[347,-78],[313,-47],[901,-41],[914,-104],[937,-144],[430,117],[370,139],[334,168],[778,862],[800,922],[829,958],[812,1056],[834,1116],[863,1152],[-768,143],[-711,173],[-679,206],[-309,344],[-307,408],[-291,451],[-1320,-492],[-1306,-555],[-1281,-594],[-1690,-690],[-1530,-725],[-1490,-865],[-1620,-935],[-1745,-840],[-1510,-1200],[-1365,-1175],[-1260,-1285],[-1360,-1420],[-1515,-1390],[-930,-1320],[-1045,-1210],[-1190,-1260],[-1180,-1420],[-1020,-1470],[-165,40],[45,40],[160,125],[440,-495],[690,-510],[1155,-675],[1190,-980],[1090,-1300],[0,720],[90,880]],"e":[[0,1,"parking"],[1,2,"parking"],[3,4,"local"],[4,5,"local"],[5,218,"local"],[218,6,"local"],[6,7,"local"],[3,8,"local"],[8,9,"local"],[4,221,"local"],[221,9,"local"],[5,10,"local"],[10,11,"local"],[6,11,"boulevard"],[11,224,"local"],[224,12,"local"],[7,12,"local"],[8,13,"local"],[13,14,"local"],[9,227,"local"],[227,14,"local"],[14,15,"local"],[10,15,"local"],[15,16,"local"],[11,16,"boulevard"],[16,17,"local"],[13,155,"local"],[155,18,"local"],[18,19,"boulevard"],[14,156,"local"],[156,19,"local"],[19,20,"boulevard"],[15,157,"local"],[157,20,"local"],[20,21,"boulevard"],[16,21,"boulevard"],[21,22,"boulevard"],[17,158,"local"],[158,22,"local"],[18,23,"local"],[23,24,"local"],[24,25,"local"],[20,25,"local"],[25,26,"local"],[21,26,"boulevard"],[26,27,"local"],[22,27,"local"],[23,28,"local"],[28,29,"local"],[24,29,"local"],[29,30,"local"],[25,30,"local"],[30,230,"local"],[230,31,"local"],[26,31,"boulevard"],[27,32,"local"],[28,33,"local"],[33,34,"local"],[29,34,"local"],[34,35,"local"],[30,35,"local"],[35,233,"local"],[233,36,"local"],[233,234,"residential"],[234,235,"residential"],[31,36,"boulevard"],[36,37,"local"],[32,37,"local"],[38,39,"local"],[39,40,"local"],[40,41,"local"],[38,42,"local"],[42,43,"boulevard"],[39,43,"boulevard"],[43,44,"boulevard"],[40,44,"local"],[44,45,"boulevard"],[41,45,"local"],[42,46,"local"],[46,47,"local"],[43,47,"boulevard"],[47,48,"local"],[44,48,"local"],[48,49,"local"],[46,236,"local"],[236,50,"local"],[50,51,"local"],[47,51,"boulevard"],[48,52,"local"],[52,239,"local"],[239,53,"local"],[49,53,"local"],[54,55,"local"],[51,55,"boulevard"],[55,56,"local"],[52,159,"local"],[159,56,"local"],[56,57,"local"],[53,160,"local"],[160,57,"local"],[58,161,"local"],[161,59,"local"],[59,162,"local"],[162,60,"local"],[60,61,"local"],[62,163,"local"],[163,63,"local"],[59,164,"local"],[164,63,"local"],[63,165,"local"],[165,64,"local"],[60,64,"boulevard"],[64,65,"local"],[61,166,"local"],[166,65,"local"],[62,167,"local"],[167,66,"local"],[66,67,"boulevard"],[63,168,"local"],[168,67,"local"],[67,68,"boulevard"],[64,68,"boulevard"],[65,169,"local"],[169,69,"local"],[66,170,"local"],[170,70,"local"],[70,171,"local"],[171,71,"local"],[67,172,"local"],[172,71,"local"],[71,173,"local"],[173,72,"local"],[68,72,"boulevard"],[72,73,"local"],[69,174,"local"],[174,73,"local"],[74,75,"local"],[75,76,"local"],[76,242,"local"],[242,77,"local"],[242,243,"residential"],[243,244,"residential"],[74,175,"local"],[175,78,"local"],[78,79,"local"],[75,79,"boulevard"],[76,176,"local"],[176,80,"local"],[80,81,"local"],[77,177,"local"],[177,81,"local"],[78,178,"local"],[178,82,"local"],[82,83,"boulevard"],[79,83,"boulevard"],[83,84,"boulevard"],[80,179,"local"],[179,84,"local"],[84,85,"boulevard"],[81,180,"local"],[180,85,"local"],[82,181,"local"],[181,86,"local"],[86,87,"local"],[83,87,"boulevard"],[87,88,"local"],[88,89,"local"],[85,182,"local"],[182,89,"local"],[90,183,"local"],[183,91,"local"],[90,184,"local"],[184,92,"local"],[91,93,"boulevard"],[92,185,"local"],[185,94,"local"],[94,186,"local"],[186,95,"local"],[93,95,"boulevard"],[94,187,"local"],[187,96,"local"],[96,97,"boulevard"],[95,97,"boulevard"],[96,188,"local"],[188,98,"local"],[97,99,"boulevard"],[98,100,"local"],[100,189,"local"],[189,101,"local"],[99,101,"boulevard"],[100,102,"local"],[101,103,"boulevard"],[41,190,"local"],[190,3,"local"],[57,191,"boulevard"],[191,23,"boulevard"],[71,104,"boulevard"],[104,4,"boulevard"],[73,105,"boulevard"],[105,7,"boulevard"],[77,192,"scenic"],[192,106,"scenic"],[106,193,"scenic"],[193,38,"scenic"],[85,107,"boulevard"],[107,46,"boulevard"],[12,108,"bridge"],[108,109,"bridge"],[109,92,"bridge"],[22,110,"bridge"],[110,111,"bridge"],[111,96,"bridge"],[37,112,"bridge"],[112,113,"bridge"],[113,102,"bridge"],[74,194,"scenic"],[194,118,"scenic"],[118,195,"scenic"],[195,119,"scenic"],[119,196,"scenic"],[196,120,"scenic"],[120,197,"scenic"],[197,114,"scenic"],[114,198,"scenic"],[198,121,"scenic"],[121,199,"scenic"],[199,122,"scenic"],[122,200,"scenic"],[200,115,"scenic"],[115,201,"scenic"],[201,123,"scenic"],[123,202,"scenic"],[202,124,"scenic"],[124,203,"scenic"],[203,125,"scenic"],[125,77,"scenic"],[115,204,"scenic"],[204,126,"scenic"],[126,205,"scenic"],[205,127,"scenic"],[127,206,"scenic"],[206,58,"scenic"],[114,128,"highway"],[128,129,"highway"],[129,130,"highway"],[130,131,"highway"],[131,132,"highway"],[132,133,"highway"],[133,61,"highway"],[86,207,"scenic"],[207,134,"scenic"],[134,208,"scenic"],[208,135,"scenic"],[135,209,"scenic"],[209,116,"scenic"],[116,210,"scenic"],[210,136,"scenic"],[136,211,"scenic"],[211,137,"scenic"],[137,212,"scenic"],[212,138,"scenic"],[138,213,"scenic"],[213,117,"scenic"],[117,214,"scenic"],[214,139,"scenic"],[139,140,"scenic"],[140,33,"scenic"],[55,215,"scenic"],[215,141,"scenic"],[141,216,"scenic"],[216,142,"scenic"],[142,217,"scenic"],[217,117,"scenic"],[35,143,"keys"],[143,144,"keys"],[144,145,"keys"],[145,146,"keys"],[146,147,"keys"],[147,148,"keys"],[148,149,"keys"],[149,150,"keys"],[150,116,"keys"],[151,152,"local"],[41,153,"boulevard"],[153,151,"boulevard"],[152,154,"local"],[154,66,"local"],[118,245,"residential"],[245,246,"residential"],[246,247,"residential"],[247,248,"residential"],[248,249,"residential"],[249,245,"residential"],[120,250,"residential"],[250,251,"residential"],[251,252,"residential"],[252,253,"residential"],[253,254,"residential"],[254,250,"residential"],[115,255,"residential"],[255,256,"residential"],[256,257,"residential"],[257,258,"residential"],[258,259,"residential"],[259,255,"residential"],[119,249,"residential"],[121,258,"residential"],[4,10,"local"],[29,35,"local"],[49,260,"local"],[260,0,"local"],[0,261,"boulevard"],[261,262,"boulevard"],[262,13,"boulevard"],[104,263,"connector"],[263,264,"highway"],[264,105,"highway"],[105,265,"highway"],[265,266,"highway"],[266,267,"highway"],[267,61,"connector"],[57,268,"connector"],[268,269,"highway"],[269,28,"connector"]]};
+function rebuildCoastalWorld(){
+ coastalWorldActive=true;edges.length=0;transitStops.length=0;transitEdges.length=0;freewayRampNodes.clear();motorwayJoins.clear();snowTunnelEdges.length=0;trailEdges.clear();ring.length=0;
+ let ids=[],{p,e}=coastalWorldLayout; p=p.map(q=>q.slice());for(let [i,x,z] of [[128,-1170,-1780],[129,-775,-1805],[130,-344,-1775],[131,148,-1750],[132,554,-1695],[133,765,-1590],[265,1080,-750],[266,1110,-1050]])p[i]=[x,z];let oldAnchors=new Map([['-90,40',access],['-90,90',entrance],['-90,122',parkingEnd]]);
+ let waterSegments=new Set(),bridgeNodes=new Set();
+ for(let i=0;i<e.length;i++){let [a,b,k]=e[i],A=p[a],B=p[b];if(k==='bridge'||Array.from({length:25},(_,j)=>j/24).some(t=>waterGap(A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t)<9)){waterSegments.add(i);bridgeNodes.add(a);bridgeNodes.add(b);}}
+ for(let i=0;i<p.length;i++){let [x,z]=p[i],y=bridgeNodes.has(i)?Math.max(6,naturalGround(x,z)):naturalGround(x,z),old=oldAnchors.get(x+','+z);if(old!==undefined){nodes[old].set(x,0,z);ids.push(old);}else ids.push(N(x,z,y));}
+ for(let i=0;i<e.length;i++){let [a,b,k]=e[i],lanes=['boulevard','highway','connector'].includes(k)?2:1,bridge=waterSegments.has(i);edge(ids[a],ids[b],2*LANE_WIDTH*lanes,k==='highway',bridge);Object.assign(edges.at(-1),{lanes,flowDir:0,oneWay:false,newCoastalRoad:true,roadClass:k,riverBridge:bridge,motorwayConnector:k==='connector',parking:k==='parking',organicBend:k==='scenic'||k==='keys'||k==='local'||k==='residential'||k==='boulevard'});}
+
+ // v296: continuous controlled-access western motorway into the northern ridge.
+ const northIds=[114,128,129,130,131,132,133,61].map(i=>ids[i]);
+ const northHigh=edges.filter(q=>q.high&&northIds.includes(q.a)&&northIds.includes(q.b));
+ // Keep the tunnel approaches on an inland, gradual grade rather than dipping to the coast.
+ for(let [i,y] of [[128,76],[129,52],[130,32],[131,32],[132,42],[133,52]])nodes[ids[i]].y=y;
+ for(let q of northHigh)q.len=q.p.distanceTo(q.q);
+ for(let q of edges)if(q.high&&!northHigh.includes(q)){q.high=false;q.roadClass='boulevard';q.motorwayConnector=false;q.organicBend=true;}
+ const tunnel=northHigh.find(q=>q.a===ids[130]&&q.b===ids[131]||q.a===ids[131]&&q.b===ids[130]);
+ if(tunnel){tunnel.skiTunnel=true;tunnel.northTunnel=true;tunnel.bridge=false;tunnel.riverBridge=false;snowTunnelEdges.push(tunnel);}
+ const point=(x,z,y=naturalGround(x,z))=>N(x,z,y);
+ const len=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+ const wet=(A,B)=>Array.from({length:21},(_,i)=>i/20).some(t=>waterGap(A.x+(B.x-A.x)*t,A.z+(B.z-A.z)*t)<12);
+ const main=(a,b,bridge=false)=>{edge(a,b,4*LANE_WIDTH,true,bridge);Object.assign(edges.at(-1),{lanes:2,flowDir:0,newCoastalRoad:true,roadClass:'highway',controlledMotorway:true,riverBridge:bridge});};
+ const local=(a,b,bridge=false)=>{edge(a,b,2*LANE_WIDTH,false,bridge);Object.assign(edges.at(-1),{lanes:1,newCoastalRoad:true,roadClass:'local',organicBend:true,interchangeCollector:true,riverBridge:bridge});};
+ const slip=(a,b,kind,d)=>{edge(a,b,LANE_WIDTH,false,false);Object.assign(edges.at(-1),{lanes:1,ramp:kind,rampFlow:1,flowDir:1,mergeHeading:{x:d.x,z:d.z},controlledMotorway:true});};
+ function diamond(a,b,anchor,span=135,offset=100){
+  let A=nodes[a],B=nodes[b],L=len(A,B),d=B.clone().sub(A).setY(0).normalize(),n=new T.Vector3(-d.z,0,d.x),C=A.clone().lerp(B,.5);
+  if(L<2*span+70)throw Error('Interchange segment too short');
+  let old=edges.find(q=>q.high&&(q.a===a&&q.b===b||q.a===b&&q.b===a));if(old)edges.splice(edges.indexOf(old),1);
+  const at=(u,v,y)=>point(C.x+d.x*u+n.x*v,C.z+d.z*u+n.z*v,y);
+  const deck=u=>A.y+(B.y-A.y)*(.5+u/L);
+  let localY=Math.max(5.5,Math.min(deck(0)-11,Math.max(5.5,naturalGround(C.x,C.z))));
+  let gap=35,positions=[-span-gap,-span,span,span+gap],m=positions.map(u=>at(u,0,deck(u)));
+  for(let [u,v] of [[a,m[0]],[m[0],m[1]],[m[1],m[2]],[m[2],m[3]],[m[3],b]])main(u,v,true);
+  let hubs=[];
+  for(let sign of [1,-1]){
+   let travel=d.clone().multiplyScalar(sign),exit=sign===1?m[0]:m[3],entry=sign===1?m[2]:m[1],ex=sign===1?positions[0]:positions[3],en=sign===1?positions[2]:positions[1];
+   let h=at(0,sign*offset,localY);hubs.push(h);
+   let x1=at(ex+sign*48,sign*28,deck(ex)+(localY-deck(ex))*.20),x2=at(ex+sign*96,sign*52,deck(ex)+(localY-deck(ex))*.53);
+   let y1=at(en-sign*40,sign*28,deck(en)+(localY-deck(en))*.20),y2=at(en-sign*80,sign*52,deck(en)+(localY-deck(en))*.53);
+   for(let [u,v] of [[exit,x1],[x1,x2],[x2,h]])slip(u,v,'exit',travel);
+   for(let [u,v] of [[h,y2],[y2,y1],[y1,entry]])slip(u,v,'entry',travel);
+   freewayRampNodes.add(exit);freewayRampNodes.add(entry);
+  }
+  local(hubs[0],hubs[1],wet(nodes[hubs[0]],nodes[hubs[1]]));edges.at(-1).underMotorway={deckNodes:[m[1],m[2]]};
+  let h=hubs.slice().sort((u,v)=>len(nodes[u],nodes[anchor])-len(nodes[v],nodes[anchor]))[0],H=nodes[h],P=nodes[anchor];
+  // Connect directly to the existing street graph; avoid a collector running along an existing street.
+  let localIds=new Set(edges.filter(q=>!q.high&&!q.ramp&&!q.interchangeCollector&&!q.parking).flatMap(q=>[q.a,q.b]));
