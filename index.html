@@ -5693,7 +5693,25 @@ let cityLifeAt=-Infinity,cityLifeKey='',cityLifeInitialized=false;
 function initPublicParking(){
  for(let e of edges.filter(e=>e.parkingBay)){let p=e.parkingBay,n=e.q.clone().sub(e.p).setY(0).normalize(),normal=new T.Vector3(-n.z,0,n.x),slots=[],cars=[];for(let j=0;j<4;j++){let t=p.t+(-15.75+j*10.5)/p.length,q=e.p.clone().lerp(e.q,t).addScaledVector(normal,p.side*(e.w/2+p.width/2));q.y=roadDeckY(e,t);let heading=Math.atan2(-n.x*p.side,-n.z*p.side);slots.push({x:q.x,z:q.z,h:heading});if(j%3===1){let g=trafficCar(28000+edges.indexOf(e)*4+j,'car');g.position.copy(q);g.position.y+=.15;g.rotation.y=heading;parkedCars.push(g);cars.push(g);}}cityPublicParking.push({lot:{x:p.x,z:p.z,kind:'streetParking',w:60,d:5.2},slots,cars,street:true});}
 
- for(let lot of worldLots.filter(o=>o.kind==='parking'||o.kind==='mall'||o.kind==='garage')){
+ // More ordinary curbside spaces on neighborhood streets; keep large dedicated lots uncommon.
+ let curbCount=0,streetIndex=0;
+ for(let e of edges){
+  if(curbCount>=44)break;
+  if(e.high||e.ramp||e.bridge||e.dirt||e.parking||e.busOnly||e.oneWay||e.flowDir||e.skiTunnel||e.len<115||e.w>42||(e.lanes||1)>2)continue;
+  if((streetIndex++%3)!==0)continue;
+  let side=(streetIndex%2)?1:-1,slots=[],cars=[],dir=e.q.clone().sub(e.p).setY(0).normalize(),heading=Math.atan2(-dir.x*side,-dir.z*side);
+  for(let j=0;j<4;j++){
+   let t=.18+j*.21,p=walkEdge(e,t,side,Math.max(2.2,walkWidth(e)+1.8));p.y=roadDeckY(e,t);
+   if(roadFootprint(p.x,p.z,p.y,0)||worldLots.some(o=>Math.abs(p.x-o.x)<o.w*.5+4&&Math.abs(p.z-o.z)<o.d*.5+4))continue;
+   if(parkedCars.some(g=>Math.hypot(g.position.x-p.x,g.position.z-p.z)<7))continue;
+   let slot={x:p.x,z:p.z,h:heading};slots.push(slot);
+   if(j===1||j===3){let g=trafficCar(31000+edges.indexOf(e)*4+j,'car');g.position.copy(p);g.position.y+=.16;g.rotation.y=heading;parkedCars.push(g);cars.push(g);}
+  }
+  if(slots.length){cityPublicParking.push({lot:{x:slots.reduce((a,p)=>a+p.x,0)/slots.length,z:slots.reduce((a,p)=>a+p.z,0)/slots.length,kind:'curbside',w:slots.length*5.5,d:4.8},slots,cars,street:true});curbCount++;}
+ }
+
+ for(let [lotIndex,lot] of worldLots.filter(o=>o.kind==='parking'||o.kind==='mall'||o.kind==='garage').entries()){
+  if(lot.kind==='parking'&&lotIndex%3!==0)continue;
   let slots=[],mall=lot.kind!=='parking';
   if(mall){for(let dx=-lot.w*.40+2.75;dx<lot.w*.40-1;dx+=5.5)slots.push({x:lot.x+dx,z:lot.z+lot.d*.31,h:0});}
   else for(let k of [-1,1])for(let dx=-lot.w/2+6.85;dx<lot.w/2-4.8;dx+=5.7)slots.push({x:lot.x+dx,z:lot.z+k*(lot.d/2-6),h:k===1?0:Math.PI});
