@@ -859,6 +859,38 @@ function buildMotorwayInterchanges(){
  return 3;
 }
 const interchangeCount=buildMotorwayInterchanges();
+
+// Add an intermediate interchange only where two ramps can reach an existing road
+// without crossing any unrelated road at the same grade.
+function improveInterchanges333(){
+ let added=0,removed=0;
+ function nearSegment(p,a,b){let dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.z-a.z)*dz)/(dx*dx+dz*dz||1)));return Math.hypot(p.x-a.x-dx*t,p.z-a.z-dz*t);}
+ let links=roadIncidence();
+ // Remove an obsolete dangling approach near the southern mainline only; preserve all connected destinations.
+ for(let e of edges.slice()){if(e.high||e.ramp||e.dirt||e.parking||e.busBay||e.busOnly||e.bridge||e.flowDir||e.oneWay)continue;let leaf=links[e.a].length===1?e.a:links[e.b].length===1?e.b:-1;if(leaf<0||nodes[leaf].z<180||nodes[leaf].x<260||nodes[leaf].x>700||e.len>190)continue;let close=edges.filter(k=>k.high).some(k=>nearSegment(nodes[leaf],k.p,k.q)<35);if(!close)continue;let at=edges.indexOf(e);edges.splice(at,1);if(networkConnected()){removed++;break;}edges.splice(at,0,e);}
+ for(let e of edges.slice().filter(e=>e.high&&e.regionalExpress&&!e.bridge&&!e.skiTunnel&&e.len>290)){
+  if(added>=2)break;
+  let d=e.q.clone().sub(e.p).setY(0).normalize(),n=new T.Vector3(-d.z,0,d.x),L=Math.hypot(e.q.x-e.p.x,e.q.z-e.p.z),A=e.p.clone().lerp(e.q,.30),B=e.p.clone().lerp(e.q,.70);
+  if(Math.abs(e.p.y-e.q.y)/L>.05)continue;
+  let candidates=nodes.map((p,i)=>({p,i,along:p.clone().sub(e.p).dot(d),side:p.clone().sub(e.p).dot(n)})).filter(q=>q.along>L*.42&&q.along<L*.58&&q.side>85&&q.side<150&&Math.abs(q.p.y-(A.y+B.y)/2)<12&&links[q.i]?.length>=1&&links[q.i].length<=2&&links[q.i].every(k=>!k.high&&!k.ramp&&!k.bridge&&!k.busBay&&!k.oneWay&&!k.flowDir&&!k.dirt&&!k.parking)).sort((a,b)=>Math.abs(a.side-110)-Math.abs(b.side-110));
+  for(let hub of candidates){
+   let offset=e.w/2+LANE_WIDTH,from=A.clone().addScaledVector(n,offset),to=B.clone().addScaledVector(n,offset);
+   let P=from.clone().addScaledVector(d,40).addScaledVector(n,17),Q=to.clone().addScaledVector(d,-40).addScaledVector(n,17);
+   let points=[[from,P,hub.p],[hub.p,Q,to]],clear=true;
+   for(let path of points)for(let j=1;j<path.length&&clear;j++){let a=path[j-1],b=path[j],len=Math.hypot(a.x-b.x,a.z-b.z);if(len<25||Math.abs(a.y-b.y)/len>.085){clear=false;break;}for(let t of [.15,.3,.5,.7,.85]){let p=a.clone().lerp(b,t);if(waterGap(p.x,p.z)<12||edges.some(k=>k!==e&&k.a!==hub.i&&k.b!==hub.i&&nearSegment(p,k.p,k.q)<k.w/2+LANE_WIDTH+4&&Math.abs(p.y-(k.p.y+k.q.y)/2)<8)){clear=false;break;}}}
+   if(!clear)continue;
+   let at=edges.indexOf(e),oldCount=edges.length,nodeCount=nodes.length,exit=N(A.x,A.z,A.y),entry=N(B.x,B.z,B.y),out=N(P.x,P.z,P.y),into=N(Q.x,Q.z,Q.y);
+   edges.splice(at,1);
+   for(let [a,b] of [[e.a,exit],[exit,entry],[entry,e.b]]){edge(a,b,e.w,true);Object.assign(edges.at(-1),{lanes:e.lanes,flowDir:0,oneWay:false,motorwayRebuilt:true,regionalExpress:true});}
+   for(let [a,b,kind] of [[exit,out,'exit'],[out,hub.i,'exit'],[hub.i,into,'entry'],[into,entry,'entry']]){edge(a,b,LANE_WIDTH*2);Object.assign(edges.at(-1),{ramp:kind,rampFlow:1,flowDir:1,lanes:2,oneWay:false,mergeHeading:{x:d.x,z:d.z}});}
+   freewayRampNodes.add(exit);freewayRampNodes.add(entry);
+   if(!networkConnected()){edges.splice(oldCount-1);edges.splice(at,0,e);nodes.splice(nodeCount);freewayRampNodes.delete(exit);freewayRampNodes.delete(entry);continue;}
+   added++;links=roadIncidence();break;
+  }
+ }return {added,removed};
+}
+const interchange333Stats=improveInterchanges333();
+
 // Snowpeak engineering: shared local approach, independent elevated deck and a through mountain tunnel.
 const snowTunnelEdges=[];
 function rebuildSnowpeakCorridor(){
@@ -1491,7 +1523,7 @@ for(let id of spatialAt(junctionGrid,x,z)){if(Math.abs(nodes[id].y-y)>8)continue
 return false;}
 function edgePaint(e,side){let l=flat(e.p,e.q),n=Math.ceil(l/2);for(let i=0;i<n;i++){let a=Math.max(i/n,mouth(e,e.a)/l),b=Math.min((i+1)/n,1-mouth(e,e.b)/l);if(b<=a)continue;let t=(a+b)/2;let p=e.p.clone().lerp(e.q,t),d=e.q.clone().sub(e.p).setY(0).normalize();p.y=roadDeckY(e,t);if(bayExtent(e,t,side)>.05&&Math.floor(t*l/3)%2)continue;p.addScaledVector(new T.Vector3(-d.z,0,d.x),side*(e.w/2-.45)*taper(e,t));if(!footprintGrid)initFootprintGrid();let blocked=spatialAt(footprintGrid,p.x,p.z).some(k=>{if(k===e)return false;let dx=k.q.x-k.p.x,dz=k.q.z-k.p.z,u=T.MathUtils.clamp(((p.x-k.p.x)*dx+(p.z-k.p.z)*dz)/(dx*dx+dz*dz||1),0,1);return Math.abs(p.y-T.MathUtils.lerp(k.p.y,k.q.y,u))<2&&Math.hypot(p.x-k.p.x-dx*u,p.z-k.p.z-dz*u)<k.w*taper(k,u)/2-.6;});if(!blocked)strip(e,side*(e.w/2-.45),.24,white,.21,a,b);}}
 function junctionCurve(a,ad,ai,b,bd,bi,id){let ar=Math.min(.4,mouth(a,id)/a.len),br=Math.min(.4,mouth(b,id)/b.len),A=lane(a,ad,1-ar,ai),B=lane(b,bd,br,bi),reach=Math.min(A.p.distanceTo(B.p)*.48,30);if(freewayRampNodes.has(id)&&(a.ramp||b.ramp))return new T.CubicBezierCurve3(A.p,A.p.clone().addScaledVector(A.d,reach),B.p.clone().addScaledVector(B.d,-reach),B.p);let circle=terminalRoundabouts?.get(id);if(circle&&a===b)return terminalRoundCurve(A,B,circle);if(transitBend(id)||((a.busOnly||a.transitLane)&&(b.busOnly||b.transitLane)))return bendLaneCurve(A,B,id);let base=new T.CubicBezierCurve3(A.p,A.p.clone().addScaledVector(A.d,reach),B.p.clone().addScaledVector(B.d,-reach),B.p),smoothCurve=bendLaneCurve(A,B,id),angle=A.d.angleTo(B.d);if(angle>.20&&angle<2.72&&adj[id].length>=3){let ok=true;for(let i=1;i<12;i++){let q=smoothCurve.getPoint(i/12);if(!roadFootprint(q.x,q.z,q.y,.1)){ok=false;break;}}if(ok)return smoothCurve;}return base;}
-function laneMoves(e,dir,id,index){let d=lane(e,dir,1).d,n=endLanes(e,id),all=outgoing(id).filter(k=>k.e!==e&&!k.e.dirt&&!k.e.parking&&freewayMovement(e,dir,id,k)).map(k=>{let v=lane(k.e,k.dir,0).d,angle=d.angleTo(v),cross=d.clone().cross(v).y;return {...k,angle,turn:angle<.48?0:cross<0?1:-1};});index=Math.min(index,n-1);if(freewayRampNodes.has(id))return all.filter(k=>!k.e.ramp||index===0).map(k=>({...k,turn:k.e.ramp?1:0,li:e.ramp||k.e.ramp?0:Math.min(index,endLanes(k.e,id)-1)}));let valid=all.filter(k=>k.turn===0||n===1||k.turn===1&&(index===0||e.transitLane&&index===1)||k.turn===-1&&index===n-1);if(!valid.length&&all.length&&adj[id].length===2)valid=[all.slice().sort((a,b)=>a.angle-b.angle)[0]];return valid.filter(k=>!freewayRampNodes.has(id)||!k.e.ramp||index===0).map(k=>({...k,li:e.ramp&&freewayRampNodes.has(id)||k.e.ramp?0:k.turn===1?(k.e.transitLane&&index>0?1:0):k.turn===-1?endLanes(k.e,id)-1:Math.min(index,endLanes(k.e,id)-1)}));}
+function laneMoves(e,dir,id,index){let d=lane(e,dir,1).d,n=endLanes(e,id),all=outgoing(id).filter(k=>k.e!==e&&!k.e.dirt&&!k.e.parking&&freewayMovement(e,dir,id,k)).map(k=>{let v=lane(k.e,k.dir,0).d,angle=d.angleTo(v),cross=d.clone().cross(v).y;return {...k,angle,turn:angle<.48?0:cross<0?1:-1};});index=Math.min(index,n-1);if(freewayRampNodes.has(id))return all.filter(k=>!k.e.ramp||index===0).map(k=>({...k,turn:k.e.ramp?1:0,li:Math.min(index,endLanes(k.e,id)-1)}));let valid=all.filter(k=>k.turn===0||n===1||k.turn===1&&(index===0||e.transitLane&&index===1)||k.turn===-1&&index===n-1);if(!valid.length&&all.length&&adj[id].length===2)valid=[all.slice().sort((a,b)=>a.angle-b.angle)[0]];return valid.filter(k=>!freewayRampNodes.has(id)||!k.e.ramp||index===0).map(k=>({...k,li:e.ramp&&k.e.ramp?Math.min(index,endLanes(k.e,id)-1):k.e.ramp?0:k.turn===1?(k.e.transitLane&&index>0?1:0):k.turn===-1?endLanes(k.e,id)-1:Math.min(index,endLanes(k.e,id)-1)}));}
 // Directed lane boundaries are shared by GPS, dashboard and painted intersection guides.
 function laneBorderWidths(e,dir,t,index){let f=dir===1?t:1-t,w=widthAt(e,f),n=e.lanes||1,half=e.w/((e.oneWay||e.flowDir?1:2)*n*2),off=laneOffset(e,index,f);if(e.ramp)return {left:Math.max(.1,half-.15),right:Math.max(.1,half-.15)};return {left:Math.max(.1,Math.min(half,off+(e.oneWay||e.flowDir?w/2:0))),right:Math.max(.1,Math.min(half,w/2-off-.45))};}
 function junctionLaneSamples(a,ad,ai,b,bd,bi,id){
@@ -6384,7 +6416,7 @@ window.metro308Diagnostics=()=>({hazardEdges:nav308Hazards?.size||0,detour:nav30
 
 
 try{nav306Init();}catch(e){console.warn('Navigation 306 setup',e);}
-window.metroHighway307Diagnostics=()=>({...highway307Stats,barrierSegments:dashBarrierSegments.length,relaxedJunctions:relaxed309Junctions,expresswaySpeed:edges.filter(e=>e.high&&e.newCoastalRoad).map(e=>speedLimit(e))});
+window.metroHighway307Diagnostics=()=>({...interchange333Stats,...highway307Stats,barrierSegments:dashBarrierSegments.length,relaxedJunctions:relaxed309Junctions,expresswaySpeed:edges.filter(e=>e.high&&e.newCoastalRoad).map(e=>speedLimit(e))});
 window.metroNav306Diagnostics=()=>({mode:nav306Mode,weather:nav306Weather,cameras:nav306Cameras.length,boards:nav306Boards.length,bicycles:nav306Bikes.length});
 
 window.metroCityLifeDiagnostics=()=>({shops:cityShopFixtures.length,construction:worldLots.filter(o=>o.kind==='construction').length,event:cityEventNow()?.name||null,traffic:ai.length,buses:ai.filter(a=>a.g.userData.kind==='bus').length,services:ai.filter(a=>a.g.userData.service).length,pedestrianRoads:cityPedTargets.size,parking:!!cityParking.car,publicParking:cityPublicParking.length,malls:worldLots.filter(o=>o.kind==='mall').length,driverStats:{...driverStats}});
