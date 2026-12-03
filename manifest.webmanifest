@@ -27,5 +27,15 @@
       "type": "image/svg+xml",
       "purpose": "any"
     }
+  ],
+  "lang": "en",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
+  "orientation": "any",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
   ]
 }
