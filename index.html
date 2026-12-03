@@ -5542,6 +5542,12 @@ await boot('Preparing navigation map…');try{paintMap();}catch(err){console.war
 const balance=document.createElement('div');balance.style.cssText='position:fixed;right:12px;top:12px;background:#142337;color:white;padding:9px;border-radius:8px;z-index:20';document.body.append(balance);$('hud').style.display='none';
 try{const p=JSON.parse(localStorage.getItem('taxi-progress-v1')||'null');if(p){loadDriverStats(p.driverStats);cash=Number.isFinite(p.cash)?p.cash:250;rating=Number.isFinite(p.rating)?p.rating:5;rides=Number.isFinite(p.rides)?p.rides:0;for(const n of p.discovered||[])discovered.add(n);owned=garageOwned(p);vehicle=fleet[garageSelected(p,owned)];ownedBuses=new Set([0,...(p.ownedBuses||[]).filter(i=>busFleet[i])]);busVehicle=busFleet[ownedBuses.has(p.selectedBus)?p.selectedBus:0];}}catch(e){}
 function saveProgress(){/* Account progress is saved by cloudSave. */}
+
+setInterval(()=>{balance.textContent='$'+Math.floor(cash);},300);
+
+// Solid oriented vehicle footprints and swept movement.
+const driveWarning=document.createElement('div');driveWarning.style.cssText='position:fixed;top:65px;left:50%;transform:translateX(-50%);background:#542b25ed;color:white;padding:12px 22px;border-radius:9px;z-index:25;display:none;pointer-events:none;font:bold 15px Arial';document.body.append(driveWarning);
+let warningUntil=0,lastPenalty=0,offTime=0,wrongTime=0,fastTime=0;
 function warnDrive(message,now,loss){if(now-lastPenalty<1800)return;lastPenalty=now;warningUntil=now+3000;driveWarning.textContent=message;if(job&&job.stage===1){comfort=Math.max(.2,comfort-loss);driveWarning.textContent+=' · Passenger rating reduced';}}
 function boxesOverlap(px,pz,ph,pw,pd,qx,qz,qh,qw,qd){let u=[Math.cos(ph),-Math.sin(ph)],v=[Math.sin(ph),Math.cos(ph)],a=[Math.cos(qh),-Math.sin(qh)],b=[Math.sin(qh),Math.cos(qh)],dx=qx-px,dz=qz-pz;const dot=(j,k)=>j[0]*k[0]+j[1]*k[1];return [u,v,a,b].every(k=>Math.abs(dx*k[0]+dz*k[1])<pw*Math.abs(dot(u,k))+pd*Math.abs(dot(v,k))+qw*Math.abs(dot(a,k))+qd*Math.abs(dot(b,k))-.015);}
 // Low-restitution game contacts: no damage, debris, or deformation.
@@ -5897,7 +5903,7 @@ function metroStore335(p,method,k,v){try{return (p?localStorage:sessionStorage)[
 let metroRemember335=metroStore335(true,'getItem','taxi-remember')!=='no';
 field('rememberOnline').checked=metroRemember335;
 field('nick').value=metroRemember335?(metroStore335(true,'getItem','metro-last-nickname')||''):'';
-const sessionStorageAdapter={getItem:k=>metroStore335(metroRemember335,'getItem',k)||metroStore335(!metroRemember335,'getItem',k)||metroMemory335.get(k)||null,setItem(k,v){metroMemory335.set(k,v);metroStore335(metroRemember335,'setItem',k,v);metroStore335(!metroRemember335,'removeItem',k);},removeItem(k){metroMemory335.delete(k);metroStore335(true,'removeItem',k);metroStore335(false,'removeItem',k);}};
+const sessionStorageAdapter={getItem(k){try{return localStorage.getItem(k)||sessionStorage.getItem(k)||null;}catch{return metroStore335(metroRemember335,'getItem',k)||metroStore335(!metroRemember335,'getItem',k)||metroMemory335.get(k)||null;}},setItem(k,v){metroMemory335.set(k,v);metroStore335(metroRemember335,'setItem',k,v);metroStore335(!metroRemember335,'removeItem',k);},removeItem(k){metroMemory335.delete(k);metroStore335(true,'removeItem',k);metroStore335(false,'removeItem',k);}};
 let metroAuthBusy335=false,metroJoining335=false,metroSigningOut335=false;
 function metroLock335(message){readyOnline=false;s=0;clearDriveInput();welcome.style.display='flex';document.body.classList.add('metro-entrance-open');if(message)statusOnline(message);}
 function metroAuthControls335(disabled){for(let el of formOnline.querySelectorAll('button,input'))el.disabled=disabled;}
