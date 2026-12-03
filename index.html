@@ -1,6 +1,6 @@
 <!doctype html><html lang="en">
 <head>
-<link rel="manifest" href="/manifest.webmanifest?v=337"><meta name="theme-color" content="#142337"><meta name="application-name" content="MetroDrive">
+<link rel="manifest" href="/manifest.webmanifest?v=339"><meta name="theme-color" content="#142337"><meta name="application-name" content="MetroDrive">
 <meta charset="utf-8"><meta name="google-site-verification" content="1uB1LUyDjWD87Qw0JIFkeWJQqprAeU4PSRIVg1GgJRI" /><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>MetroDrive – City Simulator | Free 3D Driving Game</title><meta name="description" content="Drive a taxi in a 3D open world, complete passenger missions, explore cities and unlock vehicles in MetroDrive. Play free in your browser."><meta name="robots" content="index,follow"><link rel="canonical" href="https://taxicity.onrender.com/"><meta property="og:type" content="website"><meta property="og:title" content="MetroDrive – City Simulator"><meta property="og:description" content="Explore an open world, complete rides and unlock new cars."><meta property="og:url" content="https://taxicity.onrender.com/"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="MetroDrive – City Simulator"><meta name="twitter:image" content="https://taxicity.onrender.com/metrodrive-art-337.webp"><meta property="og:site_name" content="MetroDrive – City Simulator"><meta property="og:image" content="https://taxicity.onrender.com/metrodrive-art-337.webp"><meta property="og:image:width" content="192"><meta property="og:image:height" content="192"><meta property="og:image:alt" content="MetroDrive yellow taxi and purple navigation route"><style>body{margin:0;overflow:hidden;font:16px Arial;background:#91c7eb}canvas{display:block}#hud{position:absolute;top:12px;right:12px;background:#142337e8;color:white;padding:16px;border-radius:12px;direction:ltr}button{padding:9px;background:#ffd34b;border:0;border-radius:6px;cursor:pointer}#map{position:absolute;bottom:12px;left:12px;border:2px solid white}#hint{position:absolute;top:12px;left:12px;background:#142337;color:white;padding:12px;border-radius:8px}#speed{display:none}#cluster{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);width:260px;color:white;font-family:Arial;z-index:10;text-align:center}#cluster button{background:#242932e8;color:#929ba6;border:3px solid #11151b;border-radius:15px;width:31%;font-size:24px;padding:5px}#cluster button.lit{color:#82ff9b}#dial{margin-top:5px;background:repeating-linear-gradient(135deg,#242932ed 0 12px,#292e37ed 12px 14px);border:4px solid #11151b;border-radius:25px;padding:12px}#digital{font-size:55px;font-weight:900;text-shadow:2px 3px #000}#gear{color:#fff;font-weight:bold}#cluster small{font-size:11px}</style>
 <link rel="icon" type="image/png" sizes="48x48" href="/icon-48.png"><link rel="icon" type="image/svg+xml" sizes="any" href="/metrodrive-icon.svg?v=337"><link rel="apple-touch-icon" href="/metrodrive-art-337.webp">
 <style id="metroControlDesign285">
@@ -459,6 +459,27 @@ body #gameIntro #metroBootProgress i{background:#bd8b30!important}
 @media(max-width:600px) and (orientation:portrait){#metroScene338{width:100%;height:100%;}#metroBootHeader338{align-self:end;padding-top:clamp(18px,8vh,90px)}#metroBootFooter338{padding-bottom:max(28px,env(safe-area-inset-bottom));}}
 @media(max-height:420px) and (orientation:landscape){#metroBootHeader338{padding:5px}#metroBootHeader338 img{width:30px;height:30px}#metroBootHeader338 h1{font-size:26px}#metroBootHeader338 small{font-size:8px;margin-top:2px}#metroBootFooter338{padding:3px 0 7px}#metroBootFooter338 .metro-version{margin-top:4px}}
 @media(prefers-reduced-motion:reduce){body #gameIntro.metro-splash,#gameIntro #mdTaxi338,#gameIntro .mdWheel338,#gameIntro .mdLamp338{transition:none!important}}
+</style><style id="metroProfile339Style">
+body.metro323 #controlBar{flex-wrap:nowrap!important;justify-content:flex-start!important;min-width:0!important;overflow-x:auto!important;overscroll-behavior-x:contain;--metro-button-w:clamp(78px,7.5vw,112px);--metro-button-h:40px}
+body.metro323 #controlBar>button{box-sizing:border-box!important;flex:0 0 var(--metro-button-w)!important;width:var(--metro-button-w)!important;min-width:var(--metro-button-w)!important;max-width:var(--metro-button-w)!important;height:var(--metro-button-h)!important;min-height:var(--metro-button-h)!important;max-height:var(--metro-button-h)!important;padding:4px 6px!important;margin:0!important;white-space:normal!important;overflow:hidden!important;overflow-wrap:anywhere;font-size:11px!important;line-height:1.15!important;text-align:center!important}
+body.metro323 #controlBar>#openVehicleShop{background:transparent!important;color:#e2e5e6!important;border:1px solid transparent!important;font-weight:650!important}
+body.metro323 #controlBar>#openVehicleShop:hover{background:#ffffff14!important}
+#metroGameProfile339{padding:0 0 14px;margin:0 0 14px;border-bottom:1px solid #ffffff26;display:grid;gap:7px}
+.metro-game-brand339{display:flex;align-items:center;gap:12px;padding-bottom:6px}
+.metro-game-brand339 img{width:58px;height:58px;object-fit:contain;border:0;background:transparent}
+.metro-game-brand339 strong,.metro-game-brand339 small{display:block}
+.metro-game-brand339 strong{font-size:18px;color:#f5f7f8}.metro-game-brand339 small{font-size:11px;color:#aebbc3}
+#metroGameProfile339 h3{font-size:14px;margin:6px 0 0;color:#f5f7f8}
+#metroCurrent339,#metroAvailable339,#metroUpdateText339{font-size:12px;line-height:1.4}
+#metroAvailable339:empty,#metroChecked339:empty{display:none}
+#metroAvailable339{color:#f4cb6a}#metroChecked339{font-size:10px;color:#b5c1c9}
+#metroGameProfile339[data-update="current"] #metroUpdateText339{color:#8cd4ab}
+#metroGameProfile339:is([data-update="offline"],[data-update="retry"]) #metroUpdateText339{color:#efae9d}
+#metroGameProfile339:is([data-update="pending"],[data-update="waiting"],[data-update="publishing"]) #metroUpdateText339{color:#f4cb6a}
+body.metro323 #driverProfile button{box-sizing:border-box!important;width:100%!important;min-height:42px!important;max-width:100%!important;white-space:normal!important;padding:8px 10px!important;line-height:1.2!important}
+body.metro323 #driverProfile #metroCheckUpdate339,body.metro323 #driverProfile #installTaxiApp{height:44px!important;min-height:44px!important;margin:0!important;display:block!important;font-size:12px!important}
+@media(max-width:900px),(pointer:coarse){body.metro323 #controlBar{--metro-button-w:86px;--metro-button-h:44px;justify-content:flex-start!important}}
+@media(max-height:480px) and (orientation:landscape){body.metro323 #controlBar{--metro-button-w:76px;--metro-button-h:36px}}
 </style></head>
 <body>
 <main id="gameIntro" class="metro-splash" data-signal="red" aria-label="Loading MetroDrive"><header id="metroBootHeader338"><img src="/metrodrive-art-337.webp" alt=""><div><h1>METRO<em>DRIVE</em></h1><small>CITY SIMULATOR</small></div></header><svg id="metroScene338" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 610" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
@@ -502,7 +523,7 @@ body #gameIntro #metroBootProgress i{background:#bd8b30!important}
 <g transform="translate(56 71)"><circle r="24" fill="#3c4245" stroke="#30393d" stroke-width="2"/><g class="mdWheel338"><circle r="15" fill="#aeb0a8" stroke="#626c70" stroke-width="2"/><path d="M0-12V12M-12 0H12M-8-8L8 8M-8 8L8-8" stroke="#677379" stroke-width="1.7"/><circle r="4" fill="#d5d1bf" stroke="#626c70" stroke-width="1.3"/></g></g><g transform="translate(238 71)"><circle r="24" fill="#3c4245" stroke="#30393d" stroke-width="2"/><g class="mdWheel338"><circle r="15" fill="#aeb0a8" stroke="#626c70" stroke-width="2"/><path d="M0-12V12M-12 0H12M-8-8L8 8M-8 8L8-8" stroke="#677379" stroke-width="1.7"/><circle r="4" fill="#d5d1bf" stroke="#626c70" stroke-width="1.3"/></g></g>
 </g></g>
 <rect width="1200" height="610" fill="url(#mdPencil338)" opacity=".13" pointer-events="none"/>
-</svg><section id="metroBootFooter338"><div class="metro-stage"><span id="bootMessage" role="status" aria-live="polite">Loading the city…</span><span id="metroBootCount">0%</span></div><div id="metroBootProgress" class="metro-progress" role="progressbar" aria-label="Loading stages" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="--metro-progress:0%"><i></i></div><button id="metroBootRetry" type="button" hidden onclick="location.reload()">Try again</button><div class="metro-version">BUILD 338</div></section></main><div id="hud"><b>MetroDrive – City Simulator</b><p id="area"></p><p id="speed"></p><p id="task">Choose a job</p><button id="mission">New job</button> <button id="reset">Reset</button></div><div id="hint">Click the game | WASD | H = Horn | Scroll wheel | Right mouse button</div><canvas id="map" width="220" height="150"></canvas><script>
+</svg><section id="metroBootFooter338"><div class="metro-stage"><span id="bootMessage" role="status" aria-live="polite">Loading the city…</span><span id="metroBootCount">0%</span></div><div id="metroBootProgress" class="metro-progress" role="progressbar" aria-label="Loading stages" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="--metro-progress:0%"><i></i></div><button id="metroBootRetry" type="button" hidden onclick="location.reload()">Try again</button><div class="metro-version">BUILD 339</div></section></main><div id="hud"><b>MetroDrive – City Simulator</b><p id="area"></p><p id="speed"></p><p id="task">Choose a job</p><button id="mission">New job</button> <button id="reset">Reset</button></div><div id="hint">Click the game | WASD | H = Horn | Scroll wheel | Right mouse button</div><canvas id="map" width="220" height="150"></canvas><script>
 (function(){
 var lang='en';try{lang=localStorage.getItem('taxi-language')||'en';}catch(e){}
 var root=document.getElementById('gameIntro'),bar=document.getElementById('metroBootProgress'),count=document.getElementById('metroBootCount'),message=document.getElementById('bootMessage'),retry=document.getElementById('metroBootRetry'),taxi=document.getElementById('mdTaxi338');
@@ -513,7 +534,7 @@ es:['Preparando la ciudad','Creando el terreno','Construyendo carreteras','Prepa
 fr:['Préparation de la ville','Création du terrain','Construction des routes','Préparation des feux','Construction des quartiers','Ajout du paysage','Préparation de la navigation','Lancement du jeu','Ville prête','Impossible de charger la ville. Réessayez.','Réessayer','VERSION']
 }[lang]||null;
 if(!copy)copy=['Preparing the city','Creating terrain','Building roads','Preparing traffic lights','Building neighborhoods','Adding scenery','Preparing navigation','Starting the game','City ready','The city could not finish loading. Please try again.','Try again','BUILD'];
-if(lang==='he')root.dir='rtl';retry.textContent=copy[10];root.querySelector('.metro-version').textContent=copy[11]+' 338';
+if(lang==='he')root.dir='rtl';retry.textContent=copy[10];root.querySelector('.metro-version').textContent=copy[11]+' 339';
 var progress=0,stage=0,complete=false;
 function paint(value){
  progress=Math.max(progress,Math.min(100,Math.round(value)));count.textContent=progress+'%';bar.style.setProperty('--metro-progress',progress+'%');bar.setAttribute('aria-valuenow',progress);
@@ -6107,7 +6128,7 @@ setInterval(cloudSave,5000);setInterval(liveHeartbeat,15000);document.addEventLi
 (async()=>{try{const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm');sb=createClient('https://pzxupuryrjgbboldfrna.supabase.co','sb_publishable_DfP264XeZ6SIO2zlyLZOVg_HtMk0a_h',{auth:{storage:sessionStorageAdapter,persistSession:true}});sb.auth.onAuthStateChange((event,session)=>{if(session&&event==='TOKEN_REFRESHED')setTimeout(()=>sb.realtime.setAuth(session.access_token),0);if(event==='SIGNED_OUT'&&!metroSigningOut335){metroLock335('Session ended. Please sign in again.');onlineUser=null;if(room){const old=room;room=null;roomConnected=false;setTimeout(()=>sb.removeChannel(old).catch(()=>{}),0);}for(const id of peers.keys())removePeer(id);}});metroAuthControls335(true);const {data,error}=await sb.auth.getSession();if(error)throw error;if(data.session)await joinOnline(data.session);else statusOnline('Sign in or create an account to play.');}catch(e){metroLock335('Account unavailable. Please sign in again.');}finally{metroAuthControls335(false);}})();
 
 
-const liveVersion='2026-12-03-live-338';
+const liveVersion='2026-12-03-live-339';
 // Account-scoped, local-first checkpoint: committed before the page reloads.
 const resumeKey='taxi-live-resume',resumeBackupKey=()=>resumeKey+':'+onlineUser?.id;
 let resumeRestoring=false,resumeFailed=false,lastResumeCheckpoint=0;
@@ -6139,6 +6160,8 @@ function restoreLiveUpdate(){resumeRestoring=true;try{let candidates=[];for(let 
  console.info('Ride restored', {exactPosition:exact,bus:restoredBus,mission:!!job||!!busLine});return true;
  }catch(e){resumeFailed=true;console.warn('Update restore failed; checkpoint retained',e);return false;}finally{resumeRestoring=false;}}
 let checkingLiveVersion=false,liveUpdateRetryAfter=0,lastLiveHtmlProbe=0,pendingLiveRelease=null;
+let metroUpdateState339='idle',metroUpdateChecked339=0;
+function metroUpdateStatus339(state){metroUpdateState339=state;metroProfileRefresh339();}
 const liveUpdateAttemptKey='taxi-live-update-attempt-v2';
 function releaseNumber(value){let m=/^(\d{4})-(\d{2})-(\d{2})-live-(\d+)$/.exec(String(value||'').trim());return m?Number(m[1]+m[2]+m[3])*1000000+Number(m[4]):-1;}
 function isNewLiveRelease(candidate,current=liveVersion){return releaseNumber(candidate)>releaseNumber(current)&&releaseNumber(current)>=0;}
@@ -6151,31 +6174,32 @@ function showPendingLiveUpdate(version){
 }
 async function checkLiveUpdate(force=false){
  if(checkingLiveVersion||window.taxiUpdating||renderer.xr.isPresenting||Date.now()<liveUpdateRetryAfter&&!force)return;
- checkingLiveVersion=true;const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),20000);
+ checkingLiveVersion=true;metroUpdateStatus339('checking');const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),20000);
  try{
   let marker=null;
   try{let response=await fetch('/version.txt?updatecheck='+Date.now(),{cache:'no-store',signal:abort.signal});if(response.ok)marker=(await response.text()).trim();}catch(e){if(e.name==='AbortError')throw e;}
   let version=pendingLiveRelease;
   if(!version||isNewLiveRelease(marker)&&releaseNumber(marker)>releaseNumber(version)){
-   if(!force&&!isNewLiveRelease(marker)&&Date.now()-lastLiveHtmlProbe<90000)return;
+   if(!force&&!isNewLiveRelease(marker)&&Date.now()-lastLiveHtmlProbe<90000){if(!marker)metroUpdateStatus339('offline');else if(!isNewLiveRelease(marker)){metroUpdateChecked339=Date.now();metroUpdateStatus339('current');}else metroUpdateStatus339('pending');return;}
    lastLiveHtmlProbe=Date.now();
    let probe=new URL(location.pathname,location.origin);probe.searchParams.set('_buildcheck',String(Date.now()));
    let htmlResponse=await fetch(probe.href,{cache:'no-store',signal:abort.signal,headers:{Accept:'text/html'}});
-   if(!htmlResponse.ok)return;
+   if(!htmlResponse.ok){metroUpdateStatus339('offline');return;}
    let html=await htmlResponse.text(),embedded=/\bconst\s+liveVersion\s*=\s*['"]([^'"]+)['"]/.exec(html)?.[1];
-   if(!isNewLiveRelease(embedded))return;
+   if(!embedded){metroUpdateStatus339('offline');return;}
+   metroUpdateChecked339=Date.now();if(!isNewLiveRelease(embedded)){metroUpdateStatus339(isNewLiveRelease(marker)?'publishing':'current');return;}
    version=embedded;pendingLiveRelease=version;
   }
-  if(!isNewLiveRelease(version)||liveAttemptBlocked(version))return;
-  showPendingLiveUpdate(version);
-  if(!checkpointAllowed()||(!document.hidden&&Math.abs(s)>.45)||!saveResumeCheckpoint(true))return;
+  if(!isNewLiveRelease(version)){metroUpdateStatus339('current');return;}if(liveAttemptBlocked(version)){metroUpdateStatus339('retry');return;}
+  metroUpdateChecked339=Date.now();metroUpdateStatus339('pending');showPendingLiveUpdate(version);
+  if(!checkpointAllowed()||(!document.hidden&&Math.abs(s)>.45)||!saveResumeCheckpoint(true)){metroUpdateStatus339('waiting');return;}
   let next=new URL(location.href);next.searchParams.set('v',version);next.searchParams.set('_reload',String(Date.now()));next.searchParams.delete('_buildcheck');
-  try{sessionStorage.setItem(liveUpdateAttemptKey,JSON.stringify({version,at:Date.now()}));}catch{liveUpdateRetryAfter=Date.now()+60000;return;}
-  window.taxiUpdating=true;clearDriveInput();document.getElementById('taxiPendingUpdate')?.remove();
+  try{sessionStorage.setItem(liveUpdateAttemptKey,JSON.stringify({version,at:Date.now()}));}catch{liveUpdateRetryAfter=Date.now()+60000;metroUpdateStatus339('retry');return;}
+  metroUpdateStatus339('updating');window.taxiUpdating=true;clearDriveInput();document.getElementById('taxiPendingUpdate')?.remove();
   let overlay=document.createElement('div');overlay.id='taxiLiveUpdateOverlay';overlay.className='metro-splash';overlay.style.zIndex='99999';overlay.dir=signIsHebrew()?'rtl':'ltr';
   overlay.innerHTML='<section class="metro-splash-card"><div class="metro-kicker">'+weatherMapText('NEW BUILD AVAILABLE','גרסה חדשה זמינה')+'</div><div class="metro-brand"><img src="/metrodrive-art-337.webp" alt="" width="88" height="88"><div><h1>METRODRIVE</h1><small>CITY SIMULATOR</small></div></div><div class="metro-versions"><span>'+weatherMapText('Current build','גרסה נוכחית')+' <b>'+liveVersion.split('-').at(-1)+'</b></span><span aria-hidden="true"> → </span><span>'+weatherMapText('New build','גרסה חדשה')+' <b>'+version.split('-').at(-1)+'</b></span></div><div class="metro-stage"><span id="metroUpdateStage" role="status">'+weatherMapText('Local ride saved · syncing progress','הנסיעה נשמרה במכשיר · מסנכרן התקדמות')+'</span><span>1 / 2</span></div><div class="metro-progress" style="--metro-progress:50%" role="progressbar" aria-label="Update stages" aria-valuemin="0" aria-valuemax="2" aria-valuenow="1"><i></i></div><p class="metro-tip">'+weatherMapText('The game will reopen automatically with the latest build.','המשחק ייפתח מחדש באופן אוטומטי בגרסה המעודכנת.')+'</p></section>';document.body.append(overlay);metroApplyPreview326();
   await Promise.race([Promise.resolve().then(()=>cloudSave()).catch(console.warn),new Promise(resolve=>setTimeout(resolve,1800))]);const stage=overlay.querySelector('#metroUpdateStage');if(stage)stage.textContent=weatherMapText('Opening new build…','פותח את הגרסה החדשה…');const progress=overlay.querySelector('.metro-progress');if(progress){progress.style.setProperty('--metro-progress','100%');progress.setAttribute('aria-valuenow','2');}overlay.querySelector('.metro-stage span:last-child').textContent='2 / 2';location.replace(next.href);
- }catch(e){window.taxiUpdating=false;liveUpdateRetryAfter=Date.now()+30000;document.getElementById('taxiLiveUpdateOverlay')?.remove();if(e?.name!=='AbortError')console.warn('Update check failed',e);}finally{clearTimeout(timeout);checkingLiveVersion=false;}
+ }catch(e){window.taxiUpdating=false;liveUpdateRetryAfter=Date.now()+30000;metroUpdateStatus339('offline');document.getElementById('taxiLiveUpdateOverlay')?.remove();if(e?.name!=='AbortError')console.warn('Update check failed',e);}finally{clearTimeout(timeout);checkingLiveVersion=false;if(metroUpdateState339==='checking')metroUpdateStatus339('idle');metroProfileRefresh339();}
 }
 try{let p=readLiveAttempt();if(p&&!isNewLiveRelease(p.version))sessionStorage.removeItem(liveUpdateAttemptKey);}catch{}
 setInterval(()=>{if(!document.hidden)saveResumeCheckpoint();},5000);
@@ -6648,6 +6672,41 @@ function metroControls325(){
  document.addEventListener('click',e=>{const b=e.target.closest?.('button');if(!b)return;if(b.closest('#metroTop323,#jobs,#cluster,#driverProfile,#metroRadio323')&&!metroMapOpen325()&&controlPanel.style.display==='none'&&document.getElementById('welcomeStatus')?.offsetParent==null&&document.getElementById('driverExtraModal')?.style.display!=='flex'&&document.getElementById('vehicleShop')?.style.display!=='flex'){renderer.domElement.focus({preventScroll:true});}});
 }
 
+
+// A single profile section for browser and installed app. No device-specific login or save data.
+function metroProfileCopy339(){
+ const packs={
+ he:['המשחק והעדכונים','גרסה נוכחית','גרסה זמינה','בדיקת עדכונים','עדכון המשחק','בודק עדכונים…','הגרסה עדכנית','עדכון חדש זמין','עצרו את הרכב במשחק והשלימו טעינה או איסוף פעילים כדי לעדכן.','מעדכן ושומר את הנסיעה…','לא ניתן לבדוק עדכונים. נסו שוב.','הגרסה החדשה עדיין מתפרסמת.','ניסיון העדכון הקודם עדיין בתוקף. נסו שוב מאוחר יותר.','המשחק בודק עדכונים אוטומטית.','התקנה והתקנה מחדש','בדיקה אחרונה'],
+ en:['Game & updates','Current build','Available build','Check for updates','Update game','Checking for updates…','You are up to date','New update available','Stop your vehicle in the game and finish any active boarding to update.','Updating and saving your ride…','Could not check updates. Try again.','The new build is still publishing.','Previous update attempt is still active. Try again later.','Automatic update checks are enabled.','Install or reinstall','Last checked'],
+ es:['Juego y actualizaciones','Versión actual','Versión disponible','Buscar actualizaciones','Actualizar juego','Buscando actualizaciones…','Juego actualizado','Nueva actualización disponible','Detén el vehículo y termina el embarque para actualizar.','Actualizando y guardando el viaje…','No se pudo comprobar. Inténtalo de nuevo.','La nueva versión se está publicando.','Vuelve a intentarlo más tarde.','Comprobación automática activada.','Instalar o reinstalar','Última comprobación'],
+ fr:['Jeu et mises à jour','Version actuelle','Version disponible','Vérifier les mises à jour','Mettre à jour','Recherche de mises à jour…','Jeu à jour','Nouvelle mise à jour disponible','Arrêtez le véhicule et terminez l’embarquement pour mettre à jour.','Mise à jour et sauvegarde du trajet…','Vérification impossible. Réessayez.','La nouvelle version est en cours de publication.','Réessayez plus tard.','Vérification automatique activée.','Installer ou réinstaller','Dernière vérification']
+ };return packs[document.documentElement.lang]||packs.en;
+}
+function metroProfileRefresh339(){
+ const section=document.getElementById('metroGameProfile339');if(!section)return;
+ const t=metroProfileCopy339(),available=isNewLiveRelease(pendingLiveRelease),state=metroUpdateState339;
+ const put=(id,value)=>{const e=document.getElementById(id);if(e&&e.textContent!==value)e.textContent=value;};
+ put('metroGameTitle339',t[0]);put('metroCurrent339',t[1]+' · '+liveVersion.split('-').at(-1));
+ put('metroAvailable339',available?t[2]+' · '+pendingLiveRelease.split('-').at(-1):'');
+ put('metroUpdateText339',t[({checking:5,current:6,pending:7,waiting:8,updating:9,offline:10,publishing:11,retry:12,idle:13})[state]??13]);
+ put('metroInstallTitle339',t[14]);put('metroChecked339',metroUpdateChecked339?t[15]+' · '+new Date(metroUpdateChecked339).toLocaleTimeString(document.documentElement.lang,{hour:'2-digit',minute:'2-digit'}):'');
+ const b=document.getElementById('metroCheckUpdate339');if(b){b.textContent=available?t[4]:t[3];b.disabled=checkingLiveVersion||window.taxiUpdating||state==='updating';}
+ section.dataset.update=state;
+}
+function metroGameProfile339(){
+ if(document.getElementById('metroGameProfile339'))return;
+ const section=document.createElement('section');section.id='metroGameProfile339';
+ section.innerHTML='<div class="metro-game-brand339"><img src="/metrodrive-art-337.webp?v=339" alt="MetroDrive" width="58" height="58"><div><strong>MetroDrive</strong><small>City Simulator</small></div></div><h3 id="metroGameTitle339"></h3><div id="metroCurrent339"></div><div id="metroAvailable339"></div><div id="metroUpdateText339" role="status" aria-live="polite"></div><small id="metroChecked339"></small><button id="metroCheckUpdate339" type="button"></button><h3 id="metroInstallTitle339"></h3><div id="metroInstallSlot339"></div>';
+ panel.prepend(section);
+ const install=document.getElementById('installTaxiApp');if(install)section.querySelector('#metroInstallSlot339').append(install);
+ section.querySelector('#metroCheckUpdate339').onclick=async()=>{if(checkingLiveVersion||window.taxiUpdating)return;try{if('serviceWorker' in navigator){navigator.serviceWorker.getRegistration().then(r=>r?.update()).catch(()=>{});}}catch{}await checkLiveUpdate(true);};
+ const refresh=()=>queueMicrotask(metroProfileRefresh339);
+ document.getElementById('mobileProfile')?.addEventListener('click',()=>{metroProfileRefresh339();if(document.body.classList.contains('profile-open')&&Date.now()-metroUpdateChecked339>60000)checkLiveUpdate(true);});
+ document.getElementById('gameLanguage')?.addEventListener('change',refresh);
+ document.getElementById('loginLanguage')?.addEventListener('change',refresh);
+ metroProfileRefresh339();
+}
+
 // App shell: place existing controls in dedicated regions; preserve original events and simulation.
 function metroArt323(){
  const root=document.body;root.classList.add('metro323');
@@ -6670,7 +6729,7 @@ function metroArt323(){
  $('cameraControl').addEventListener('click',closeDrawers);
  panel.append(onlinePanel);audioUI.id='metroAudio323';panel.append(audioUI);radioPanel.id='metroRadio323';
  const install=document.getElementById('installTaxiApp');if(install)panel.append(install);
- const installObserver=new MutationObserver(()=>{const b=document.getElementById('installTaxiApp');if(b&&b.parentElement!==panel)panel.append(b);});installObserver.observe(root,{childList:true});
+ const installObserver=new MutationObserver(()=>{const b=document.getElementById('installTaxiApp'),slot=document.getElementById('metroInstallSlot339')||panel;if(b&&b.parentElement!==slot)slot.append(b);});installObserver.observe(root,{childList:true});
  limitBadge.id='metroLimit323';cluster.append(limitBadge);
  const status=document.createElement('div');status.id='metroDriveStatus323';status.append(progress,driveWarning);root.append(status);
  overlay.id='metroWorld323';mapTools.id='metroMapTools323';const mapHint=overlay.children[1],mapLegend=overlay.children[2];
@@ -6684,7 +6743,7 @@ function metroArt323(){
  syncLabels();
  metroControls325();
 }
-try{metroArt323();metroMotionInit328();}catch(e){console.warn('MetroDrive app layout initialization',e);}
+try{metroArt323();metroMotionInit328();metroGameProfile339();}catch(e){console.warn('MetroDrive app layout initialization',e);}
 
 window.metroCityReady336=true;if(window.metroBootFinish338)window.metroBootFinish338();else document.getElementById('gameIntro').style.display='none';console.info('MetroDrive initialization ms',Math.round(performance.now()-bootStart));
 if(document.hidden)suspendGame();else queueGameFrame();
@@ -6697,10 +6756,10 @@ if(document.hidden)suspendGame();else queueGameFrame();
  const lang=()=>document.documentElement.lang||'en';
  const labels={he:['התקנת MetroDrive','MetroDrive מותקן','התקנת המשחק','אנדרואיד: Chrome > ⋮ > התקנת אפליקציה או הוספה למסך הבית.','אייפון ואייפד: Safari > שיתוף > הוספה למסך הבית.','מחשב: Chrome או Edge > התקנת אפליקציה בתפריט או בסרגל הכתובות. ב-Mac אפשר גם Safari > קובץ > הוספה ל-Dock.','נדרש חיבור לאינטרנט וחשבון כדי לשחק.','סגירה'],en:['Install MetroDrive','MetroDrive is installed','Install the game','Android: Chrome > ⋮ > Install app or Add to home screen.','iPhone/iPad: Safari > Share > Add to Home Screen.','Computer: Chrome or Edge > Install app in the browser menu or address bar. On supported Mac Safari: File > Add to Dock.','An internet connection and account are required.','Close'],es:['Instalar MetroDrive','MetroDrive instalado','Instalar el juego','Android: Chrome > ⋮ > Instalar aplicación.','iPhone/iPad: Safari > Compartir > Añadir a pantalla de inicio.','Ordenador: Chrome o Edge > Instalar aplicación.','Se necesita Internet y una cuenta.','Cerrar'],fr:['Installer MetroDrive','MetroDrive installé','Installer le jeu','Android : Chrome > ⋮ > Installer.','iPhone/iPad : Safari > Partager > Sur l’écran d’accueil.','Ordinateur : Chrome ou Edge > Installer.','Internet et un compte sont requis.','Fermer']};
  const t=()=>labels[lang()]||labels.en;
- function help(){let d=get('metroInstallDialog335');if(!d){d=document.createElement('dialog');d.id='metroInstallDialog335';document.body.append(d);}d.replaceChildren();d.dir=lang()==='he'?'rtl':'ltr';let h=document.createElement('h2');h.textContent=t()[2];d.append(h);for(let k of [3,4,5,6]){let p=document.createElement('p');p.textContent=t()[k];d.append(p);}let b=document.createElement('button');b.type='button';b.textContent=t()[7];b.onclick=()=>d.close();d.append(b);if(!d.open)d.showModal();}
- async function install(){if(standalone())return;if(!pending){help();return;}let e=pending;pending=null;try{await e.prompt();let choice=await e.userChoice;if(choice?.outcome!=='accepted')help();}catch{help();}sync();}
+ function help(){let d=get('metroInstallDialog335');if(!d){d=document.createElement('dialog');d.id='metroInstallDialog335';document.body.append(d);}d.replaceChildren();d.dir=lang()==='he'?'rtl':'ltr';let h=document.createElement('h2');h.textContent=t()[2];d.append(h);for(let k of [3,4,5,6]){let p=document.createElement('p');p.textContent=t()[k];d.append(p);}let note=document.createElement('p');note.textContent=({he:'אם הסרתם את האפליקציה, פתחו מחדש את taxicity.onrender.com בדפדפן והתקינו שוב. התחברו לאותו חשבון כדי לקבל את ההתקדמות שנשמרה בענן. סמל האפליקציה מתעדכן לפי מערכת ההפעלה; אם הוא נשאר ישן, אפשר להסיר ולהתקין מחדש.',es:'Si desinstalaste la aplicación, abre el sitio web e instálala de nuevo. Inicia sesión con la misma cuenta para recuperar el progreso guardado.',fr:'Si vous avez désinstallé l’application, ouvrez le site et réinstallez-la. Reconnectez-vous au même compte pour retrouver votre progression sauvegardée.'}[lang()]||'If you removed the app, open taxicity.onrender.com in your browser and install again. Sign in to the same account to recover cloud-saved progress. Icon refresh depends on the operating system; reinstall if it remains outdated.');d.append(note);let b=document.createElement('button');b.type='button';b.textContent=t()[7];b.onclick=()=>d.close();d.append(b);if(!d.open)d.showModal();}
+ async function install(){if(standalone()||!pending){help();return;}let e=pending;pending=null;try{await e.prompt();let choice=await e.userChoice;if(choice?.outcome!=='accepted')help();}catch{help();}sync();}
  function make(id,parent){let b=get(id);if(!b){b=document.createElement('button');b.id=id;b.type='button';b.onclick=install;parent.append(b);}return b;}
- function sync(){let form=get('metroLoginForm326'),profile=get('driverProfile');if(form)make('metroInstallLogin335',form);if(profile)make('installTaxiApp',profile);for(let id of ['metroInstallLogin335','installTaxiApp']){let b=get(id);if(b){let installed=standalone();b.textContent=installed?t()[1]:'↓ '+t()[0];b.disabled=installed;}}}
+ function sync(){let form=get('metroLoginForm326'),profile=get('metroInstallSlot339')||get('driverProfile');if(form)make('metroInstallLogin335',form);if(profile)make('installTaxiApp',profile);for(let id of ['metroInstallLogin335','installTaxiApp']){let b=get(id);if(b){let installed=standalone();b.textContent=installed?t()[1]+' · '+({he:'התקנה מחדש',es:'Reinstalar',fr:'Réinstaller'}[lang()]||'Reinstall help'):'↓ '+t()[0];b.disabled=false;}}}
  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pending=e;sync();});window.addEventListener('appinstalled',()=>{pending=null;sync();});
  if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(console.warn);
  new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});

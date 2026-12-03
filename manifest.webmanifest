@@ -10,13 +10,13 @@
   "theme_color": "#142337",
   "icons": [
     {
-      "src": "/metrodrive-art-337.webp",
+      "src": "/metrodrive-art-337.webp?v=339",
       "sizes": "192x192",
       "type": "image/webp",
       "purpose": "any"
     },
     {
-      "src": "/metrodrive-icon.svg?v=337",
+      "src": "/metrodrive-icon.svg?v=339",
       "sizes": "512x512 any",
       "type": "image/svg+xml",
       "purpose": "any"
