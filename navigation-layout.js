@@ -17,17 +17,17 @@
   };
   function ensureLaneBuffer(){
     if(!laneBuffer){laneBuffer=document.createElement('canvas');laneCtx=laneBuffer.getContext('2d',{alpha:false});}
-    const w=320,h=768;if(laneBuffer.width!==w||laneBuffer.height!==h){laneBuffer.width=w;laneBuffer.height=h;}
+    const h=dashWork.height,w=Math.max(1,Math.min(dashWork.width,Math.round(h*200/438)));if(laneBuffer.width!==w||laneBuffer.height!==h){laneBuffer.width=w;laneBuffer.height=h;}
   }
   function drawLaneVisualization(c,now,dark){
     const panelX=600,panelW=200,panelH=438;
     rounded(c,panelX,0,panelW,panelH,0,dark?'#1c252e':'#dfe5e9');
     try{
       ensureLaneBuffer();
-      const srcW=Math.min(320,dashWork.width),srcX=Math.max(0,Math.floor(dashWork.width*.25));
-      laneCtx.fillStyle=dark?'#252a30':'#e2e5e7';laneCtx.fillRect(0,0,320,768);
-      laneCtx.drawImage(dashWork,srcX,0,srcW,dashWork.height,0,0,320,768);
-      c.drawImage(laneBuffer,0,0,320,768,panelX,0,panelW,panelH);
+      const srcW=laneBuffer.width,centerX=Math.floor(dashWork.width*.2513),srcX=Math.max(0,Math.min(dashWork.width-srcW,Math.floor(centerX-srcW/2)));
+      laneCtx.fillStyle=dark?'#252a30':'#e2e5e7';laneCtx.fillRect(0,0,srcW,dashWork.height);
+      laneCtx.drawImage(dashWork,srcX,0,srcW,dashWork.height,0,0,srcW,dashWork.height);
+      c.drawImage(laneBuffer,0,0,srcW,dashWork.height,panelX,0,panelW,panelH);
     }catch(err){
       rounded(c,panelX,0,panelW,panelH,0,dark?'#28323c':'#e8ecef');
       text(c,txt('Lane view','תצוגת נתיבים'),panelX+100,220,14,dark?'#f3f6f8':'#263441','700','center');
