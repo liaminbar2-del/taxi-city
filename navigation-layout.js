@@ -25,7 +25,8 @@
 
       // LEFT: keep the existing live vehicle/road visualization and its dashboard HUD.
       // The source is the game's own rendered scene, not a fabricated lane-view crop.
-      c.drawImage(dashWork,0,0,Math.min(400,dashWork.width),Math.min(438,dashWork.height),
+      const vehicleViewW=Math.min(640,dashWork.width);
+      c.drawImage(dashWork,0,0,vehicleViewW,dashWork.height,
         0,0,leftW,contentH);
 
       // CENTER: the real route/stop/turn list, driven by the existing route state.
@@ -66,7 +67,7 @@
     return result;
   };
   window.metroNavLayoutDiagnostics=()=>({
-    layout:'tesla-three-panel',
+    build:'324',layout:'tesla-three-panel',
     panels:{vehicle:260,routeInstructions:180,map:360},
     mapStyle:'existing game atlas with active route and markers',
     routeState:target>=0?'active':'preview'
