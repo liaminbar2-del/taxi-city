@@ -5942,6 +5942,6 @@ if(document.hidden)suspendGame();else queueGameFrame();
 <script>
 (()=>{if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(console.warn);let pending=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pending=e;let b=document.getElementById('installTaxiApp');if(!b){b=document.createElement('button');b.id='installTaxiApp';b.style.cssText='position:fixed;right:12px;bottom:12px;z-index:10000;padding:10px 14px;background:#142337;color:white;border:1px solid #70829b;border-radius:8px;font-weight:bold';b.textContent=localStorage.getItem('taxi-language')==='he'?'התקנת המשחק במחשב':'Install MetroDrive';document.body.appendChild(b);b.onclick=async()=>{if(!pending)return;let p=pending;pending=null;await p.prompt();b.remove();};}});window.addEventListener('appinstalled',()=>document.getElementById('installTaxiApp')?.remove());})();
 </script>
-<script src="/navigation-layout.js?v=322"></script>
+<script src="/navigation-layout.js?v=323"></script>
 </body>
 </html>
