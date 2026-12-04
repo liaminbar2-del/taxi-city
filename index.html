@@ -3074,6 +3074,8 @@ function individualWheelAngle(center,baseX,wheelbase){if(Math.abs(center)<.0001)
 function rollVehicleWheels(g,distance,steer,dt){let wheels=wheelPivots(g),k=1-Math.exp(-dt*24),heading=g.rotation.y,prev=g.userData.lastWheelHeading,turn=Number.isFinite(prev)?Math.atan2(Math.sin(heading-prev),Math.cos(heading-prev)):0;g.userData.lastWheelHeading=heading;if(Math.abs(distance)<.001||Math.abs(turn)>.5)turn=0;let wheelbase=5.9;if(wheels.length>=4){let minZ=Infinity,maxZ=-Infinity;for(let w of wheels){let z=w.userData.baseZ;minZ=Math.min(minZ,z);maxZ=Math.max(maxZ,z);}wheelbase=Math.max(1,maxZ-minZ);}for(let w of wheels){let u=w.userData,rotor=w.children[0],travel=distance+turn*u.baseX;if(rotor)rotor.rotation.x=(rotor.rotation.x-travel/u.radius)%(Math.PI*2);w.rotation.y=T.MathUtils.lerp(w.rotation.y,u.front?individualWheelAngle(steer,u.baseX,wheelbase):0,k);}}
 // Small exterior trim parts are merged with each traffic model's existing material batches.
 function vehicleExteriorDetails(g,w,l,h,kind='car',seed=0){
+ // Vehicle trim must follow the body envelope; omit generic floating trim.
+ if(kind==='car')return;
  let heavyBody=kind!=='car';
  for(let side of [-1,1]){
   for(let j=0;j<3;j++)box(.075,.075,.022,0x242e35,side*w*(.23+j*.21),heavyBody?1.02:.88,l+.13,g);
