@@ -1982,7 +1982,7 @@ function highway307Corner(id){
 }
 
 function buildSidewalk(e){if(e.skiTunnel){if(e.high){let [a,b]=amenityRange(e),portal=Math.min(.045,12/Math.max(1,flat(e.p,e.q)));if(portal>a)buildMotorwayAmenities(e,[a,Math.min(b,portal)],false);if(b>1-portal)buildMotorwayAmenities(e,[Math.max(a,1-portal),b],false);}return;}if(motorwayAmenity(e)){buildMotorwayAmenities(e);return;}if(e.dirt||e.parking||e.oneWay&&ringSet.has(e.a)&&ringSet.has(e.b))return;let l=flat(e.p,e.q),a=Math.max(0,(mouth(e,e.a)-.35)/l),b=Math.min(1,1-(mouth(e,e.b)-.35)/l);if(b<=a)return;for(let side of [-1,1]){let p=[],q=[],steps=Math.max(1,Math.ceil((b-a)*l/.95));for(let i=0;i<=steps;i++){let t=T.MathUtils.lerp(a,b,i/steps);p.push(walkEdge(e,t,side));q.push(walkEdge(e,t,side,walkWidth(e)));}sidewalkRibbon(p,q);}}
-function curbCorners(id){if(ringSet.has(id))return;if(adj[id].some(motorwayAmenity)){highway307Corner(id);return;}if(internalMotorway(id))return;for(let {a,b,pts} of junctionShape(id).corners){let outer=[],wa=motorwayAmenity(a.e)||a.e.bridge?2.6:walkWidth(a.e),wb=motorwayAmenity(b.e)||b.e.bridge?2.6:walkWidth(b.e);for(let i=0;i<pts.length;i++){let p=pts[i],d=pts[Math.min(i+1,pts.length-1)].clone().sub(pts[Math.max(0,i-1)]).setY(0).normalize(),n=new T.Vector3(d.z,0,-d.x);if(i===0)n=a.n.clone();if(i===pts.length-1)n=b.n.clone().negate();let q=p.clone().addScaledVector(n,1.4),other=p.clone().addScaledVector(n,-1.4);if(roadFootprint(q.x,q.z,q.y,.08)&&!roadFootprint(other.x,other.z,other.y,.08))n.negate();let t=i/Math.max(1,pts.length-1);outer.push(p.clone().addScaledVector(n,T.MathUtils.lerp(wa,wb,smooth(t))));}if(pts.length>1){outer[0]=walkEdge(a.e,a.t,a.dir,wa);outer[outer.length-1]=walkEdge(b.e,b.t,-b.dir,wb);}sidewalkRibbon(pts,outer);if(adj[id].length>=2&&motorwayAmenity(a.e)&&motorwayAmenity(b.e)&&!freewayRampNodes.has(id)){let run=[];for(let p of outer){if(roadFootprint(p.x,p.z,p.y,.4)){roadsideBarrier(run);run=[];}else run.push(p);}roadsideBarrier(run);}}}
+function curbCorners(id){if(ringSet.has(id))return;if(adj[id].some(motorwayAmenity)){highway307Corner(id);return;}if(internalMotorway(id))return;for(let {a,b,pts} of junctionShape(id).corners){let outer=[],wa=motorwayAmenity(a.e)||a.e.bridge?2.6:walkWidth(a.e),wb=motorwayAmenity(b.e)||b.e.bridge?2.6:walkWidth(b.e);for(let i=0;i<pts.length;i++){let p=pts[i],d=pts[Math.min(i+1,pts.length-1)].clone().sub(pts[Math.max(0,i-1)]).setY(0).normalize(),n=new T.Vector3(d.z,0,-d.x);if(i===0)n=a.n.clone();if(i===pts.length-1)n=b.n.clone().negate();let q=p.clone().addScaledVector(n,1.4),other=p.clone().addScaledVector(n,-1.4);if(roadFootprint(q.x,q.z,q.y,.08)&&!roadFootprint(other.x,other.z,other.y,.08))n.negate();let t=i/Math.max(1,pts.length-1);outer.push(p.clone().addScaledVector(n,T.MathUtils.lerp(wa,wb,smooth(t))));}if(pts.length>1){pts=pts.slice();pts[0]=walkEdge(a.e,a.t,a.dir);pts[pts.length-1]=walkEdge(b.e,b.t,-b.dir);outer[0]=walkEdge(a.e,a.t,a.dir,wa);outer[outer.length-1]=walkEdge(b.e,b.t,-b.dir,wb);}sidewalkRibbon(pts,outer);if(adj[id].length>=2&&motorwayAmenity(a.e)&&motorwayAmenity(b.e)&&!freewayRampNodes.has(id)){let run=[];for(let p of outer){if(roadFootprint(p.x,p.z,p.y,.4)){roadsideBarrier(run);run=[];}else run.push(p);}roadsideBarrier(run);}}}
 function laneOffset(e,index=0,t=.5){let n=e.lanes||1,w=widthAt(e,t),lw=e.flowDir?e.w/n:e.w/(2*n);return e.oneWay?0:e.widthProfiles?Math.min(w/2-lw/2,Math.max(lw/2,(n-Math.min(n-1,index)-.5)*lw)):e.w/2-(Math.min(n-1,index)+.5)*lw;}
 function roadPaintArrow(e,t,dir,index=0,turn=0){
  let d=e.q.clone().sub(e.p).setY(0).normalize().multiplyScalar(dir),n=new T.Vector3(-d.z,0,d.x),p=e.p.clone().lerp(e.q,t).addScaledVector(n,laneOffset(e,index,t)),turns=Array.isArray(turn)?turn:[turn];if(t*flat(e.p,e.q)<3.5||(1-t)*flat(e.p,e.q)<3.5)return;
@@ -3525,11 +3525,12 @@ function junctionAvailable(a,id,k,nearby,arrival=0){
  return !nearby.some(b=>{
  if(b===a)return false;
  // An entering vehicle yields to highway traffic; a waiting ramp never stops the through lanes.
- if(rampNode&&a.e.ramp&&k.e.high&&b.e.high&&!b.curve&&(b.dir===1?b.e.b:b.e.a)===id&&b.li===0&&approachHeading(b.e,b.dir).dot(approachHeading(k.e,k.dir))>.7&&(1-b.t)*b.e.len<Math.max(28,b.v*2.8))return true;
+ if(rampNode&&a.e.ramp&&k.e.high&&b.e.high&&!b.curve&&(b.dir===1?b.e.b:b.e.a)===id&&b.li===k.li&&approachHeading(b.e,b.dir).dot(approachHeading(k.e,k.dir))>.7&&(1-b.t)*b.e.len<Math.max(28,b.v*2.8))return true;
  if(b.junction===nodes[id]&&b.curve){
   if(signalPairCompatible(trafficJunctionSignals.get(id),a,b))return false;
   // Green approaches may discharge multiple cars on compatible paths.
-  if(trafficJunctionSignals.has(id)&&b.e===a.e&&b.dir===a.dir&&b.next){if(b.li===a.li){let clearance=b.u*b.clen+Math.max(0,b.v)*Math.min(2.5,arrival);return clearance<gap+(b.g.userData.hitL||4.5)+2;}if(b.next.e===k.e&&b.next.dir===k.dir&&b.next.li!==k.li&&turnKind(a.e,a.dir,k)===turnKind(b.e,b.dir,b.next))return false;}
+  if(parallelJunctionLanes(a,k,b,b.next))return false;
+  if(b.e===a.e&&b.dir===a.dir&&b.next){if(b.li===a.li){let clearance=b.u*b.clen+Math.max(0,b.v)*Math.min(2.5,arrival);return clearance<gap+(b.g.userData.hitL||4.5)+2;}if(b.next.e===k.e&&b.next.dir===k.dir&&b.next.li!==k.li&&turnKind(a.e,a.dir,k)===turnKind(b.e,b.dir,b.next))return false;}
   if(rampNode&&through){
    let bd=approachHeading(b.e,b.dir),same=d.dot(bd)>.7;
    if(b.e.high&&b.next?.e.high)return same&&a.li===b.li&&b.u*b.clen<gap+(b.g.userData.hitL||4.5);
@@ -3603,9 +3604,10 @@ function directorExitClear(a,k,near){
   b.curve&&b.next?.e===k.e&&b.next.dir===k.dir&&b.next.li===k.li&&b.u>.65));
 }
 function directorLocalNode(id){return !ringSet.has(id)&&!freewayRampNodes.has(id)&&!motorwayJoins.has(id)&&adj[id].length>=3;}
+function parallelJunctionLanes(a,k,b,bk){return !!(b&&bk&&a.e===b.e&&a.dir===b.dir&&a.li!==b.li&&k.e===bk.e&&k.dir===bk.dir&&k.li!==bk.li&&(a.li-b.li)*(k.li-bk.li)>0);}
 function directorCanEnter(a,id,k){
  if(!k)return false;let slot=trafficDirector.junctions.get(id);if(!slot)return true;
- if(directorLocalNode(id)){if(slot.owner===a||a.curve&&a.junction===nodes[id])return true;let other=slot.owner,j=trafficJunctionSignals.get(id);return !!(j&&other&&signalPairCompatible(j,a,other)&&!slot.exits.has(directorMergeKey(k.e,k.dir)+':'+k.li));}
+ if(directorLocalNode(id)){if(slot.owner===a||a.curve&&a.junction===nodes[id])return true;let other=slot.owner,j=trafficJunctionSignals.get(id);return !!(other&&(parallelJunctionLanes(a,k,other,other.next||other.planned)||j&&signalPairCompatible(j,a,other))&&!slot.exits.has(directorMergeKey(k.e,k.dir)+':'+k.li));}
  // Through lanes at motorway junctions remain independent, but two entries
  // may not claim the same outgoing lane in the same simulation tick.
  let key=directorMergeKey(k.e,k.dir)+':'+k.li,owner=slot.exits.get(key);
