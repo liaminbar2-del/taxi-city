@@ -1011,7 +1011,7 @@ const snowEdges=edges.filter(e=>!e.bridge&&!e.dirt&&Math.min(Math.hypot(e.p.x-sk
 for(let pass=0;pass<nodes.length;pass++){let changed=false;for(let e of snowEdges){let l=Math.hypot(e.q.x-e.p.x,e.q.z-e.p.z),rise=l*.085;if(e.p.y>e.q.y+rise+1e-5){e.p.y=e.q.y+rise;changed=true;}if(e.q.y>e.p.y+rise+1e-5){e.q.y=e.p.y+rise;changed=true;}}if(!changed)break;}
 let skiLevel=Math.min(nodes[skiLot].y,nodes[skiGate].y);nodes[skiLot].y=nodes[skiGate].y=skiLevel;
 // Constrain every connected road, including short approaches created by junction splitting.
-function limitRoadGrades(list,iterations){for(let pass=0;pass<iterations;pass++){let changed=false;for(let e of list){let l=Math.hypot(e.q.x-e.p.x,e.q.z-e.p.z),rise=l*(e.parking?.035:e.dirt?.14:e.high?.065:.085);if(e.p.y>e.q.y+rise+1e-6){e.p.y=e.q.y+rise;changed=true;}if(e.q.y>e.p.y+rise+1e-6){e.q.y=e.p.y+rise;changed=true;}}if(!changed)break;}}
+function limitRoadGrades(list,iterations){for(let pass=0;pass<iterations;pass++){let changed=false;for(let e of list){let l=Math.hypot(e.q.x-e.p.x,e.q.z-e.p.z),rise=l*(e.parking?.035:e.dirt?.14:e.high?.045:.055);if(e.p.y>e.q.y+rise+1e-6){e.p.y=e.q.y+rise;changed=true;}if(e.q.y>e.p.y+rise+1e-6){e.q.y=e.p.y+rise;changed=true;}}if(!changed)break;}}
 limitRoadGrades(edges,nodes.length+2);nodes[skiLot].y=nodes[skiGate].y=Math.min(nodes[skiLot].y,nodes[skiGate].y);limitRoadGrades(edges,nodes.length+2);
 for(let e of edges)e.len=e.p.distanceTo(e.q);
 console.info('Snowpeak maximum road grade',Math.max(...snowEdges.map(e=>Math.abs(e.q.y-e.p.y)/Math.max(.001,Math.hypot(e.q.x-e.p.x,e.q.z-e.p.z))))*100);
@@ -1597,7 +1597,7 @@ function prepareJunctionLevels327(){
  const roads=edges.filter(e=>!e.high&&!e.ramp&&!e.bridge&&!e.skiTunnel&&!e.dirt&&!e.parking&&!e.cloudRoad);
  for(const e of roads){const l=length(e),a=isJunction(e.a)?50:0,b=isJunction(e.b)?50:0;if(a||b)e.level327={a:Math.min(a,l),b:Math.min(b,l),l};}
  // Keep a short link flat rather than squeezing an uphill transition between intersections.
- for(let pass=0;pass<nodes.length;pass++){let changed=false;for(const e of roads){let {a,b,l}=e.level327||{a:0,b:0,l:length(e)},room=Math.max(0,l-a-b),limit=room*(e.level327?.052:.085),d=e.q.y-e.p.y;if(Math.abs(d)<=limit+.001)continue;let high=d>0?e.b:e.a,low=d>0?e.a:e.b;if(!protectedNode(high)){nodes[high].y=nodes[low].y+limit;changed=true;}else if(!protectedNode(low)){nodes[low].y=nodes[high].y-limit;changed=true;}}if(!changed)break;}
+ for(let pass=0;pass<nodes.length;pass++){let changed=false;for(const e of roads){let {a,b,l}=e.level327||{a:0,b:0,l:length(e)},room=Math.max(0,l-a-b),limit=room*(e.level327?.035:.055),d=e.q.y-e.p.y;if(Math.abs(d)<=limit+.001)continue;let high=d>0?e.b:e.a,low=d>0?e.a:e.b;if(!protectedNode(high)){nodes[high].y=nodes[low].y+limit;changed=true;}else if(!protectedNode(low)){nodes[low].y=nodes[high].y-limit;changed=true;}}if(!changed)break;}
  for(const e of roads){if(!e.level327)continue;let {a,b,l}=e.level327;if(l<a+b&&Math.abs(e.p.y-e.q.y)>.002)delete e.level327;}
  console.info('Metro327 level junction approaches',roads.filter(e=>e.level327).length);
 }
@@ -3395,7 +3395,7 @@ function tickTrafficIncidents(now){if(now<incidentNextCheck)return;incidentNextC
 function npcTurnSpeed(a,k){let pf=vehicleMotionProfile(a.g.userData.kind);if(!k)return pf.turn;if(terminalRoundabouts.has(a.dir===1?a.e.b:a.e.a)&&k.e===a.e)return Math.min(8,pf.turn);let d=approachHeading(a.e,a.dir),v=approachHeading(k.e,k.dir),angle=d.angleTo(v),cap=Math.min(npcRoadSpeed(a.e),npcRoadSpeed(k.e));if((a.e.oneWay&&!a.e.ramp)||(k.e.oneWay&&!k.e.ramp))return Math.min(cap,pf.turn);if(a.e.high&&k.e.high)return Math.min(cap,angle<.08?cap:Math.max(pf.turn,cap*(1-angle*.82)));if(angle<.13)return cap;if(angle<.45)return Math.min(cap,Math.max(pf.turn,cap*(1-angle*1.2)));return Math.min(cap,pf.turn);}
 function approachMotion(value,target,dt,acc,brake){return value<target?Math.min(target,value+acc*dt):Math.max(target,value-brake*dt);}
 function surfaceGrip(kind,offRoad=false,desert=false,xx=x,zz=z){let w=weatherAt(xx,zz),loss=({Rain:.32,Thunderstorm:.44,Fog:.025,Sandstorm:.22,Snow:.53,'Ash storm':.36})[w.kind]||0;return Math.max(.28,1-(w.cyclone?.76:loss)*w.power-(w.kind==='Fog'?0:.20)*Math.max(0,(w.power-.70)/.30))*(offRoad?(desert?.73:.66):1);}
-function trafficPose(a,point,direction,heading,dt,oldV,oldH){let g=a.g,p=vehicleMotionProfile(g.userData.kind),k=1-Math.exp(-dt*7),grade=a.curve?Math.atan2(direction.y,Math.hypot(direction.x,direction.z)):Math.atan2((a.e.q.y-a.e.p.y)*a.dir,Math.max(.1,Math.hypot(a.e.q.x-a.e.p.x,a.e.q.z-a.e.p.z))),turn=Math.atan2(Math.sin(heading-oldH),Math.cos(heading-oldH))/Math.max(dt,.001),acc=(a.v-oldV)/Math.max(dt,.001);let travelled=Math.hypot(point.x-g.position.x,point.z-g.position.z);a.impactOffsetX=point._impactX||0;a.impactOffsetZ=point._impactZ||0;if(a.e.high||a.curve&&a.next?.e.high){let roadY=motorwayHeightAt(point.x,point.z,point.y);if(roadY!==null)point.y=roadY;}g.position.copy(point);g.rotation.order='YXZ';g.rotation.y=oldH+Math.atan2(Math.sin(heading-oldH),Math.cos(heading-oldH));let deckGrade=grade;if(a.e.high&&!a.curve&&a.e.verticalGrade){let f=a.dir===1?a.t:1-a.t,lo=Math.max(0,f-.006),hi=Math.min(1,f+.006);deckGrade=Math.atan2((roadDeckY(a.e,hi)-roadDeckY(a.e,lo))*a.dir,Math.max(.1,(hi-lo)*a.e.len));}g.rotation.x=T.MathUtils.lerp(g.rotation.x,T.MathUtils.clamp(deckGrade+T.MathUtils.clamp(-acc*p.pitch*.06,-.014,.014),-.23,.23),k);g.rotation.z=T.MathUtils.lerp(g.rotation.z,T.MathUtils.clamp(turn*a.v*p.roll*.065,-.014,.014),k);g.position.y=point.y+.15;if(!g._lowDetail&&Math.abs(point.x-x)<Math.min(125,perfTrafficRange)&&Math.abs(point.z-z)<Math.min(125,perfTrafficRange))rollVehicleWheels(g,travelled,T.MathUtils.clamp(turn*(g.userData.hitL||4.5)/Math.max(2,a.v),-.52,.52),dt);}
+function trafficPose(a,point,direction,heading,dt,oldV,oldH){let g=a.g,p=vehicleMotionProfile(g.userData.kind),k=1-Math.exp(-dt*7),grade=a.curve?Math.atan2(direction.y,Math.hypot(direction.x,direction.z)):Math.atan2((roadDeckY(a.e,Math.min(1,(a.dir===1?a.t:1-a.t)+.005))-roadDeckY(a.e,Math.max(0,(a.dir===1?a.t:1-a.t)-.005)))*a.dir,Math.max(.1,flat(a.e.p,a.e.q)*(Math.min(1,(a.dir===1?a.t:1-a.t)+.005)-Math.max(0,(a.dir===1?a.t:1-a.t)-.005)))),turn=Math.atan2(Math.sin(heading-oldH),Math.cos(heading-oldH))/Math.max(dt,.001),acc=(a.v-oldV)/Math.max(dt,.001);let travelled=Math.hypot(point.x-g.position.x,point.z-g.position.z);a.impactOffsetX=point._impactX||0;a.impactOffsetZ=point._impactZ||0;if(a.e.high||a.curve&&a.next?.e.high){let roadY=motorwayHeightAt(point.x,point.z,point.y);if(roadY!==null)point.y=roadY;}g.position.copy(point);g.rotation.order='YXZ';g.rotation.y=oldH+Math.atan2(Math.sin(heading-oldH),Math.cos(heading-oldH));let deckGrade=grade;if(a.e.high&&!a.curve&&a.e.verticalGrade){let f=a.dir===1?a.t:1-a.t,lo=Math.max(0,f-.006),hi=Math.min(1,f+.006);deckGrade=Math.atan2((roadDeckY(a.e,hi)-roadDeckY(a.e,lo))*a.dir,Math.max(.1,(hi-lo)*a.e.len));}g.rotation.x=T.MathUtils.lerp(g.rotation.x,T.MathUtils.clamp(deckGrade+T.MathUtils.clamp(-acc*p.pitch*.06,-.014,.014),-.23,.23),k);g.rotation.z=T.MathUtils.lerp(g.rotation.z,T.MathUtils.clamp(turn*a.v*p.roll*.065,-.014,.014),k);g.position.y=point.y+.15;if(!g._lowDetail&&Math.abs(point.x-x)<Math.min(125,perfTrafficRange)&&Math.abs(point.z-z)<Math.min(125,perfTrafficRange))rollVehicleWheels(g,travelled,T.MathUtils.clamp(turn*(g.userData.hitL||4.5)/Math.max(2,a.v),-.52,.52),dt);}
 // Bumper clearance rather than center-to-center distance.
 // Virtual NPC obstacle bypass: only on dashed-center, single-lane game edges.
 // An exclusive reservation prevents NPCs entering the opposing direction during the animation.
@@ -3551,7 +3551,7 @@ function junctionAvailable(a,id,k,nearby,arrival=0){
 }
 // Recover a blocked intersection without moving the player or overlapping NPCs.
 function startJunctionRecovery(j,a,now,redOverrun=false){
- if(j.recovery||a.recovery||!a.g?.parent||now<(a.signalRecoveryRetry||0))return false;
+ if(!redOverrun||a.curve||j.recovery||a.recovery||!a.g?.parent||now<(a.signalRecoveryRetry||0))return false;
  let head=j.heads.find(h=>h.e===a.e);if(!head)return false;
  let target=signalStopT(a,head);
  if(a.t<=target&&!a.curve)return false;
@@ -3560,7 +3560,7 @@ function startJunctionRecovery(j,a,now,redOverrun=false){
  let queue=[{a,target}],front=a,frontT=target;
  let followers=ai.filter(b=>b!==a&&!b.curve&&!b.recovery&&b.e===a.e&&b.dir===a.dir&&b.li===a.li&&b.t<a.t).sort((a,b)=>b.t-a.t);
  for(let b of followers){let gap=(front.g.userData.hitL||4.5)+(b.g.userData.hitL||4.5)+2.4,goal=Math.min(b.t,frontT-gap/a.e.len);if(goal>=b.t-.0001)break;
- if(goal<floor(b)||b.dwellUntil>now)return false;queue.push({a:b,target:goal});front=b;frontT=goal;}
+ if(goal<floor(b)||b.dwellUntil>now)return false;return false; // Never reverse an entire queue to clear one vehicle.}
  let job={j,queue,started:now,head,lastMove:now,redOverrun,lead:a};j.recovery=job;for(let q of queue){q.a.recovery=job;q.a.v=0;q.a.braking=true;}return true;
 }
 function recoveryCollision(a,p,heading,now){
@@ -5195,12 +5195,12 @@ for(let side of [-1,1]){for(let [a,b] of (side<0?[[-8.08,8.08]]:[[-8.08,-7.00],[
  roundedCabin(g,3.36,.06,.09,.025,dashEdge,-.10,2.19,-7.02,'metal');
  for(let side of [-1,1]){cabinVent(g,-1.02+side*.78,2.32,-7.01,.28,.14);let ctrl=roundedCabin(g,.29,.08,.79,.035,0x141c21,side<0?-1.88:.10,2.31,-6.52);ctrl.rotation.x=.06;for(let i=0;i<6;i++){let color=i===0?0x5c9b78:i===1?0xd4ac58:0x929da3;roundedCabin(g,.105,.041,.105,.013,color,(side<0?-1.88:.10)+(i%2-.5)*.13,2.365,-6.79+Math.floor(i/2)*.20);}}
  // Steering column, driver hands and instruments remain independent of the GPS screen.
- let wm=new T.Group();wm.position.set(-1.02,2.43,-6.14);wm.rotation.x=-Math.PI/2;g.add(wm);let column=roundedCabin(g,.27,.56,.29,.085,0x232b30,-1.02,2.14,-6.14);column.rotation.x=0;
+ let wm=new T.Group();wm.position.set(-1.02,2.43,-6.14);wm.rotation.x=-Math.PI/2;g.add(wm);for(let side of [-1,1]){roundedCabin(g,.24,.34,.48,.08,0x30383e,-1.02+side*.55,2.03,-6.65,'leather');}let column=roundedCabin(g,.27,.56,.29,.085,0x232b30,-1.02,2.14,-6.14);column.rotation.x=0;
  busSteering=new T.Group();wm.add(busSteering);busSteering.add(new T.Mesh(new T.TorusGeometry(.49,.062,12,44),cabinMaterial(0x20262b,'leather')));
  for(let angle of [-1.10,1.10,Math.PI]){let spoke=roundedCabin(busSteering,.105,.35,.065,.028,0x505b62,Math.sin(angle)*.19,Math.cos(angle)*.19,0);spoke.rotation.z=-angle;}
  roundedCabin(busSteering,.32,.29,.15,.075,0x272f35,0,0,.06);roundedCabin(busSteering,.15,.08,.022,.018,0x9aa5ab,0,.02,.145,'metal');
  busDriverHands=createDriverHands(wm,.49,true);busDriverHands.horizontalWheel=true;g.userData.driverHands=busDriverHands.root;
- let mount=new T.Group();mount.position.set([.61,.65,.67,.64,.69][variant]||.61,[2.57,2.61,2.59,2.62,2.64][variant]||2.57,-6.87);mount.rotation.set(-.06,-.13,0);mount.scale.setScalar([.89,.93,.91,.95,.96][variant]||.89);g.add(mount);roundedCabin(mount,1.79,1.11,.43,.12,dashCharcoal,0,0,-.23,'leather');
+ let mount=new T.Group();mount.position.set([.61,.65,.67,.64,.69][variant]||.61,[2.57,2.61,2.59,2.62,2.64][variant]||2.57,-6.87);mount.rotation.set(-.06,-.13,0);mount.scale.setScalar([.72,.82,.68,.86,.76][variant]||.72);mount.position.x=[.61,.82,.48,.92,.70][variant]||.61;mount.position.y=[2.43,2.48,2.40,2.52,2.45][variant]||2.43;g.add(mount);roundedCabin(mount,1.79,1.11,.43,.12,dashCharcoal,0,0,-.23,'leather');
  roundedCabin(mount,1.67,1.00,.19,.065,0x252b31,0,0,-.025);roundedCabin(mount,1.55,.90,.05,.02,0x111719,0,0,.065);
  let display=new T.Mesh(new T.PlaneGeometry(1.48,.83),new T.MeshBasicMaterial({map:dashTexture,toneMapped:false}));display.position.z=.14;display.name='Bus navigation screen';mount.add(display);
  roundedCabin(g,1.58,.48,.75,.14,dashCharcoal,.58,2.05,-7.27,'leather');
