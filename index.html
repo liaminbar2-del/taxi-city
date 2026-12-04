@@ -711,7 +711,7 @@ body.metro323 #jobs.dispatch-app.dispatch-open,body.metro323 #jobs.dispatch-app:
 <g transform="translate(56 71)"><circle r="24" fill="#3c4245" stroke="#30393d" stroke-width="2"/><g class="mdWheel338"><circle r="15" fill="#aeb0a8" stroke="#626c70" stroke-width="2"/><path d="M0-12V12M-12 0H12M-8-8L8 8M-8 8L8-8" stroke="#677379" stroke-width="1.7"/><circle r="4" fill="#d5d1bf" stroke="#626c70" stroke-width="1.3"/></g></g><g transform="translate(238 71)"><circle r="24" fill="#3c4245" stroke="#30393d" stroke-width="2"/><g class="mdWheel338"><circle r="15" fill="#aeb0a8" stroke="#626c70" stroke-width="2"/><path d="M0-12V12M-12 0H12M-8-8L8 8M-8 8L8-8" stroke="#677379" stroke-width="1.7"/><circle r="4" fill="#d5d1bf" stroke="#626c70" stroke-width="1.3"/></g></g>
 </g></g>
 <rect x="-210" y="-115" width="1620" height="825" fill="url(#mdPencil338)" opacity=".13" pointer-events="none"/>
-</svg><section id="metroBootFooter338"><div class="metro-stage"><span id="bootMessage" role="status" aria-live="polite">Loading the city…</span><span id="metroBootCount">0%</span></div><div id="metroBootProgress" class="metro-progress" role="progressbar" aria-label="Loading stages" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="--metro-progress:0%"><i></i></div><button id="metroBootRetry" type="button" hidden onclick="location.reload()">Try again</button><div class="metro-version">BUILD 365</div></section></main><div id="hud"><b>MetroDrive – City Simulator</b><p id="area"></p><p id="speed"></p><p id="task">Choose a job</p><button id="mission">New job</button> <button id="reset">Reset</button></div><div id="hint">Click the game | WASD | H = Horn | Scroll wheel | Right mouse button</div><canvas id="map" width="220" height="150"></canvas><script>
+</svg><section id="metroBootFooter338"><div class="metro-stage"><span id="bootMessage" role="status" aria-live="polite">Loading the city…</span><span id="metroBootCount">0%</span></div><div id="metroBootProgress" class="metro-progress" role="progressbar" aria-label="Loading stages" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="--metro-progress:0%"><i></i></div><button id="metroBootRetry" type="button" hidden onclick="location.reload()">Try again</button><div class="metro-version">BUILD 366</div></section></main><div id="hud"><b>MetroDrive – City Simulator</b><p id="area"></p><p id="speed"></p><p id="task">Choose a job</p><button id="mission">New job</button> <button id="reset">Reset</button></div><div id="hint">Click the game | WASD | H = Horn | Scroll wheel | Right mouse button</div><canvas id="map" width="220" height="150"></canvas><script>
 (function(){
 var lang='en';try{lang=localStorage.getItem('taxi-language')||'en';}catch(e){}
 var root=document.getElementById('gameIntro'),bar=document.getElementById('metroBootProgress'),count=document.getElementById('metroBootCount'),message=document.getElementById('bootMessage'),retry=document.getElementById('metroBootRetry'),taxi=document.getElementById('mdTaxi338');
@@ -722,7 +722,7 @@ es:['Preparando la ciudad','Creando el terreno','Construyendo carreteras','Prepa
 fr:['Préparation de la ville','Création du terrain','Construction des routes','Préparation des feux','Construction des quartiers','Ajout du paysage','Préparation de la navigation','Lancement du jeu','Ville prête','Impossible de charger la ville. Réessayez.','Réessayer','VERSION']
 }[lang]||null;
 if(!copy)copy=['Preparing the city','Creating terrain','Building roads','Preparing traffic lights','Building neighborhoods','Adding scenery','Preparing navigation','Starting the game','City ready','The city could not finish loading. Please try again.','Try again','BUILD'];
-if(lang==='he')root.dir='rtl';retry.textContent=copy[10];root.querySelector('.metro-version').textContent=copy[11]+' 365';
+if(lang==='he')root.dir='rtl';retry.textContent=copy[10];root.querySelector('.metro-version').textContent=copy[11]+' 366';
 var progress=0,stage=0,complete=false,driveStarted=false;
 var scene343=document.getElementById('metroScene338');
 function fitScene343(){var w=root.clientWidth||innerWidth,h=root.clientHeight||innerHeight;if(!w||!h)return;var ratio=w/h,span=ratio>=1.35?1620:Math.max(480,Math.min(1620,ratio*850)),tall=span/ratio,cx=ratio>=1.35?600:Math.min(600,365+(ratio-.55)*220),cy=ratio>=1.35?300:345,left=Math.max(-210,Math.min(1410-span,cx-span/2));scene343.setAttribute('viewBox',[left,cy-tall/2,span,tall].join(' '));if(!driveStarted){var distance=Math.max(330,left+span-143+34);root.style.setProperty('--md-travel',distance+'px');root.style.setProperty('--md-wheel',Math.max(.45,6*150/distance)+'s');}}
@@ -2791,10 +2791,10 @@ function car(c){
   return [[-w*.67,lo],[-w*.84,lo],[-w*.97,arch],[-w,Math.min(hi-.09,arch+.10)],[-w*.995,Math.max(arch+.02,hi-.32)],[-w*.94,hi-.14],[-w*.83,hi-.035],[-w*.48,hi+.015],[0,hi+.055],[w*.48,hi+.015],[w*.83,hi-.035],[w*.94,hi-.14],[w*.995,Math.max(arch+.02,hi-.32)],[w,Math.min(hi-.09,arch+.10)],[w*.97,arch],[w*.84,lo],[w*.67,lo]];
  }
  function loft(z0,z1,n,ring,mat){let v=[],ix=[],count=0;for(let i=0;i<=n;i++){let z=z0+(z1-z0)*i/n,R=ring(z);count=R.length;for(let [x,y] of R)v.push(x,y,z);}for(let i=0;i<n;i++)for(let j=0;j<count;j++){let a=i*count+j,b=i*count+(j+1)%count;ix.push(a,b,a+count,b,b+count,a+count);}for(let j=1;j<count-1;j++){ix.push(0,j+1,j);let k=n*count;ix.push(k,k+j,k+j+1);}return mesh(v,ix,mat);}
- loft(-4.72,4.70,104,bodyRing,paint);
+ const bodySkin366=loft(-4.72,4.70,104,bodyRing,paint);bodySkin366.userData.bodySkin366=true;
  const cabin=[[-2.62,1.80,2.04,2.10],[-2.15,1.77,2.06,2.55],[-1.52,1.68,2.08,3.14],[-.91,1.59,2.09,3.48],[-.35,1.58,2.10,3.53],[.75,1.58,2.10,3.55],[1.55,1.57,2.11,3.53],[2.04,1.56,2.12,3.44],[2.47,1.66,2.13,3.12],[2.92,1.74,2.12,2.67],[3.43,1.82,2.10,2.14]];
  function greenhouse(z){let [,w,lo,hi]=sample(cabin,z);return [[-w,lo],[-w*.96,lo+(hi-lo)*.42],[-w*.87,hi-.07],[-w*.72,hi],[0,hi+.035],[w*.72,hi],[w*.87,hi-.07],[w*.96,lo+(hi-lo)*.42],[w,lo]];}
- loft(-2.62,3.43,66,greenhouse,glass);
+ const glassSkin366=loft(-2.62,3.43,66,greenhouse,glass);glassSkin366.userData.glassSkin366=true;
  function roofRing(z){let [,w,lo,hi]=sample(cabin,z);return [[-w*.87,hi-.09],[-w*.81,hi-.01],[-w*.48,hi+.05],[0,hi+.072],[w*.48,hi+.05],[w*.81,hi-.01],[w*.87,hi-.09]];}
  const roofSkin=loft(-1.03,2.04,38,roofRing,paint);roofSkin.userData.evRoof=true;
  function part(w,h,d,col,x,y,z){return box(w,h,d,col,x,y,z,ext);}
@@ -2881,9 +2881,9 @@ function updateInstruments(now){
 const taxiCabinShell=new T.Group();interior.add(taxiCabinShell);
 roundedCabin(taxiCabinShell,3.94,.16,6.9,.06,0x30363a,0,1.13,.03,'fabric');
 roundedCabin(taxiCabinShell,2.92,.13,3.04,.06,0xc6c3bb,0,3.48,.50,'fabric');
-roundedCabin(taxiCabinShell,3.86,.55,1.25,.20,0x272a2c,0,2.00,-1.98,'leather');
-roundedCabin(taxiCabinShell,3.80,.27,.68,.12,0x353638,0,2.22,-1.56,'leather');
-roundedCabin(taxiCabinShell,3.79,.12,.31,.05,0x857362,0,1.99,-1.15,'wood');roundedCabin(taxiCabinShell,3.70,.035,.09,.016,0xb9afa0,0,2.065,-1.035,'metal');
+roundedCabin(taxiCabinShell,3.86,.55,1.25,.20,0x272a2c,0,2.00,-1.98,'leather').userData.oldDash366=true;
+roundedCabin(taxiCabinShell,3.80,.27,.68,.12,0x353638,0,2.22,-1.56,'leather').userData.oldDash366=true;
+roundedCabin(taxiCabinShell,3.79,.12,.31,.05,0x857362,0,1.99,-1.15,'wood').userData.oldDash366=true;roundedCabin(taxiCabinShell,3.70,.035,.09,.016,0xb9afa0,0,2.065,-1.035,'metal').userData.oldDash366=true;
 roundedCabin(taxiCabinShell,3.35,.15,1.95,.06,0x9c812b,0,1.87,-3.32);
 for(let side of [-1,1]){
  roundedCabin(taxiCabinShell,.23,1.04,5.25,.10,0x34302e,side*1.90,1.72,.30,'leather');roundedCabin(taxiCabinShell,.075,.30,3.8,.033,0x75604e,side*1.765,1.99,.35,'wood');roundedCabin(taxiCabinShell,.04,.026,3.8,.012,0xc6b6a0,side*1.715,2.155,.35,'metal');
@@ -3145,15 +3145,15 @@ function cityServiceCount(){return ai.filter(a=>a.index>=17000&&a.index<17015).l
 
 function trafficCar(i,force,paintOverride=null){if(i>=17000&&i<17015)return cityServiceVehicle(i);let type=force||(i%7===0?'bus':i%11===0?'truck':i%13===0?'van':null);if(type&&type!=='car')return heavyVehicle(i,type);
  let id=Math.abs(i),exotic=id>=9000&&id<10000,kind=exotic?[3,10,16,11,22,8,2,15,16,22,8,11][id%12]:id%roadCarCatalog.length,wedge=exotic&&id%6<2,[name,shape,L,W,H,grille,lamps,trimStyle]=wedge?[id%6===0?'Aureus V12':'Aureus Spyder','coupe',9.1,4.02,2.22,3,5,3]:roadCarCatalog[kind],c=paintOverride??(exotic?[0xd4af37,0xf5c842,0x171d24,0xa7bdc7,0xe63f29,0x68ad36,0xf4f0e5,0x1e2331,0x9d8051,0x681c32,0x294853,0xc5c8c9][id%12]:roadCarColors[(Math.floor(id/roadCarCatalog.length)*5+kind*7)%roadCarColors.length]);
- return cloneTrafficModel('car-v135:'+kind+':'+c+':'+wedge,()=>{
+ return cloneTrafficModel('car-v366:'+kind+':'+c+':'+wedge,()=>{
   let g=new T.Group(),w=W/2,l=L/2,utility=['suv','pickup','mpv'].includes(shape),sport=shape==='coupe',hatch=shape==='hatch',pickup=shape==='pickup',wagon=shape==='wagon',fastback=shape==='fastback',r=utility?.88:sport?.78:.76,frontAx=-l*.62,rearAx=l*.63,hood=wedge?1.32:utility?1.94:sport?1.58:1.78,belt=wedge?1.56:utility?2.14:sport?1.74:1.95,lo=wedge?.43:.57;
   g.userData={hitW:w+.08,hitL:l+.08,bodyColor:c,bodyHeight:H,bodyType:shape==='mpv'||pickup?'suv':shape==='fastback'?'sedan':shape,modelName:name,bodyShape:shape};
   const panel=(pts,col,mat=null)=>{let geo=new T.BufferGeometry(),p=pts.flat();geo.setAttribute('position',new T.Float32BufferAttribute(p,3));geo.setIndex([0,1,2,0,2,3]);geo.computeVertexNormals();let m=new T.Mesh(geo,mat||vehiclePaint(col));g.add(m);return m;};
-  let nose=wedge?.67:grille===5?.86:grille===3?.72:.80,tail=wedge?.97:pickup?.93:hatch?.89:.82;
-  formed(g,c,[[-l,w*nose,.82,hood-.23],[-l+.24,w*.90,.68,hood-.10],[-l+.72,w*.98,lo,hood],[-l*.42,w,lo,belt-.09],[-l*.12,w*.99,lo,belt],[l*.38,w*.99,lo,belt],[l-.66,w*.96,lo,belt-.12],[l-.22,w*.90,.69,belt-.24],[l,w*tail,.82,belt-.38]],[[frontAx,r],[rearAx,r]]);
+  let nose=wedge?.67:grille===5?.86:grille===3?.72:.80,tail=wedge?.97:pickup?.93:hatch?.89:.82;let flare=.015+(kind%5)*.014,hoodArc=hood+((kind%7)-3)*.035;
+  formed(g,c,[[-l,w*nose,.82,hood-.23],[-l+.17,w*.86,.72,hood-.16],[-l+.38,w*.94,.65,hood-.06],[-l+.72,w*(.98+flare),lo,hoodArc],[-l*.42,w,lo,belt-.09],[-l*.12,w*.97,lo,belt],[l*.38,w*.99,lo,belt],[l*.63,w*(.97+flare),lo,belt-.035],[l-.66,w*.96,lo,belt-.12],[l-.22,w*.90,.69,belt-.24],[l,w*tail,.82,belt-.38]],[[frontAx,r],[rearAx,r]]);
   let baseFront=-l*(shape==='mpv'?.77:utility?.53:.48),roofFront=-l*(shape==='mpv'?.45:utility?.23:.18),roofBack=l*(pickup?.04:sport?.17:fastback?.23:hatch?.56:utility||wagon?.65:.34),baseBack=l*(pickup?.22:sport?.65:fastback?.86:hatch?.86:utility||wagon?.91:.71);
   let cw=w*(utility?.83:.76),glassBase=belt-.05,glass=0x2c414f,glassMat=vehiclePaint(glass);
-  formed(g,glass,[[baseFront,w*.85,glassBase-.10,glassBase+.08],[roofFront,cw,glassBase,H-.09],[roofBack,cw*.98,glassBase,H-.09],[baseBack,w*.83,glassBase-.08,glassBase+.06]]);
+  formed(g,glass,[[baseFront,w*.85,glassBase-.10,glassBase+.08],[baseFront+(roofFront-baseFront)*.45,cw*.98,glassBase,glassBase+(H-glassBase)*.58],[roofFront,cw,glassBase,H-.09],[roofBack,cw*.98,glassBase,H-.09],[roofBack+(baseBack-roofBack)*.55,cw*1.03,glassBase,glassBase+(H-glassBase)*.47],[baseBack,w*.83,glassBase-.08,glassBase+.06]]);
   formed(g,c,[[roofFront-.10,cw*.84,H-.17,H-.045],[roofFront+.08,cw*.97,H-.12,H],[roofBack-.08,cw*.94,H-.12,H],[roofBack+.10,cw*.81,H-.17,H-.045]]);
   for(let side of [-1,1]){
    for(let z of [frontAx,rearAx]){vehicleWheel(g,side*w*.91,z,r,utility?.64:.57);if(utility||trimStyle===4)carArchTrim(g,side*w,z,r,0x343b40);}
@@ -5085,7 +5085,7 @@ function busAppT(k){return tr(k);}
 function busAppSelected(){return busLine||busAppLines[busAppIndex]||null;}
 // Bus dispatch is HUD-only; no windshield phone or mount.
 function makePlayerBus(){
- let g=new T.Group(),paint=busVehicle.color,trimColor=0x283b47,roofColor=0xe3e7e6;const variant=busFleet.indexOf(busVehicle);g.userData.busVariant=variant;taxi.add(g);g.visible=false;busRiderGroup=new T.Group();g.add(busRiderGroup);const cabin=new T.Group();cabin.name='Bus interior detail';g.add(cabin);g.userData.cabinDetail=cabin;cabin.visible=false;metroCabinDecor364(g,true);
+ let g=new T.Group(),paint=busVehicle.color;const variant=busFleet.indexOf(busVehicle),trimColor=[0x283b47,0x28423c,0x2f394c,0x4a4234,0x333649][variant]||0x283b47,roofColor=[0xe3e7e6,0xd6e1dd,0xcfd7df,0xe9e4da,0xd9dbe2][variant]||0xe3e7e6;g.userData.busVariant=variant;taxi.add(g);g.visible=false;busRiderGroup=new T.Group();g.add(busRiderGroup);const cabin=new T.Group();cabin.name='Bus interior detail';g.add(cabin);g.userData.cabinDetail=cabin;cabin.visible=false;metroCabinDecor364(g,true);
  const rubber=0x202b32,bright=0xb9c8ca,lower=0x1b667b;
  // Independent painted body panels, shallow curved fascia and open wheel wells.
  const glass=new T.MeshStandardMaterial({color:0xc8e1e8,transparent:true,opacity:.065,metalness:0,roughness:.16,envMapIntensity:.55,depthWrite:false,side:T.DoubleSide});
@@ -5153,13 +5153,13 @@ for(let side of [-1,1]){for(let [a,b] of (side<0?[[-8.08,8.08]]:[[-8.08,-7.00],[
  box(.45,.17,.065,bright,0,2.05,-8.47,g);for(let side of [-1,1]){for(let zz of [-7.45,-2.05,4.55,7.15]){box(.052,.62,.035,0x30444d,side*2.131,1.65,zz,g);box(.072,.08,.30,0xc1c9c9,side*2.14,1.92,zz+.3,g);}for(let [aa,bb] of (side<0?[[-7.15,7.15]]:[[-8.08,-7.00],[-5.40,1.52],[3.88,8.08]]))box(.065,.09,bb-aa,0xe3e7e5,side*2.136,2.32,(aa+bb)/2,g);}for(let j=0;j<8;j++)box(1.43,.032,.11,0x819196,0,4.93,-.45+j*.35,g);for(let side of [-1,1]){box(.075,.105,15.6,0xa7bec2,side*2.13,4.48,0,g);for(let zz of [-4.2,-1.5,4.35,7.2]){if(side===1&&zz>1.37&&zz<3.73)continue;box(.075,.08,.25,0xe6a34b,side*2.14,1.14,zz,g);}for(let j=0;j<5;j++)box(.065,.055,.62,0x26343a,side*2.14,1.50+j*.105,7.1,g);}
  // Rebuilt low-floor city bus cockpit. Keep the windshield sightline and existing display texture.
  const dashCharcoal=[0x252c32,0x243936,0x283541,0x39342d,0x30333e][variant]||0x252c32,dashGrey=[0x4b555e,0x50665d,0x566478,0x72644d,0x797680][variant]||0x4b555e,dashEdge=[0x839299,0x8ea9a4,0xa2b3c8,0xc0a47a,0xc0bec7][variant]||0x839299,seatBlue=[0x294b63,0x285d54,0x364e76,0x6a5031,0x65536a][variant]||0x294b63;
- roundedCabin(g,2.76,.33,1.32,.15,dashGrey,-.68,2.08,-7.55,'leather');
+ roundedCabin(g,2.76,[.33,.29,.42,.36,.31][variant]||.33,[1.32,1.12,1.44,1.24,1.40][variant]||1.32,.15,dashGrey,-.68,2.08,-7.55,'leather');
  roundedCabin(g,1.89,.37,1.10,.15,dashCharcoal,-.91,2.24,-7.29);
  roundedCabin(g,1.52,.44,.36,.13,0x171d22,-1.02,2.47,-7.12,'leather');
  mountInstruments(g,-1.02,2.50,-6.91,1.24,.43);
  roundedCabin(g,.38,.46,1.48,.13,dashCharcoal,-1.88,2.02,-6.53);
  roundedCabin(g,.43,.44,1.38,.14,dashCharcoal,.09,2.02,-6.53);
- roundedCabin(g,1.35,.30,.85,.11,dashGrey,1.25,2.08,-7.76);
+ roundedCabin(g,1.35,.30,.85,.11,dashGrey,1.25,2.08,-7.76);if(variant===1){roundedCabin(g,.71,.22,.56,.06,dashCharcoal,.55,2.15,-6.69);for(let j=0;j<4;j++)box(.095,.045,.11,0x91a6a0,.33+j*.14,2.29,-6.69,g);}else if(variant===2||variant===4){roundedCabin(g,.88,.32,.57,.10,dashGrey,.66,2.13,-6.73);for(let j=0;j<5;j++)box(.10,.045,.12,0x7b8b95,.38+j*.14,2.31,-6.73,g);}else if(variant===3){for(let j=0;j<3;j++)roundedCabin(g,.13,.075,.12,.024,j===0?0xb3453c:0x67737c,.40+j*.19,2.22,-6.64);}
  roundedCabin(g,3.36,.06,.09,.025,dashEdge,-.10,2.19,-7.02,'metal');
  for(let side of [-1,1]){cabinVent(g,-1.02+side*.78,2.32,-7.01,.28,.14);let ctrl=roundedCabin(g,.29,.08,.79,.035,0x141c21,side<0?-1.88:.10,2.31,-6.52);ctrl.rotation.x=.06;for(let i=0;i<6;i++){let color=i===0?0x5c9b78:i===1?0xd4ac58:0x929da3;roundedCabin(g,.105,.041,.105,.013,color,(side<0?-1.88:.10)+(i%2-.5)*.13,2.365,-6.79+Math.floor(i/2)*.20);}}
  // Steering column, driver hands and instruments remain independent of the GPS screen.
@@ -5484,9 +5484,13 @@ let vehicle=fleet[0],busVehicle=busFleet[0],owned=new Set([0]),ownedBuses=new Se
 function garageOwned(p){const v=p?.garageVersion,ids=Array.isArray(p?.owned)?p.owned:[];if(v===3)return new Set([0,...ids.filter(i=>Number.isInteger(i)&&fleet[i])]);if(v===2){const out=new Set([0,...ids.filter(i=>Number.isInteger(i)&&i>=0&&i<=4).map(i=>i===4?3:i)]);if(ids.includes(4))out.add(4);return out;}return new Set([0]);}function garageSelected(p,own){let i=p?.selected;if(p?.garageVersion===2&&i===4)i=3;return own.has(i)?i:0;}function taxiFareMultiplier(){return 1+fleet.indexOf(vehicle)*.32;}
 function busFareMultiplier(){return 1+busFleet.indexOf(busVehicle)*.40;}
 // Shape each selectable vehicle from the original high-resolution shell, once per selection.
+function replacePlayerShell366(v){let style=fleet.indexOf(v),p=[[-4.72,-2.46,-1.04,1.64,3.36,3.56,1.60,1.84,2.12],[-4.72,-2.58,-.92,1.72,3.42,3.67,1.70,1.91,2.16],[-4.72,-2.22,-1.03,2.52,3.60,3.68,1.89,1.96,2.20],[-4.72,-2.51,-1.12,2.28,3.59,3.68,1.66,1.93,2.15],[-4.72,-2.66,-.78,1.58,3.60,3.25,1.72,1.56,1.99]][style]||[-4.72,-2.46,-1.04,1.64,3.36,3.56,1.60,1.84,2.12];let [nose,wind,roofA,roofB,tail,roof,noseW,hood,belt]=p;
+ function mesh(o,rows,arches=[]){let prev=o.geometry, data=vehicleShellData(rows,arches),geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(data.v,3));geo.setIndex(data.ix);geo.computeVertexNormals();geo.computeBoundingSphere();o.geometry=geo;if(prev&&!taxiExt.userData.originalMeshes?.some(q=>q.geo===prev))prev.dispose();}
+ for(let o of taxiExt.children){if(o.userData.bodySkin366)mesh(o,[[nose,noseW,.83,hood-.20],[nose+.25,2.0,.66,hood-.08],[nose+.75,2.16,.56,hood],[-2.78,2.18,.53,hood+.04],[-1.65,2.14,.53,belt-.08],[0,2.10,.53,belt],[2.86,2.18,.53,belt],[4.18,2.05,.65,belt-.17],[4.70,1.76,.82,belt-.32]],[[-2.78,.87],[2.86,.87]]);if(o.userData.glassSkin366)mesh(o,[[wind,1.80,belt-.07,belt],[wind+.42,1.73,belt-.05,belt+.36],[roofA,1.52,belt-.04,roof-.08],[roofB,1.55,belt-.04,roof-.06],[tail,1.79,belt-.06,belt]]);if(o.userData.evRoof){mesh(o,[[roofA-.08,1.32,roof-.20,roof-.10],[roofA+.16,1.55,roof-.14,roof],[roofB-.12,1.53,roof-.14,roof],[roofB+.09,1.30,roof-.18,roof-.07]]);}}
+}
 function customizeTaxiExterior(v){let style=fleet.indexOf(v);if(taxiExt.userData.selectedStyle===style)return;taxiExt.userData.selectedStyle=style;let base=taxiExt.userData.originalMeshes;if(!base){base=taxiExt.children.filter(o=>o.isMesh).map(o=>({o,geo:o.geometry}));taxiExt.userData.originalMeshes=base;}let pt=new T.Vector3(),inv=new T.Matrix4();for(let {o,geo} of base){if(o.geometry!==geo)o.geometry.dispose();if(style===0){o.geometry=geo;continue;}o.updateMatrix();inv.copy(o.matrix).invert();let g=geo.clone(),a=g.attributes.position;for(let i=0;i<a.count;i++){pt.fromBufferAttribute(a,i).applyMatrix4(o.matrix);let high=T.MathUtils.clamp((pt.y-2.03)/1.5,0,1),front=T.MathUtils.clamp((-pt.z-2.3)/2.4,0,1),rear=T.MathUtils.clamp((pt.z-1.1)/3.6,0,1);if(style===1){pt.z+=high*.24;pt.x*=1+.045*high;pt.y+=high*.12;}else if(style===2){pt.x*=1+.065*high;pt.z+=high*.53*rear;pt.y+=high*(.19+.16*rear);}else if(style===3){pt.z+=high*.40*rear;pt.y+=high*.16;pt.x*=1+.025*high;}else if(style===4){pt.y-=high*(.24+.12*rear)+front*.09;pt.z-=high*.22;pt.x*=1-.035*high;}pt.applyMatrix4(inv);a.setXYZ(i,pt.x,pt.y,pt.z);}a.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere();o.geometry=g;}
  let detail=taxiExt.userData.styleDetails;if(detail){taxiExt.remove(detail);detail.traverse(o=>{if(o.isMesh)o.geometry.dispose();});}detail=new T.Group();taxiExt.add(detail);taxiExt.userData.styleDetails=detail;
- let chrome=0xb6c5ce,dark=0x27323a;for(let side of [-1,1]){if(style===1){box(.045,.075,3.6,chrome,side*2.16,1.92,.1,detail);box(.42,.08,.08,chrome,side*1.42,.97,-4.68,detail);}if(style===2){box(.10,.15,3.8,dark,side*1.32,3.86,.4,detail);box(.22,.16,5.3,dark,side*2.17,.68,0,detail);box(.42,.23,.10,chrome,side*1.35,1.12,-4.73,detail);}if(style===3){for(let z of [-.75,.4,1.55]){box(.035,.08,.28,chrome,side*2.15,1.84,z,detail);box(.022,.9,.025,dark,side*2.13,1.35,z+.28,detail);}box(.045,.075,5.5,chrome,side*2.15,1.98,.3,detail);}if(style===4){box(.045,.055,.48,0x33414b,side*2.13,1.82,.65,detail);box(.53,.085,.065,0xbacbd1,side*1.15,1.56,-4.68,detail);}}if(style!==0)mergeVehicleParts(detail);}
+ let chrome=0xb6c5ce,dark=0x27323a;for(let side of [-1,1]){if(style===1){box(.045,.075,3.6,chrome,side*2.16,1.92,.1,detail);box(.42,.08,.08,chrome,side*1.42,.97,-4.68,detail);}if(style===2){box(.10,.15,3.8,dark,side*1.32,3.86,.4,detail);box(.22,.16,5.3,dark,side*2.17,.68,0,detail);box(.42,.23,.10,chrome,side*1.35,1.12,-4.73,detail);}if(style===3){for(let z of [-.75,.4,1.55]){box(.035,.08,.28,chrome,side*2.15,1.84,z,detail);box(.022,.9,.025,dark,side*2.13,1.35,z+.28,detail);}box(.045,.075,5.5,chrome,side*2.15,1.98,.3,detail);}if(style===4){box(.045,.055,.48,0x33414b,side*2.13,1.82,.65,detail);box(.53,.085,.065,0xbacbd1,side*1.15,1.56,-4.68,detail);}}if(style!==0)mergeVehicleParts(detail);replacePlayerShell366(v);}
 // Per-model cabin and exterior detail, with existing screen and controls untouched.
 var taxiStyleMaterialCache;
 function metroCabinProfile364(bus,id){let count=bus?15:35;id=Math.max(0,Math.min(count-1,Math.floor(Number(id)||0)));let group=Math.floor(id/5),v=id%5;return {id,group,v,metal:[0x929b9e,0x4b555a,0xb6bab7,0x8c7966,0x6f8c99][v],trim:[0x343a3e,0x5a5047,0x4c5960,0x71604d,0x252a2e][(group+v)%5],layout:group%7};}
@@ -5494,6 +5498,14 @@ function metroCabinChoice364(bus){try{let key='metro-cabin-'+(bus?'bus':'car'),s
 function metroCabinDecor364(parent,bus){if(!parent)return;let old=parent.userData.cabinDecor364;if(old){parent.remove(old);old.traverse(o=>{if(o.isMesh)o.geometry.dispose();});}let g=new T.Group(),p=metroCabinChoice364(bus);parent.add(g);parent.userData.cabinDecor364=g;const B=(w,h,d,c,x,y,z)=>box(w,h,d,c,x,y,z,g);let v=p.v,k=p.layout;
  if(bus){for(let side of [-1,1]){B(.045,.038,3.5,p.metal,side*1.60,2.32,-5.3);B(.10,.11,.48,p.trim,side*1.61,1.78,-5.8);}for(let i=0;i<3+k;i++)B(.075,.038,.10,i%2?p.metal:p.trim,.55+i*.11,2.05,-6.20-v*.035);B(.27+v*.035,.045,.28,p.trim,1.05,1.89,-5.85);}
  else{for(let side of [-1,1]){B(.025,.08+v*.015,.65+k*.09,p.trim,side*1.67,1.83,.62);B(.027,.018,.60+k*.08,p.metal,side*1.64,1.89+v*.015,.62);}for(let j=0;j<2+k;j++)B(.067,.025,.07,j%2?p.metal:p.trim,-.16+j*.095,1.45,.23+v*.08);B(.30+v*.035,.035,.38+k*.045,p.trim,.02,1.43,.70);if(k>=3){B(.23,.025,.24,p.metal,.11,1.46,.71);}if(k%2===0){for(let j=0;j<3;j++)B(.045,.021,.065,p.metal,-.15+j*.09,1.46,.84);}}
+}
+function playerDash366(style,cabin){const profiles=[[.50,.68,0x30383d,0x59616a],[.62,.84,0x32383c,0x8d969c],[.76,.90,0x443c33,0x7b6a52],[.56,.82,0x4b4135,0x997c56],[.24,.46,0x25292c,0x9a8973]],p=profiles[style]||profiles[0];let [height,depth,trim,insert]=p;
+ for(let o of taxiCabinShell.children){if(o.userData.oldDash366)o.visible=false;}
+ roundedCabin(cabin,3.78,height,depth,.13,trim,0,2.05,-1.72,'leather');roundedCabin(cabin,3.64,.10,.28,.03,insert,0,2.13,-1.21,style===4||style===3?'wood':'metal');
+ if(style===4){roundedCabin(cabin,3.56,.07,.15,.022,0x202529,0,2.23,-1.22);for(let i=0;i<4;i++)roundedCabin(cabin,.56,.045,.09,.016,0x12191d,-1.16+i*.78,2.24,-1.10);dashboardMount.position.set(.60,2.31,-.94);dashboardMount.scale.set(.94,.76,.82);dashboardMount.rotation.set(-.025,-.035,0);}
+ else if(style===2){for(let side of [-1,1])cabinVent(cabin,side*1.46,2.28,-1.10,.32,.31);roundedCabin(cabin,.65,.17,.40,.05,0x343a3c,.25,1.85,-.78);}
+ else if(style===3){roundedCabin(cabin,1.23,.12,.20,.035,0xa58a65,1.04,2.24,-1.09,'wood');roundedCabin(cabin,.51,.17,.42,.075,trim,.10,1.85,.23,'leather');}
+ else{for(let i=0;i<3+style;i++){let dial=cyl(.055,.055,0x9ea6a8,.18+i*.14,1.82,-.89,cabin);dial.rotation.x=Math.PI/2;}}
 }
 function premiumTaxiDetails(style){
  let p=[
@@ -5509,7 +5521,7 @@ function premiumTaxiDetails(style){
  taxiStyleMaterialCache??=new WeakMap();
  for(let root of [taxiCabinShell,taxiUpgradeCabin])root?.traverse(o=>{if(!o.isMesh||!o.material?.color||o.material.transparent)return;let original=o.userData.cabinOriginalMaterial??o.material,color=colors.get(original.color.getHex());if(color===undefined)return;o.userData.cabinOriginalMaterial=original;let variants=taxiStyleMaterialCache.get(original);if(!variants){variants=new Map();taxiStyleMaterialCache.set(original,variants);}if(!variants.has(color)){let m=original.clone();m.color.setHex(color);variants.set(color,m);}o.material=variants.get(color);});
  if(interior.userData.premiumCabin){let old=interior.userData.premiumCabin;interior.remove(old);old.traverse(o=>{if(o.isMesh)o.geometry.dispose();});}
- let cabin=new T.Group();interior.add(cabin);interior.userData.premiumCabin=cabin;
+ let cabin=new T.Group();interior.add(cabin);interior.userData.premiumCabin=cabin;playerDash366(style,cabin);
  for(let side of [-1,1]){
   roundedCabin(cabin,.065,.30,1.16,.025,0x292f34,side*1.704,1.46,-.02);
   for(let row=0;row<5;row++)for(let j=0;j<8;j++)box(.012,.014,.012,0x60676b,side*1.667,1.34+row*.041,-.43+j*.103,cabin);
@@ -5555,7 +5567,7 @@ let taxiUpgradeCabin=null,evTrim=null,playerServiceModel=null,playerServiceType=
 function makePlayerWorkTruck(service){
  let g=new T.Group(),l=7.4,w=2.03,c=service==='cargo'?0x64788e:0xd39a3e;
  g.userData={kind:'truck',hitW:w+.12,hitL:l,bodyHeight:4.6,bodyType:'truck',bodyColor:c};
- box(3.6,.65,14,0x35404a,0,.78,0,g);box(4.0,2.7,4.2,c,0,2.35,-4.85,g);box(3.5,1.13,.08,0x35556d,0,3.04,-6.99,g);
+ box(3.6,.65,14,0x35404a,0,.78,0,g);formed(g,c,[[-7.06,1.74,1.08,3.98],[-6.88,1.96,1.03,4.32],[-6.15,2.03,1.00,4.48],[-3.30,2.03,1.00,4.48],[-2.72,1.88,1.08,4.29]]);box(3.5,1.13,.08,0x35556d,0,3.04,-6.99,g);
  for(let side of [-1,1]){box(.08,1.10,2,0x35556d,side*2.01,3.02,-4.9,g);box(.27,.30,.42,0x313d48,side*2.25,2.95,-5.8,g);box(.16,.15,.35,0xa9b3b8,side*2.04,1.52,-4.9,g);for(let zz of [-5.1,2.8,5.1])vehicleWheel(g,side*1.79,zz,.83,.65);}
  box(3.75,.45,.20,0x3f4a51,0,1.03,-7.12,g);box(2.6,.48,.12,0x343b43,0,1.77,-7.02,g);vehicleLight(g,3.9,1.34,-7.20,true);vehicleLight(g,3.9,1.16,7.12,false);
  box(4.03,.32,9.6,0x58646b,0,1.12,2.0,g);for(let side of [-1,1])box(.12,.14,9.4,0xb7b9b0,side*1.91,1.34,2.0,g);
@@ -5565,7 +5577,7 @@ function makePlayerWorkTruck(service){
  const cab=new T.Group();cab.name='Service truck cockpit';g.add(cab);cab.visible=false;
  roundedCabin(cab,3.78,.16,4.04,.07,0x4a5357,0,1.15,-4.86,'rubber');
  roundedCabin(cab,3.75,.23,3.75,.09,0xb5b9b8,0,4.13,-4.87,'fabric');
- roundedCabin(cab,3.65,.47,1.05,.18,0x282f35,0,2.23,-6.45,'leather');
+ roundedCabin(cab,3.65,.47,1.05,.18,0x282f35,0,2.23,-6.45,'leather');roundedCabin(cab,1.15,.32,.96,.12,0x3c464d,.56,2.09,-5.89);for(let j=0;j<2;j++)roundedCabin(cab,.48,.18,.44,.055,0x1d272d,1.16,1.97,-5.24+j*.48);for(let j=0;j<3;j++)roundedCabin(cab,.85,.34,.62,.08,0x747c7e,(j-1)*1.02,3.87,-6.00,'plastic');
  roundedCabin(cab,3.55,.12,.30,.05,0x5a666c,0,2.46,-6.02,'metal');
  cabinSeat(cab,-.98,-4.13,1.53,1.23,true);cabinSeat(cab,.98,-4.13,1.53,1.23,false);
  for(let side of [-1,1]){
@@ -6373,7 +6385,7 @@ setInterval(cloudSave,5000);setInterval(liveHeartbeat,15000);document.addEventLi
 (async()=>{try{const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm');sb=createClient('https://pzxupuryrjgbboldfrna.supabase.co','sb_publishable_DfP264XeZ6SIO2zlyLZOVg_HtMk0a_h',{auth:{storage:sessionStorageAdapter,persistSession:true}});sb.auth.onAuthStateChange((event,session)=>{if(session&&event==='TOKEN_REFRESHED')setTimeout(()=>sb.realtime.setAuth(session.access_token),0);if(event==='SIGNED_OUT'&&!metroSigningOut335){metroLock335('Session ended. Please sign in again.');onlineUser=null;if(room){const old=room;room=null;roomConnected=false;setTimeout(()=>sb.removeChannel(old).catch(()=>{}),0);}for(const id of peers.keys())removePeer(id);}});metroAuthControls335(true);const {data,error}=await sb.auth.getSession();if(error)throw error;if(data.session)await joinOnline(data.session);else statusOnline('Sign in or create an account to play.');}catch(e){metroLock335('Account unavailable. Please sign in again.');}finally{metroAuthControls335(false);}})();
 
 
-const liveVersion='2026-12-04-live-365';
+const liveVersion='2026-12-04-live-366';
 // Account-scoped, local-first checkpoint: committed before the page reloads.
 const resumeKey='taxi-live-resume',resumeBackupKey=()=>resumeKey+':'+onlineUser?.id;
 let resumeRestoring=false,resumeFailed=false,lastResumeCheckpoint=0;
