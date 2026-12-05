@@ -7579,7 +7579,7 @@ setInterval(cloudSave,5000);setInterval(liveHeartbeat,10000);setInterval(metroGa
 (async()=>{try{const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm');sb=createClient('https://pzxupuryrjgbboldfrna.supabase.co','sb_publishable_DfP264XeZ6SIO2zlyLZOVg_HtMk0a_h',{auth:{storage:sessionStorageAdapter,persistSession:true}});sb.auth.onAuthStateChange((event,session)=>{if(session&&event==='TOKEN_REFRESHED')setTimeout(()=>sb.realtime.setAuth(session.access_token),0);if(event==='SIGNED_OUT'&&!metroSigningOut335){metroLock335('Session ended. Please sign in again.');onlineUser=null;if(room){const old=room;room=null;roomConnected=false;setTimeout(()=>sb.removeChannel(old).catch(()=>{}),0);}for(const id of peers.keys())removePeer(id);}});metroAuthControls335(true);const {data,error}=await sb.auth.getSession();if(error)throw error;if(data.session)await joinOnline(data.session);else statusOnline('Sign in or create an account to play.');}catch(e){metroLock335('Account unavailable. Please sign in again.');}finally{metroAuthControls335(false);}})();
 
 
-const liveVersion='2026-12-05-live-417';
+const liveVersion='2026-12-05-live-418';
 // Account-scoped, local-first checkpoint: committed before the page reloads.
 const resumeKey='taxi-live-resume',resumeBackupKey=()=>resumeKey+':'+onlineUser?.id;
 let resumeRestoring=false,resumeFailed=false,lastResumeCheckpoint=0;
@@ -8624,7 +8624,28 @@ if(now-metro405LastScan<500)return;metro405LastScan=now;for(let q of metro405Cam
 try{metroArt323();metroPhone372();metroPhoneControls405($('metroPhone372'));metroMotionInit328();metroGameProfile339();}catch(e){console.warn('MetroDrive app layout initialization',e);}
 
 {let profile=document.getElementById('driverProfile');if(profile&&!document.getElementById('metroCabin364')){let b=document.createElement('button');b.id='metroCabin364';b.textContent=driverText('Cabin design','עיצוב תא הנהג');b.onclick=openCabinDesign364;profile.append(b);}}
-try{metroBuildCameras405();}catch(e){console.warn('Speed camera initialization',e);}window.metroCityReady336=true;if(window.metroBootFinish338)window.metroBootFinish338();else document.getElementById('gameIntro').style.display='none';console.info('MetroDrive initialization ms',Math.round(performance.now()-bootStart));
+try{metroBuildCameras405();}catch(e){console.warn('Speed camera initialization',e);}
+try {
+ const cameraRegions418={urban:0,highway:0,rural:0,industrial:0};
+ for(const camera of metro405Cameras){
+  const zone=metroZone(camera.x,camera.z);
+  const region=camera.e.high?'highway':zone==='industrial'?'industrial':['village','mountain','wetland','island'].includes(zone)?'rural':'urban';
+  cameraRegions418[region]++;
+ }
+ window.metroSpeedCameraRegions418=Object.freeze({...cameraRegions418,total:metro405Cameras.length});
+ if(new URLSearchParams(location.search).get('cameraStats')==='1'){
+  const panel=document.createElement('section');
+  panel.dir='rtl';panel.lang='he';panel.setAttribute('aria-label','מצלמות מהירות לפי אזור');
+  panel.style.cssText='position:fixed;z-index:2147483647;top:12px;right:12px;width:min(340px,calc(100vw - 24px));box-sizing:border-box;background:#142337;color:#fff;border:1px solid #607087;border-radius:15px;padding:16px;font:15px/1.6 Arial,sans-serif;box-shadow:0 8px 28px #0006';
+  const heading=document.createElement('h2');heading.style.cssText='font-size:19px;margin:0 0 10px';heading.textContent='מצלמות מהירות לפי אזור';panel.append(heading);
+  const names={urban:'ערים גדולות ושכונות',highway:'כבישים מהירים',rural:'כפרים, הרים ואזורי טבע',industrial:'אזורי תעשייה'};
+  const ordered=Object.entries(cameraRegions418).sort((a,b)=>b[1]-a[1]);
+  for(const [key,count] of ordered){const row=document.createElement('div');row.style.cssText='display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #ffffff26;padding:6px 0';const name=document.createElement('span');name.textContent=names[key];const number=document.createElement('strong');number.textContent=String(count);row.append(name,number);panel.append(row);}
+  const total=document.createElement('p');total.style.cssText='font-weight:bold;margin:10px 0';total.textContent='סה״כ מצלמות בפועל: '+metro405Cameras.length;panel.append(total);
+  const close=document.createElement('button');close.type='button';close.textContent='סגירה';close.style.cssText='border:0;border-radius:8px;padding:7px 16px;background:#fff;color:#142337;cursor:pointer';close.addEventListener('click',()=>panel.remove());panel.append(close);document.body.append(panel);
+ }
+}catch(e){console.warn('Speed camera regional statistics',e);}
+window.metroCityReady336=true;if(window.metroBootFinish338)window.metroBootFinish338();else document.getElementById('gameIntro').style.display='none';console.info('MetroDrive initialization ms',Math.round(performance.now()-bootStart));
 if(document.hidden)suspendGame();else queueGameFrame();
 
 </script>
