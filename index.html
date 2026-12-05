@@ -8054,68 +8054,7 @@ function metroArt323(){
  }
  function metroThunder401(now){let w=localWeather;if(w.kind!=='Thunderstorm'||w.power<.35){metroFlashEnd401=0;return;}if(now>metroFlash401){metroFlash401=now+4500+Math.random()*18000/Math.max(.35,w.power);metroFlashEnd401=now+130+Math.random()*180;}if(now<metroFlashEnd401){let k=Math.max(0,(metroFlashEnd401-now)/300);hemi.intensity+=.32*k;sun.intensity+=1.3*k;}}
  const metroWeatherVisualBase401=updateWeatherVisual;updateWeatherVisual=function(now){metroWeatherVisualBase401(now);metroHydrology401(now);metroThunder401(now);};
- const metroDriverUpdateBase401=updateDispatch;updateDispatch=function(now,force=false){metroDriverUpdateBase401(now,force);if(busMode||!board.classList.contains('dispatch-app'))return;let card=board.querySelector('.md379-driver');if(!card)return;let strip=card.querySelector('.md401-taxistrip');if(!strip){strip=document.createElement('section');strip.className='md401-taxistrip';card.querySelector('.md379-online')?.after(strip);}let o=dispatchCurrent(),live=!!job,stage=live?(job.stage===0?driverText('To pickup','בדרך לאיסוף'):job.via!=null&&!job.viaDone&&target===job.via?driverText('Via stop','עצירת ביניים'):driverText('To destination','בדרך ליעד')):o?driverText('Incoming request','בקשה נכנסת'):driverText('Searching for rides','מחפש נסיעות');let amount='catch(e){console.warn('MetroDrive app layout initialization',e);}
-
-{let profile=document.getElementById('driverProfile');if(profile&&!document.getElementById('metroCabin364')){let b=document.createElement('button');b.id='metroCabin364';b.textContent=driverText('Cabin design','עיצוב תא הנהג');b.onclick=openCabinDesign364;profile.append(b);}}
-window.metroCityReady336=true;if(window.metroBootFinish338)window.metroBootFinish338();else document.getElementById('gameIntro').style.display='none';console.info('MetroDrive initialization ms',Math.round(performance.now()-bootStart));
-if(document.hidden)suspendGame();else queueGameFrame();
-
-</script>
-<script>
-(()=>{
- const get=id=>document.getElementById(id);
- let busy=false,feedback='',pending=window.metroInstallEvent341||null;
- const standalone=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: minimal-ui)').matches||navigator.standalone===true;
- const lang=()=>document.documentElement.lang||'en';
- const labels={
- he:['התקנת MetroDrive','MetroDrive מותקן','ההתקנה נפתחת…','אפשר להתקין דרך תפריט הדפדפן.','ב-Safari: שיתוף ← הוספה למסך הבית.','ההתקנה לא הושלמה. אפשר לנסות שוב.'],
- en:['Install MetroDrive','MetroDrive is installed','Opening installation…','Install using your browser menu.','In Safari: Share → Add to Home Screen.','Installation was not completed. You can try again.'],
- es:['Instalar MetroDrive','MetroDrive instalado','Abriendo instalación…','Instala desde el menú del navegador.','En Safari: Compartir → Añadir a pantalla de inicio.','No se completó la instalación. Inténtalo de nuevo.'],
- fr:['Installer MetroDrive','MetroDrive installé','Ouverture de l’installation…','Installez depuis le menu du navigateur.','Dans Safari : Partager → Sur l’écran d’accueil.','Installation non terminée. Réessayez.']};
- const t=()=>labels[lang()]||labels.en;
- const canPrompt=()=>!!(window.metroInstallEvent341||pending)||typeof navigator.install==='function';
- const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
- const installed=()=>standalone()||window.metroInstalled344;
- function sync(){
-   pending=window.metroInstallEvent341||pending;
-   let form=get('metroLoginForm326'),profile=get('metroInstallSlot339')||get('driverProfile');
-   if(form)make('metroInstallLogin335',form);if(profile)make('installTaxiApp',profile);
-   for(let id of ['metroInstallLogin335','installTaxiApp']){
-     let b=get(id);if(!b)continue;let status=get(id+'Status344');
-     b.textContent=installed()?t()[1]:busy?t()[2]:'↓ '+t()[0];b.disabled=busy||installed();
-     b.dataset.nativeInstall=canPrompt()?'ready':'unavailable';
-     if(status){status.textContent=feedback? t()[Number(feedback)] : '';status.hidden=!status.textContent||installed();}
-   }
- }
- function make(id,parent){
-   let b=get(id);if(!b){b=document.createElement('button');b.id=id;b.type='button';parent.append(b);}
-   b.onclick=install;
-   let status=get(id+'Status344');if(!status){status=document.createElement('small');status.id=id+'Status344';status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.style.cssText='display:block;margin:5px 0;font-size:12px;color:#e7d6ad;line-height:1.35';b.after(status);}
-   return b;
- }
- async function install(){
-   if(busy||installed())return;
-   const e=window.metroInstallEvent341||pending;
-   feedback='';busy=true;sync();
-   try{
-     if(e){
-       pending=null;window.metroInstallEvent341=null;
-       const promptResult=await e.prompt();const choice=promptResult?.outcome?promptResult:await e.userChoice;if(choice?.outcome==='accepted')window.metroInstalled344=true;else feedback='5';
-     }else if(typeof navigator.install==='function'){
-       await navigator.install();window.metroInstalled344=true;
-     }else {window.open('/install.html','_blank','noopener');feedback=isIOS()?'4':'3';}
-   }catch(err){console.warn('Native installation unavailable',err);feedback=err?.name==='AbortError'?'5':isIOS()?'4':'3';}
-   finally{busy=false;sync();}
- }
- window.addEventListener('metro-install-ready',()=>{pending=window.metroInstallEvent341;feedback='';sync();});
- window.addEventListener('appinstalled',()=>{pending=null;window.metroInstallEvent341=null;window.metroInstalled344=true;feedback='';sync();});
- window.addEventListener('pageshow',sync);window.addEventListener('focus',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();});
- new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
- let observer=new MutationObserver(()=>{if(get('metroLoginForm326')&&get('driverProfile')){sync();observer.disconnect();}});observer.observe(document.body,{childList:true,subtree:true});sync();
-})();
-</script>
-</body>
-</html>+dispatchNum(driverStats.earnings),meta=live?routeEtaLabel()+' · '+dispatchDistance(remainingRoadDistance()):driverText('Total earned','סך הכנסות')+' '+amount;let txt=stage+'\n'+meta;if(strip.textContent!==txt){strip.replaceChildren();let b=document.createElement('b'),small=document.createElement('small');b.textContent=stage;small.textContent=meta;strip.append(b,document.createTextNode('\n'),small);}};
+ const metroDriverUpdateBase401=updateDispatch;updateDispatch=function(now,force=false){metroDriverUpdateBase401(now,force);if(busMode||!board.classList.contains('dispatch-app'))return;let card=board.querySelector('.md379-driver');if(!card)return;let strip=card.querySelector('.md401-taxistrip');if(!strip){strip=document.createElement('section');strip.className='md401-taxistrip';card.querySelector('.md379-online')?.after(strip);}let o=dispatchCurrent(),live=!!job,stage=live?(job.stage===0?driverText('To pickup','בדרך לאיסוף'):job.via!=null&&!job.viaDone&&target===job.via?driverText('Via stop','עצירת ביניים'):driverText('To destination','בדרך ליעד')):o?driverText('Incoming request','בקשה נכנסת'):driverText('Searching for rides','מחפש נסיעות');let amount='$'+dispatchNum(driverStats.earnings),meta=live?routeEtaLabel()+' · '+dispatchDistance(remainingRoadDistance()):driverText('Total earned','סך הכנסות')+' '+amount;let txt=stage+'\n'+meta;if(strip.textContent!==txt){strip.replaceChildren();let b=document.createElement('b'),small=document.createElement('small');b.textContent=stage;small.textContent=meta;strip.append(b,document.createTextNode('\n'),small);}};
  const metroFleetUpdateBase401=updateFleetApp;updateFleetApp=function(now,force=false){metroFleetUpdateBase401(now,force);if(!busMode||!board.classList.contains('fleet-app'))return;let body=board.querySelector('.fleet-body');if(!body)return;let el=body.querySelector('.md401-service');if(!el){el=document.createElement('section');el.className='md401-service';body.prepend(el);}let line=busLine;if(!line){el.textContent=driverText('Choose a scheduled service','בחירת קו לשירות');el.dataset.state='ready';return;}let eta=busAppMetrics().eta,planned=busScheduleAt(busStopIndex),delta=Number.isFinite(eta)&&Number.isFinite(planned)?Math.round((Date.now()+eta*1000-planned)/1000):null,clock=Number.isFinite(planned)?dashGameTime(planned):'—',status=delta==null?'—':Math.abs(delta)<30?driverText('On time','בזמן'):delta>0?driverText('Late','איחור')+' '+Math.floor(delta/60)+':'+String(delta%60).padStart(2,'0'):driverText('Early','הקדמה')+' '+Math.floor(-delta/60)+':'+String(-delta%60).padStart(2,'0');el.dataset.state=delta>30?'late':delta< -30?'early':'ready';let txt=driverText('Scheduled arrival','הגעה מתוכננת')+' '+clock+' · '+status+'\n'+driverText('Occupancy','תפוסה')+' '+busOccupants.length+'/'+busSeats.length+' · '+(busAnimation?driverText('Doors open','דלתות פתוחות'):driverText('In service','בשירות'));if(el.textContent!==txt)el.textContent=txt;};
 
 try{metroArt323();metroPhone372();metroMotionInit328();metroGameProfile339();}catch(e){console.warn('MetroDrive app layout initialization',e);}
