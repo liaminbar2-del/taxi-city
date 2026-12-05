@@ -1,0 +1,24 @@
+<!-- Adapted from BusGo's MIT-licensed icon: https://github.com/UminduST/BusGo/blob/main/icon.svg
+MIT License
+
+Copyright (c) 2026 Umindu Thilakarathne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#FFC107"/><path fill="#071B4D" d="M222 106h68a12 12 0 0 1 12 12v26h-92v-26a12 12 0 0 1 12-12zM148 152h216q22 0 34 34l22 70q20 9 20 35v59q0 28-28 28h-18v12a35 35 0 0 1-70 0v-12H188v12a35 35 0 0 1-70 0v-12h-18q-28 0-28-28v-59q0-26 20-35l22-70q12-34 34-34z"/><path fill="#fff" d="M151 183h210l24 70H127z"/><path fill="#FFC107" d="M116 292h76v42h-76zm204 0h76v42h-76z"/></svg>
