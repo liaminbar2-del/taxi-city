@@ -3000,12 +3000,12 @@ function buildMetroCourse383(stage,kind='car'){
  const asphaltMat=roadTextureMaterial(0x42474d,asphaltGrain).clone(),walkMat=roadTextureMaterial(walk,walkGrain).clone();asphaltMat.side=walkMat.side=T.DoubleSide;
  function mesh(v,ix,mat){let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(v.flatMap((p,i)=>i%3===0?[p/8,v[i+2]/8]:[]),2));g.setIndex(ix);g.computeVertexNormals();let m=new T.Mesh(g,mat);group.add(m);return m;}
  function strip(points,width,y,mat){let v=[],ix=[];for(let i=0;i<points.length;i++){let p=points[i],a=points[Math.max(0,i-1)],b=points[Math.min(points.length-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1;for(let side of [-1,1])v.push(p[0]-dz/l*width/2*side,y,p[1]+dx/l*width/2*side);if(i){let k=i*2;ix.push(k-2,k,k-1,k-1,k,k+1);}}return mesh(v,ix,mat);}
- function curbPath(points,outer){for(let j=1;j<points.length;j++){let a=points[j-1],b=points[j],A=outer[j-1],B=outer[j];let poly=[a,b,B,A];(c.walkPolys??=[]).push(poly);mesh(poly.flatMap(p=>[p[0],.21,p[1]]),[0,2,1,0,3,2],walkMat);mesh([a,b,b,a].flatMap((p,k)=>[p[0],k<2?.018:.21,p[1]]),[0,1,2,0,2,3],M(0xb7b5ac));}}
+ function curbPath(points,outer){for(let j=1;j<points.length;j++){let a=points[j-1],b=points[j],A=outer[j-1],B=outer[j];let poly=[a,b,B,A];(c.walkPolys??=[]).push(poly);mesh(poly.flatMap(p=>[p[0],.21,p[1]]),[0,2,1,0,3,2],walkMat);mesh([a,b,b,a].flatMap((p,k)=>[p[0],k<2?.018:.21,p[1]]),[0,1,2,0,2,3],new T.MeshBasicMaterial({color:0xb7b5ac,side:T.DoubleSide}));}}
  const lineMat=new T.MeshBasicMaterial({color:white,side:T.DoubleSide});
  function stripe(a,b,w=.20,col=white,level=.045){(c.markings??=[]).push({a,b,w,col});strip([a,b],w,level,col===white?lineMat:new T.MeshBasicMaterial({color:col,side:T.DoubleSide}));}
  function disk(x,z,r,y,mat){let m=new T.Mesh(new T.CircleGeometry(r,64),mat);m.rotation.x=-Math.PI/2;m.position.set(x,y,z);group.add(m);return m;}
  function road(points,w=(stage===1||stage===2||stage===4?28:20),mark=true){strip(points,w,.018,asphaltMat);for(let i=1;i<points.length;i++)c.roads.push({a:points[i-1],b:points[i],w,lanes:mark?(w>=27?2:1):0});if(!mark)return;for(let i=1;i<points.length;i++){let a=points[i-1],b=points[i],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),nx=-dz/l,nz=dx/l;if(l<.1)continue;
- for(let side of [-1,1]){let o=side*(w/2-.45);for(let t=0;t<l;t+=4){let u=Math.min(l,t+4),m=(t+u)/2,px=a[0]+dx*m/l+nx*side*(w/2+1.5),pz=a[1]+dz*m/l+nz*side*(w/2+1.5);if(c.junction&&Math.abs(a[0]+dx*m/l-155)<25&&Math.abs(a[1]+dz*m/l)<25||c.hasRound&&Math.max(Math.abs(a[0]+dx*m/l+70),Math.abs(a[1]+dz*m/l))<52||stage===3&&Math.abs(px-140)<=c.parkHalf+14&&pz>-170&&pz<-160||stage===4&&[245,390,...(kind==='bus'?[315]:[])].some(q=>Math.abs(px-q)<(kind==='car'?27:32)&&pz>10&&pz<22))continue;stripe([a[0]+dx*t/l+nx*o,a[1]+dz*t/l+nz*o],[a[0]+dx*u/l+nx*o,a[1]+dz*u/l+nz*o],.23);let E=t=>[a[0]+dx*t/l+nx*side*w/2,a[1]+dz*t/l+nz*side*w/2],O=t=>[a[0]+dx*t/l+nx*side*(w/2+3),a[1]+dz*t/l+nz*side*(w/2+3)];curbPath([E(t),E(u)],[O(t),O(u)]);}}
+ for(let side of [-1,1]){let o=side*(w/2-.45),cuts=[0,l];for(let t=4;t<l;t+=4)cuts.push(t);if(stage===3&&Math.abs(dx)>.1)for(let xx of [140-c.parkHalf-26,140+c.parkHalf+26]){let t=(xx-a[0])*l/dx;if(t>0&&t<l)cuts.push(t);}if(c.hasRound){for(let q of [-124,-16])if(Math.abs(dx)>.1){let t=(q-a[0])*l/dx;if(t>0&&t<l)cuts.push(t);}for(let q of [-54,54])if(Math.abs(dz)>.1){let t=(q-a[1])*l/dz;if(t>0&&t<l)cuts.push(t);}}cuts.sort((a,b)=>a-b);for(let j=1;j<cuts.length;j++){let t=cuts[j-1],u=cuts[j];if(u-t<.0001)continue;let m=(t+u)/2,px=a[0]+dx*m/l+nx*side*(w/2+1.5),pz=a[1]+dz*m/l+nz*side*(w/2+1.5);if(c.junction&&Math.abs(a[0]+dx*m/l-155)<25&&Math.abs(a[1]+dz*m/l)<25||c.hasRound&&Math.max(Math.abs(a[0]+dx*m/l+70),Math.abs(a[1]+dz*m/l))<54||stage===3&&Math.abs(px-140)<c.parkHalf+26&&pz>-170&&pz<-160||stage===4&&[245,390,...(kind==='bus'?[315]:[])].some(q=>Math.abs(px-q)<(kind==='car'?27:32)&&pz>10&&pz<22))continue;stripe([a[0]+dx*t/l+nx*o,a[1]+dz*t/l+nz*o],[a[0]+dx*u/l+nx*o,a[1]+dz*u/l+nz*o],.23);let E=t=>[a[0]+dx*t/l+nx*side*w/2,a[1]+dz*t/l+nz*side*w/2],O=t=>[a[0]+dx*t/l+nx*side*(w/2+3),a[1]+dz*t/l+nz*side*(w/2+3)];curbPath([E(t),E(u)],[O(t),O(u)]);}}
  for(let t=4.5;t<l-4;t+=9){let px=a[0]+dx*t/l,pz=a[1]+dz*t/l;if(c.junction&&Math.abs(px-c.junction[0])<26&&Math.abs(pz-c.junction[1])<26||c.hasRound&&Math.hypot(px-c.round.x,pz-c.round.z)<43)continue;let ex=a[0]+dx*Math.min(l,t+4.5)/l,ez=a[1]+dz*Math.min(l,t+4)/l;stripe([px,pz],[ex,ez],.25);if(w>=27){for(let side of [-1,1]){let off=side*w/4;stripe([px+nx*off,pz+nz*off],[ex+nx*off,ez+nz*off],.27);}}}
  }}
  function sign(text,px,pz,angle=0,width=12){let cv=document.createElement('canvas');cv.width=512;cv.height=128;let q=cv.getContext('2d');q.fillStyle='#17384c';q.fillRect(0,0,512,128);q.strokeStyle='#d6e1e5';q.lineWidth=5;q.strokeRect(6,6,500,116);q.fillStyle='#fff';q.textAlign='center';q.font='bold 37px Arial';q.fillText(text,256,78,480);let tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;let g=new T.Group();g.position.set(px,0,pz);g.rotation.y=angle;group.add(g);cyl(.12,4,0x69747b,0,2,0,g);let m=new T.Mesh(new T.BoxGeometry(width,width/4,.15),new T.MeshBasicMaterial({map:tex}));m.position.y=4.7;g.add(m);}
@@ -3036,19 +3036,19 @@ function buildMetroCourse383(stage,kind='car'){
  let hardwareFrom=signalHardwareMeshes.length;finishSignalHardware();for(let m of signalHardwareMeshes.slice(hardwareFrom))group.attach(m);sign('02  •  TRAFFIC SIGNALS',170,245);for(let [px,pz] of [[170,55],[140,-55],[100,-15],[210,15]])light(px,pz);
  }
  function bay(px,pz){
- let w=kind==='car'?24:32,d=9,half=w/2,edge=pz-d/2,exit=half+12;
+ let w=kind==='car'?24:32,d=9,half=w/2,edge=pz-d/2,extra=stage===3?14:0,plateau=half+extra,exit=plateau+12;
  c.bays.push({x:px,z:pz,w,d});let path=[],outer=[];
- for(let j=0;j<=48;j++){let xx=px-exit+2*exit*j/48,dist=Math.max(0,Math.abs(xx-px)-half),t=Math.max(0,1-dist/12),z=edge+d*t*t*(3-2*t);path.push([xx,z]);outer.push([xx,z+3]);}
+ for(let j=0;j<=48;j++){let xx=px-exit+2*exit*j/48,dist=Math.max(0,Math.abs(xx-px)-plateau),t=Math.max(0,1-dist/12),z=edge+d*t*t*(3-2*t);path.push([xx,z]);outer.push([xx,z+3]);}
  let poly=[[px-exit,edge-.2],...path,[px+exit,edge-.2]];let ix=T.ShapeUtils.triangulateShape(poly.map(q=>new T.Vector2(...q)),[]).flat();mesh(poly.flatMap(p=>[p[0],.028,p[1]]),ix,asphaltMat);(c.bayPolys??=[]).push(poly);curbPath(path,outer);
  for(let j=1;j<path.length;j++)stripe([path[j-1][0],path[j-1][1]-.28],[path[j][0],path[j][1]-.28],.22);
- for(let dx of [-half,half])stripe([px+dx,edge+.25],[px+dx,edge+d-.35],.20);
- for(let j=0;j<Math.ceil(w/4);j++){let p=px-half+j*4;stripe([p,edge+.22],[Math.min(px+half,p+2),edge+.22],.20);}
+ for(let dx of [...new Set([-plateau,-half,half,plateau])])stripe([px+dx,edge+.25],[px+dx,edge+d-.35],.20);
+ for(let j=0;j<Math.ceil(plateau*2/4);j++){let p=px-plateau+j*4;stripe([p,edge+.22],[Math.min(px+plateau,p+2),edge+.22],.20);}
  }
  if(stage===3){
   c.parkHalf=kind==='car'?12:16;
   // Define the road edge and the tapered parking bay before constructing the road.
   road([[-155,-180],[205,-180]],20);bay(140,-165.5);
-  sign('03  •  STREET PARKING',-125,-197,-Math.PI/2);for(let px=-140;px<210;px+=50)light(px,-195);
+  sign('03  •  STREET PARKING',-125,-197,-Math.PI/2);for(let px=-140;px<210;px+=50)light(px,-195);for(let px of [140-c.parkHalf-7,140+c.parkHalf+7]){let g=trafficCar(441+Math.round(px),'car');g.position.set(px,.15,-165.5);g.rotation.y=-Math.PI/2;group.add(g);c.parked??=[];c.parked.push(g);}
   
  }
  if(stage===4){bay(245,19);bay(390,19);if(kind==='bus'){bay(315,19);sign('BUS STOP 02',315,29);}sign(kind==='truck'?'CARGO LOADING':kind==='bus'?'BUS STOP 01':'PICK UP',245,29);sign(kind==='truck'?'DELIVERY DEPOT':kind==='bus'?'BUS TERMINAL':'DROP OFF',390,29);if(kind==='truck')for(let px of [245,390])for(let j=0;j<4;j++)B(2.5,2,2.5,0xa08b65,px-6+j*4,1,27);for(let px of [245,390,...(kind==='bus'?[315]:[])]){let sh=transitStops.find(b=>b.shelter)?.shelter;if(sh&&kind!=='truck'){let g=sh.clone(true);g.position.set(px,.22,28);g.rotation.set(0,0,0);g.visible=true;group.add(g);}else{for(let dx of [-5,5])B(.2,3,.2,0x617780,px+dx,1.5,28);B(12,.2,3,0x617780,px,3.15,28);}light(px+20,28);}}
@@ -6135,7 +6135,7 @@ function metroTestDrawMap385(ctx,ox,oy,w,hg,focus=true){
  function line(p,q,width,col){ctx.beginPath();ctx.moveTo(X(p[0]),Z(p[1]));ctx.lineTo(X(q[0]),Z(q[1]));ctx.strokeStyle=col;ctx.lineWidth=Math.max(.7,width*k);ctx.stroke();}
  for(let q of c.roads)line(q.a,q.b,q.w+6,'#c8ced2');for(let q of c.roads)line(q.a,q.b,q.w,'#f9fafb');
  if(c.hasRound){for(let [width,col] of [[c.round.w+6,'#c8ced2'],[c.round.w,'#f9fafb']]){ctx.beginPath();ctx.arc(X(c.round.x),Z(c.round.z),c.round.r*k,0,Math.PI*2);ctx.strokeStyle=col;ctx.lineWidth=width*k;ctx.stroke();}}
- function poly(p,col){ctx.beginPath();p.forEach((q,i)=>i?ctx.lineTo(X(q[0]),Z(q[1])):ctx.moveTo(X(q[0]),Z(q[1])));ctx.closePath();ctx.fillStyle=col;ctx.fill();}for(let p of [...(c.corners||[]),...(c.bayPolys||[])])poly(p,'#f9fafb');for(let m of c.markings||[])line(m.a,m.b,m.w,'#9ca6ad');
+ function poly(p,col){ctx.beginPath();p.forEach((q,i)=>i?ctx.lineTo(X(q[0]),Z(q[1])):ctx.moveTo(X(q[0]),Z(q[1])));ctx.closePath();ctx.fillStyle=col;ctx.fill();}for(let p of [...(c.corners||[]),...(c.bayPolys||[])])poly(p,'#f9fafb');for(let p of c.walkPolys||[])poly(p,'#c8ced2');for(let m of c.markings||[])line(m.a,m.b,m.w,'#9ca6ad');
  for(let b of c.bays){ctx.fillStyle='#edf1f3';ctx.fillRect(X(b.x-b.w/2),Z(b.z-b.d/2),b.w*k,b.d*k);ctx.strokeStyle='#9ba5ac';ctx.lineWidth=1;ctx.strokeRect(X(b.x-b.w/2),Z(b.z-b.d/2),b.w*k,b.d*k);}
  for(let p of c.mapTrees||[]){ctx.beginPath();ctx.arc(X(p[0]),Z(p[1]),Math.max(1,3*k),0,Math.PI*2);ctx.fillStyle='#779557';ctx.fill();}
  for(let p of c.cones){ctx.fillStyle='#ed862d';ctx.beginPath();ctx.arc(X(p[0]),Z(p[1]),Math.max(1.2,k*.65),0,Math.PI*2);ctx.fill();}
@@ -6212,7 +6212,7 @@ function metroExamPerspective397(ctx,now){
 }
 function metroTestDashboard391(now,c=dc){
  let a=metroTestActive383,course=metroCourse383,L=metroTestText383,dark=nightLevel>.55;if(!a||!course)return;
- if(c===dc){c.setTransform(dashWork.width/800,0,0,dashWork.height/480,0,0);metroExamPerspective397(c,now);return;}
+ if(c===dc){c.setTransform(dashWork.width/800,0,0,dashWork.height/480,0,0);c.save();try{metroExamPerspective397(c,now);}catch(err){console.warn('Exam perspective fallback',err);metroTestDrawMap385(c,0,0,616,438,true);}finally{c.restore();}return;}
  c.setTransform(c.canvas.width/800,0,0,c.canvas.height/480,0,0);c.drawImage(dashWork,0,0,dashWork.width*616/800,dashWork.height*438/480,0,0,560,480);
  const ink=dark?'#f0f4f7':'#17262b',muted=dark?'#a8b7be':'#617077',paper=dark?'#1f2b31':'#fff',bg=dark?'#121e24':'#eef1f2',accent=dark?'#8ce3b3':'#087952',he=signIsHebrew();
  const label=(v,yy,size=12,col=ink,bold=false)=>dispatchText(c,v,he?786:574,yy,212,(bold?'bold ':'')+size+'px Arial',col,he?'right':'left');
