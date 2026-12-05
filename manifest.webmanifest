@@ -10,21 +10,21 @@
   "theme_color": "#142337",
   "icons": [
     {
-      "src": "/metro-icon-192-346.png",
+      "src": "/metro-icon-192-377.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/metro-icon-512-346.png",
+      "src": "/metro-icon-512-377.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/metrodrive-art-344.webp",
-      "sizes": "192x192",
-      "type": "image/webp",
+      "src": "/metrodrive-art-377.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
       "purpose": "any"
     }
   ],
