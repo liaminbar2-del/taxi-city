@@ -8913,7 +8913,7 @@ if(now-metro405LastScan<500)return;metro405LastScan=now;for(let q of metro405Cam
 try{metroArt323();metroPhone372();metroPhoneControls405($('metroPhone372'));metroMotionInit328();metroGameProfile339();}catch(e){console.warn('MetroDrive app layout initialization',e);}
 
 {let profile=document.getElementById('driverProfile');if(profile&&!document.getElementById('metroCabin364')){let b=document.createElement('button');b.id='metroCabin364';b.textContent=driverText('Cabin design','עיצוב תא הנהג');b.onclick=openCabinDesign364;profile.append(b);}}
-try{metroExpansionArt420();metroTollFenceBuild437();paintMap();}catch(e){console.warn('Expansion art',e);}try{metroBuildCameras405();}catch(e){console.warn('Speed camera initialization',e);}try{metroHighwayGuides419();}catch(e){console.warn('Highway guide initialization',e);}
+try{metroExpansionArt420();}catch(e){console.warn('Expansion art',e);}try{metroTollFenceBuild437();}catch(e){console.warn('Toll fencing',e);}try{paintMap();}catch(e){console.warn('Map initialization',e);}try{metroBuildCameras405();}catch(e){console.warn('Speed camera initialization',e);}try{metroHighwayGuides419();}catch(e){console.warn('Highway guide initialization',e);}
 try {
  const cameraRegions418={urban:0,highway:0,rural:0,industrial:0};
  for(const camera of metro405Cameras){
