@@ -8805,13 +8805,13 @@ function metroBusLaneStep421(state,now,active){
  state.clearSince=null;if(state.since===null)state.since=now;
  if(!state.charged&&now-state.since>=3000){state.charged=true;return true;}return false;
 }
-var metroGates423=[],metroGateOwner423='',metroGateLast423=null,metroTollFence437=[],metroTollAdmitted437=false,metroTollDriver437='';
+var metroGates423=[],metroGateOwner423='',metroGateLast423=null,metroTollFence437=[],metroTollFenceGrid437=new Map(),metroTollAdmitted437=false,metroTollDriver437='';
 function metroTollFenceBuild437(){
- const list=metroTollEdges420;if(!list.length)return;metroTollFence437=[];
- function rail(points){if(points.length<2)return;roadsideBarrier(points);for(let i=1;i<points.length;i++){let a=points[i-1],b=points[i];metroTollFence437.push({a,b});}}
+ const list=metroTollEdges420;if(!list.length)return;metroTollFence437=[];metroTollFenceGrid437.clear();
+ function rail(points){if(points.length<2)return;roadsideBarrier(points);for(let i=1;i<points.length;i++){let a=points[i-1],b=points[i];let q={a,b};metroTollFence437.push(q);spatialAdd(metroTollFenceGrid437,q,Math.min(a.x,b.x)-12,Math.max(a.x,b.x)+12,Math.min(a.z,b.z)-12,Math.max(a.z,b.z)+12);}}
  function run(e,start,end,offset){let len=Math.hypot(e.q.x-e.p.x,e.q.z-e.p.z),n=Math.max(1,Math.ceil((end-start)*len/4)),p=[];for(let i=0;i<=n;i++){let t=start+(end-start)*i/n;p.push(motorwayPoint(e,t,offset(e,t)));}rail(p);}
  for(let e of list){let [a,b]=motorwayRange(e);for(let sign of [-1,1])run(e,a,b,(e,t)=>sign*(widthAt(e,t)/2+1.4));run(e,a,b,()=>0);}
- for(let [e,dir,gate] of [[list[0],1,.24],[list.at(-1),-1,.73]]){let length=Math.hypot(e.q.x-e.p.x,e.q.z-e.p.z),[a,b]=motorwayRange(e),end=gate+dir*100/length,lo=dir===1?a:Math.max(a,end),hi=dir===1?Math.min(b,end):b;if(hi>lo)run(e,lo,hi,(e,t)=>dir*widthAt(e,t)/4);}
+ for(let dir of [1,-1]){let ordered=dir===1?list:[...list].reverse(),remaining=100;for(let i=0;i<ordered.length;i++){let e=ordered[i],len=Math.hypot(e.q.x-e.p.x,e.q.z-e.p.z),[a,b]=motorwayRange(e),gate=i===0?(dir===1?.24:.73):(dir===1?a:b),end=gate+dir*remaining/len,lo=dir===1?a:Math.max(a,end),hi=dir===1?Math.min(b,end):b;if(hi>lo)run(e,lo,hi,(e,t)=>dir*widthAt(e,t)/4);remaining-=dir===1?(b-gate)*len:(gate-a)*len;if(remaining<=0)break;}}
  flushRoads();window.metroTollFence437={segments:metroTollFence437.length,mergeAfterPaymentMeters:100,ends:2};
 }
 function metroTollPosition437(px,pz,ref){
@@ -8823,7 +8823,7 @@ function metroTollSolid437(px,pz,ph){
  const current=metroTollPosition437(x,z,y),next=metroTollPosition437(px,pz,y),first=metroTollEdges420[0],last=metroTollEdges420.at(-1),inside=q=>q&&!(q.e===first&&q.t<.24)&&!(q.e===last&&q.t>.73);
  if(!current)metroTollAdmitted437=false;else if(inside(current)&&metroTollPass420()>Date.now())metroTollAdmitted437=true;
  if(inside(next)&&!metroTollAdmitted437&&metroTollPass420()<=Date.now())return true;
- let radius=busMode?1.9:1.4;for(let q of metroTollFence437){let {a,b}=q;if(px<Math.min(a.x,b.x)-8||px>Math.max(a.x,b.x)+8||pz<Math.min(a.z,b.z)-8||pz>Math.max(a.z,b.z)+8)continue;let dx=b.x-a.x,dz=b.z-a.z,l2=dx*dx+dz*dz;if(l2<.001)continue;let d=(xx,zz)=>{let t=Math.max(0,Math.min(1,((xx-a.x)*dx+(zz-a.z)*dz)/l2));return [Math.hypot(xx-a.x-t*dx,zz-a.z-t*dz),a.y+(b.y-a.y)*t];},p=d(px,pz),old=d(x,z);if(Math.abs(p[1]-y)>3.2)continue;let oldSide=dx*(z-a.z)-dz*(x-a.x),newSide=dx*(pz-a.z)-dz*(px-a.x);if(p[0]<radius&&p[0]<old[0]-.015||oldSide*newSide<0&&p[0]<Math.max(radius,Math.hypot(px-x,pz-z)+.3)&&old[0]<Math.hypot(px-x,pz-z)+radius)return true;}
+ let radius=busMode?1.9:1.4;for(let q of spatialAt(metroTollFenceGrid437,px,pz)){let {a,b}=q;if(px<Math.min(a.x,b.x)-8||px>Math.max(a.x,b.x)+8||pz<Math.min(a.z,b.z)-8||pz>Math.max(a.z,b.z)+8)continue;let dx=b.x-a.x,dz=b.z-a.z,l2=dx*dx+dz*dz;if(l2<.001)continue;let d=(xx,zz)=>{let t=Math.max(0,Math.min(1,((xx-a.x)*dx+(zz-a.z)*dz)/l2));return [Math.hypot(xx-a.x-t*dx,zz-a.z-t*dz),a.y+(b.y-a.y)*t];},p=d(px,pz),old=d(x,z);if(Math.abs(p[1]-y)>3.2)continue;let oldSide=dx*(z-a.z)-dz*(x-a.x),newSide=dx*(pz-a.z)-dz*(px-a.x);if(p[0]<radius&&p[0]<old[0]-.015||oldSide*newSide<0&&p[0]<Math.max(radius,Math.hypot(px-x,pz-z)+.3)&&old[0]<Math.hypot(px-x,pz-z)+radius)return true;}
  return false;
 }
 function metroTollTick420(now){
