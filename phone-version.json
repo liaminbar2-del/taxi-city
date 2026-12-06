@@ -1,0 +1,11 @@
+{
+  "revision": 86,
+  "model": "iPhone",
+  "notes": {
+    "en": "Independent phone software updates and redesigned status bar.",
+    "he": "עדכוני תוכנה עצמאיים לטלפון ועיצוב מחודש של שורת המצב.",
+    "es": "Actualizaciones independientes y nueva barra de estado.",
+    "fr": "Mises à jour indépendantes et nouvelle barre d’état."
+  },
+  "css": ""
+}
