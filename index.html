@@ -1360,7 +1360,7 @@ body.metro323 #metroPhone372 .md416-music .md442-selected{background:#1ed760!imp
 <g transform="translate(56 71)"><circle r="24" fill="#3c4245" stroke="#30393d" stroke-width="2"/><g class="mdWheel338"><circle r="15" fill="#aeb0a8" stroke="#626c70" stroke-width="2"/><path d="M0-12V12M-12 0H12M-8-8L8 8M-8 8L8-8" stroke="#677379" stroke-width="1.7"/><circle r="4" fill="#d5d1bf" stroke="#626c70" stroke-width="1.3"/></g></g><g transform="translate(238 71)"><circle r="24" fill="#3c4245" stroke="#30393d" stroke-width="2"/><g class="mdWheel338"><circle r="15" fill="#aeb0a8" stroke="#626c70" stroke-width="2"/><path d="M0-12V12M-12 0H12M-8-8L8 8M-8 8L8-8" stroke="#677379" stroke-width="1.7"/><circle r="4" fill="#d5d1bf" stroke="#626c70" stroke-width="1.3"/></g></g>
 </g></g>
 <rect x="-210" y="-115" width="1620" height="825" fill="url(#mdPencil338)" opacity=".13" pointer-events="none"/>
-</svg><section id="metroBootFooter338"><div class="metro-stage"><span id="bootMessage" role="status" aria-live="polite">Loading the city…</span><span id="metroBootCount">0%</span></div><div id="metroBootProgress" class="metro-progress" role="progressbar" aria-label="Loading stages" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="--metro-progress:0%"><i></i></div><button id="metroBootRetry" type="button" hidden onclick="location.reload()">Try again</button><div class="metro-version">BUILD 447</div></section></main><div id="hud"><b>MetroDrive – City Simulator</b><p id="area"></p><p id="speed"></p><p id="task">Choose a job</p><button id="mission">New job</button> <button id="reset">Reset</button></div><div id="hint">Click the game | WASD | H = Horn | Scroll wheel | Right mouse button</div><canvas id="map" width="220" height="150"></canvas><script>
+</svg><section id="metroBootFooter338"><div class="metro-stage"><span id="bootMessage" role="status" aria-live="polite">Loading the city…</span><span id="metroBootCount">0%</span></div><div id="metroBootProgress" class="metro-progress" role="progressbar" aria-label="Loading stages" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="--metro-progress:0%"><i></i></div><button id="metroBootRetry" type="button" hidden onclick="location.reload()">Try again</button><div class="metro-version">BUILD 448</div></section></main><div id="hud"><b>MetroDrive – City Simulator</b><p id="area"></p><p id="speed"></p><p id="task">Choose a job</p><button id="mission">New job</button> <button id="reset">Reset</button></div><div id="hint">Click the game | WASD | H = Horn | Scroll wheel | Right mouse button</div><canvas id="map" width="220" height="150"></canvas><script>
 (function(){
 var lang='en';try{lang=localStorage.getItem('taxi-language')||'en';}catch(e){}
 var root=document.getElementById('gameIntro'),bar=document.getElementById('metroBootProgress'),count=document.getElementById('metroBootCount'),message=document.getElementById('bootMessage'),retry=document.getElementById('metroBootRetry'),taxi=document.getElementById('mdTaxi338');
@@ -1371,7 +1371,7 @@ es:['Preparando la ciudad','Creando el terreno','Construyendo carreteras','Prepa
 fr:['Préparation de la ville','Création du terrain','Construction des routes','Préparation des feux','Construction des quartiers','Ajout du paysage','Préparation de la navigation','Lancement du jeu','Ville prête','Impossible de charger la ville. Réessayez.','Réessayer','VERSION']
 }[lang]||null;
 if(!copy)copy=['Preparing the city','Creating terrain','Building roads','Preparing traffic lights','Building neighborhoods','Adding scenery','Preparing navigation','Starting the game','City ready','The city could not finish loading. Please try again.','Try again','BUILD'];
-if(lang==='he')root.dir='rtl';retry.textContent=copy[10];root.querySelector('.metro-version').textContent=copy[11]+' 447';
+if(lang==='he')root.dir='rtl';retry.textContent=copy[10];root.querySelector('.metro-version').textContent=copy[11]+' 448';
 var progress=0,stage=0,complete=false,driveStarted=false;
 var scene343=document.getElementById('metroScene338');
 function fitScene343(){var w=root.clientWidth||innerWidth,h=root.clientHeight||innerHeight;if(!w||!h)return;var ratio=w/h,span=ratio>=1.35?1620:Math.max(480,Math.min(1620,ratio*850)),tall=span/ratio,cx=ratio>=1.35?600:Math.min(600,365+(ratio-.55)*220),cy=ratio>=1.35?300:345,left=Math.max(-210,Math.min(1410-span,cx-span/2));scene343.setAttribute('viewBox',[left,cy-tall/2,span,tall].join(' '));if(!driveStarted){var distance=Math.max(330,left+span-143+34);root.style.setProperty('--md-travel',distance+'px');root.style.setProperty('--md-wheel',Math.max(.45,6*150/distance)+'s');}}
@@ -2455,7 +2455,64 @@ const LANE_GROWTH=1.10*1.08,ROAD_WIDEN=1.06*LANE_GROWTH*1.15;LANE_WIDTH=7.4*ROAD
   console.info('v300 structural bridge audit',{water:wetSet.size,overpasses:crossings.size,groundRoads:active.filter(e=>!e.bridge&&!e.skiTunnel).length});
   console.info('v298 coastline audit',{wetBridges:wetEdges.length,lowestWetDeck:wetEdges.length?Math.min(...wetEdges.flatMap(e=>[e.p.y,e.q.y])):null,connected:networkConnected()});
  }
- protectCoastalDecks();metroCrossings426();metroLowerJungle429();metroSmoothRoads431();prepareJunctionLevels327();for(let e of edges)e.len=e.p.distanceTo(e.q);for(let b of transitStops)b.p.y=b.e.p.y+(b.e.q.y-b.e.p.y)*b.t;
+ protectCoastalDecks();metroCrossings426();metroLowerJungle429();metroSmoothRoads431();prepareJunctionLevels327();
+// Build 448: all-road footprint and vertical alignment audit, before terrain and traffic meshes.
+function metroRoadAudit448(){
+ const minimum=25, designGap=27.5, stats={roads:edges.length,pairs:0,overlaps:0,removedRedundant:0,gradeAdjusted:0,raisedBridges:0,unresolved:[],sharedJunctionOverlaps:0,maxGrade:0,connectedBefore:networkConnected()};
+ const planar=e=>Math.hypot(e.q.x-e.p.x,e.q.z-e.p.z)||1,clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+ const protectedRoad=e=>e.high||e.metroToll420||e.ramp||e.parking||e.busBay||e.taxiBay||e.busOnly||e.oneWay||e.flowDir||e.skiTunnel||e.cloudRoad||e.underMotorway||e.motorwayConnector||ring.includes(e.a)||ring.includes(e.b)||transitStops.some(b=>b.e===e);
+ let links=roadIncidence();
+ function endpoint(e,id){const p=nodes[id].clone();if(e.ramp&&freewayRampNodes.has(id)&&e.mergeHeading){const h=links[id].find(k=>k.high),d=e.mergeHeading;p.addScaledVector(new T.Vector3(-d.z,0,d.x),(h?.w||0)/2+e.w/2-.2);}return p;}
+ function record(e){const p=endpoint(e,e.a),q=endpoint(e,e.b),dx=q.x-p.x,dz=q.z-p.z,L=Math.hypot(dx,dz)||1;return {e,p,q,dx,dz,L,nx:-dz/L,nz:dx/L};}
+ function proj(r,p){return clamp(((p.x-r.p.x)*r.dx+(p.z-r.p.z)*r.dz)/(r.L*r.L));}
+ function footprint(r){const {e,p,dx,dz,nx,nz}=r,steps=Math.max(1,Math.ceil(r.L/24)),slices=[];for(let i=0;i<=steps;i++){const t=i/steps,w=widthAt(e,t)/2,x=p.x+dx*t,z=p.z+dz*t,lo=w+bayExtent(e,t,-1),hi=w+bayExtent(e,t,1);slices.push([{x:x-nx*lo,z:z-nz*lo},{x:x+nx*hi,z:z+nz*hi}]);}return slices;}
+ const cross=(a,b,c)=>(b.x-a.x)*(c.z-a.z)-(b.z-a.z)*(c.x-a.x);
+ function clip(subject,poly){let out=subject;const orientation=Math.sign(poly.reduce((sum,p,i)=>{let q=poly[(i+1)%poly.length];return sum+p.x*q.z-p.z*q.x;},0))||1;for(let i=0;i<poly.length&&out.length;i++){let a=poly[i],b=poly[(i+1)%poly.length],input=out;out=[];for(let j=0;j<input.length;j++){let p=input[j],q=input[(j+1)%input.length],u=cross(a,b,p)*orientation,v=cross(a,b,q)*orientation;if(u>=-1e-5)out.push(p);if((u>=0)!==(v>=0)&&Math.abs(u-v)>1e-10){let t=u/(u-v);out.push({x:p.x+(q.x-p.x)*t,z:p.z+(q.z-p.z)*t});}}}return out;}
+ function collect(){let grid=new Map(),items=[],pairMap=new Map(),idx=new Map(edges.map((e,i)=>[e,i]));for(let e of edges){let r=record(e);if(r.L<.01)continue;let sections=footprint(r);for(let j=1;j<sections.length;j++){let poly=[sections[j-1][0],sections[j-1][1],sections[j][1],sections[j][0]],box={x0:Math.min(...poly.map(p=>p.x)),x1:Math.max(...poly.map(p=>p.x)),z0:Math.min(...poly.map(p=>p.z)),z1:Math.max(...poly.map(p=>p.z))},piece={r,poly,...box},near=new Set();for(let ix=Math.floor(box.x0/GRID_SIZE);ix<=Math.floor(box.x1/GRID_SIZE);ix++)for(let iz=Math.floor(box.z0/GRID_SIZE);iz<=Math.floor(box.z1/GRID_SIZE);iz++)for(let v of grid.get(ix*10000+iz)||[])near.add(v);
+ for(let v of near){if(v.r.e===e||v.x1<box.x0||v.x0>box.x1||v.z1<box.z0||v.z0>box.z1)continue;let f=v.r.e,poly2=clip(poly,v.poly);if(poly2.length<3)continue;let area=Math.abs(poly2.reduce((sum,p,i)=>{let q=poly2[(i+1)%poly2.length];return sum+p.x*q.z-p.z*q.x;},0))/2;if(area<.25)continue;const common=[e.a,e.b].find(id=>id===f.a||id===f.b),junction=common!==undefined?nodes[common]:null;
+ // Ordinary junctions and intended merge tapers are connections, not overpasses.
+ let reach=common!==undefined?Math.max(e.w,f.w)*1.65+8:0;if(common!==undefined&&(e.ramp||f.ramp))reach=Math.max(reach,150);if(junction&&poly2.every(p=>Math.hypot(p.x-junction.x,p.z-junction.z)<=reach))continue;
+ let key=idx.get(f)+':'+idx.get(e),entry=pairMap.get(key);if(!entry){entry={a:v.r,b:r,samples:[],shared:common!==undefined};pairMap.set(key,entry);}
+ let centroid={x:poly2.reduce((n,p)=>n+p.x,0)/poly2.length,z:poly2.reduce((n,p)=>n+p.z,0)/poly2.length};for(let p of [...poly2,centroid])entry.samples.push({t:proj(v.r,p),u:proj(r,p),x:p.x,z:p.z});}
+ spatialAdd(grid,piece,box.x0,box.x1,box.z0,box.z1);items.push(piece);}}
+ stats.pairs=pairMap.size;return [...pairMap.values()];}
+ const raw=(e,t)=>e.p.y+(e.q.y-e.p.y)*t;
+ const height=(e,t)=>roadDeckY(e,t);
+ // Sample the entire overlap polygon, not merely the intersection of road centre lines.
+ function gap(q,fn=height){let lo=Infinity,hi=-Infinity;for(let p of q.samples){let d=fn(q.a.e,p.t)-fn(q.b.e,p.u);lo=Math.min(lo,d);hi=Math.max(hi,d);}return {lo,hi,clear:lo>=designGap||hi<=-designGap};}
+ function redundant(e){if(protectedRoad(e)||!e.metroExpansion420||e.bridge||links[e.a].length<2||links[e.b].length<2)return false;let seen=new Set([e.a]),queue=[e.a];for(let i=0;i<queue.length;i++){if(queue[i]===e.b)return true;for(let k of links[queue[i]]){if(k===e||k.oneWay||k.flowDir||k.metroToll420||!!k.metroJungle439!==!!e.metroJungle439)continue;let id=k.a===queue[i]?k.b:k.a;if(!seen.has(id)){seen.add(id);queue.push(id);}}}return false;}
+ let pairs=collect();stats.overlaps=pairs.length;
+ // Remove only redundant overlapping expansion streets; never cut access to a town or the toll road.
+ for(let q of pairs){if(!edges.includes(q.a.e)||!edges.includes(q.b.e)||gap(q,raw).clear)continue;let candidates=[q.a.e,q.b.e].filter(redundant).sort((a,b)=>planar(a)-planar(b));if(!candidates.length)continue;let e=candidates[0],i=edges.indexOf(e);edges.splice(i,1);if(!networkConnected()){edges.splice(i,0,e);continue;}links=roadIncidence();stats.removedRedundant++;}
+ if(stats.removedRedundant)pairs=collect();
+ const baseline=nodes.map(p=>p.y),floor=nodes.map((p,i)=>links[i].some(e=>e.riverBridge)?5.5:links[i].some(e=>e.skiTunnel)?22:Math.min(1.5,p.y));
+ const fixed=nodes.map((p,i)=>links[i].some(e=>e.parking)||ring.includes(i));
+ const limit=e=>{let L=planar(e);if(e.cloudRoad||e.skiTunnel||e.dirt)return L*.08;let z=e.level327,room=z?Math.max(1,L-z.a-z.b):L;return room*(e.high||e.metroToll420||e.ramp||e.motorwayConnector?.026:.038);};
+ // Propagate a grade change through neighbours rather than creating a sudden bump.
+ function propagate(values,seeds,dir,ceiling){let queue=[...seeds],inQ=new Set(queue);for(let i=0;i<queue.length;i++){if(i>nodes.length*30)return false;let id=queue[i];inQ.delete(id);for(let e of links[id]){let other=e.a===id?e.b:e.a,cap=limit(e),target=values[id]-dir*cap;if(dir*(target-values[other])<=.0005)continue;if(fixed[other]||target<floor[other]-.001||target>baseline[other]+ceiling)return false;values[other]=target;if(!inQ.has(other)){queue.push(other);inQ.add(other);}}}return true;}
+ // First flatten steep links, including previously excluded structural and ramp approaches.
+ let values=baseline.slice();for(let pass=0;pass<12;pass++){let changed=false;for(let e of edges){let a=e.a,b=e.b,cap=limit(e);if(Math.abs(values[a]-values[b])<=cap+.001)continue;let hi=values[a]>values[b]?a:b,lo=hi===a?b:a;for(let dir of [-1,1]){let id=dir===-1?hi:lo,target=dir===-1?values[lo]+cap:values[hi]-cap;if(fixed[id]||target<floor[id]||target>baseline[id]+55)continue;let trial=values.slice();trial[id]=target;if(propagate(trial,[id],dir,55)){values=trial;changed=true;break;}}}if(!changed)break;}
+ const write=()=>{nodes.forEach((n,i)=>n.y=values[i]);};
+ write();
+ function lin(q,v){let lo=Infinity,hi=-Infinity;for(let p of q.samples){let a=q.a.e,b=q.b.e,d=v[a.a]*(1-p.t)+v[a.b]*p.t-v[b.a]*(1-p.u)-v[b.b]*p.u;lo=Math.min(lo,d);hi=Math.max(hi,d);}return {lo,hi};}
+ function trySeparate(q,upper,amount,v){let lower=upper===q.a.e?q.b.e:q.a.e,up=[upper.a,upper.b],down=[lower.a,lower.b],best=null,cost=Infinity;
+ for(let fraction of [1,.75,.5,.25,0]){let trial=v.slice(),raise=amount*fraction,drop=amount-raise,ok=true;for(let [ids,delta] of [[up,raise],[down,-drop]]){if(Math.abs(delta)<.0001)continue;for(let id of ids){if(fixed[id]||trial[id]+delta<floor[id]||trial[id]+delta>baseline[id]+55){ok=false;break;}trial[id]+=delta;}if(!ok||!propagate(trial,ids,Math.sign(delta),55)){ok=false;break;}}
+ if(!ok)continue;let g=lin(q,trial),clear=upper===q.a.e?g.lo:-g.hi;if(clear<minimum+.5)continue;let n=trial.reduce((sum,h,i)=>sum+Math.abs(h-v[i]),0);for(let p of pairs){if(p===q||p.shared)continue;let before=lin(p,v),after=lin(p,trial);if((before.lo>=minimum||before.hi<=-minimum)&&after.lo<minimum&&after.hi>-minimum)n+=5000;}if(n<cost){cost=n;best=trial;}}
+ return best?{v:best,cost,upper}:null;}
+ const order=pairs.slice().sort((a,b)=>Number(b.a.e.metroToll420||b.b.e.metroToll420)-Number(a.a.e.metroToll420||a.b.e.metroToll420));
+ for(let pass=0;pass<4;pass++){let changed=false;for(let q of order){if(q.shared)continue;let g=lin(q,values);if(g.lo>=designGap||g.hi<=-designGap)continue;let a=q.a.e,b=q.b.e,first=g.lo+g.hi>=0?a:b;let options=[];for(let e of [first,first===a?b:a]){let deficit=designGap-(e===a?g.lo:-g.hi);if(deficit>65)continue;let result=trySeparate(q,e,deficit,values);if(result)options.push(result);}options.sort((a,b)=>a.cost-b.cost);if(!options.length)continue;values=options[0].v;let upper=options[0].upper;if(!upper.bridge){upper.bridge=true;upper.metroRaised420=true;stats.raisedBridges++;}changed=true;}if(!changed)break;}
+ write();
+ // Mark all genuinely separated upper decks as bridges, including previously existing ones.
+ for(let q of pairs){let g=lin(q,values);if(q.shared)continue;let upper=g.lo>=minimum?q.a.e:g.hi<=-minimum?q.b.e:null;if(upper&&!upper.bridge&&!upper.skiTunnel){upper.bridge=true;upper.metroRaised420=true;stats.raisedBridges++;}}
+ for(let e of edges){e.len=e.p.distanceTo(e.q);if(e.high||e.ramp||e.motorwayConnector||e.metroToll420){delete e.level327;const L=planar(e),d=(e.q.y-e.p.y)/L;e.verticalGrade={a:0,b:0,l:L};}}
+ stats.gradeAdjusted=values.filter((h,i)=>Math.abs(h-baseline[i])>.01).length;
+ stats.connectedAfter=networkConnected();
+ window.metroRoadAudit448={stats,pairs,minimum,designGap};
+ console.info('Metro448 initial road audit',stats);
+ return stats;
+}
+metroRoadAudit448();
+for(let e of edges)e.len=e.p.distanceTo(e.q);for(let b of transitStops)b.p.y=b.e.p.y+(b.e.q.y-b.e.p.y)*b.t;
 // Real single-entry turnaround roundabouts at actual street ends. Preserve node and edge identities.
 var terminalRoundabouts=new Map();{
  let links=roadIncidence();for(let id=0;id<nodes.length;id++){let list=links[id];if(list.length!==1)continue;let e=list[0],p=nodes[id];if(e.parking||e.bridge||e.high||e.ramp||e.dirt||e.oneWay||e.flowDir||e.busOnly||e.skiTunnel||e.cloudRoad||e.len<40)continue;
@@ -2484,7 +2541,7 @@ function prepareHighwayGrades(){
   if(current*incoming<=0)return 0;
   let l=length(e),m=length(other);return (l+m)/(l/current+m/incoming);
  }
- for(let e of edges)if(e.high){e.verticalGrade={a:slope(e,e.a),b:-slope(e,e.b),l:length(e)};}
+ for(let e of edges)if(e.high||e.ramp||e.motorwayConnector){let L=length(e),d=(e.q.y-e.p.y)/L;let a=slope(e,e.a),b=-slope(e,e.b);if(e.ramp||e.motorwayConnector){a=0;b=0;}if(Math.abs(d)<1e-8){a=b=0;}else{a=Math.sign(d)*Math.min(Math.abs(d),Math.max(0,a*Math.sign(d)));b=Math.sign(d)*Math.min(Math.abs(d),Math.max(0,b*Math.sign(d)));}e.verticalGrade={a,b,l:L};}
 }
 function metroSmoothRoads431(){
  const active=edges.filter(e=>!e.cloudRoad&&!e.skiTunnel&&!e.dirt&&!e.parking&&!e.ramp),links=roadIncidence(),L=e=>Math.hypot(e.q.x-e.p.x,e.q.z-e.p.z)||1;
@@ -2508,11 +2565,13 @@ prepareHighwayGrades();
 function metroLocalVertical431(){
  const links=roadIncidence(),length=e=>Math.hypot(e.q.x-e.p.x,e.q.z-e.p.z)||1,eligible=e=>!e.high&&!e.ramp&&!e.cloudRoad&&!e.skiTunnel&&!e.parking&&!e.dirt;
  function slope(e,id){let sign=e.a===id?1:-1,current=sign*(e.q.y-e.p.y)/length(e),arms=links[id].filter(k=>!k.dirt&&!k.parking);if(arms.length!==2)return 0;let other=arms.find(k=>k!==e);if(!other||!eligible(other)||other.level327)return 0;let incoming=-(other.a===id?1:-1)*(other.q.y-other.p.y)/length(other);if(current*incoming<=0)return 0;return Math.sign(current)*Math.min(.036,2*Math.abs(current*incoming)/(Math.abs(current)+Math.abs(incoming)));}
- for(let e of edges)if(eligible(e)&&!e.level327)e.verticalGrade={a:slope(e,e.a),b:-slope(e,e.b),l:length(e)};
+ for(let e of edges)if(eligible(e)&&!e.level327&&!e.motorwayConnector)e.verticalGrade={a:slope(e,e.a),b:-slope(e,e.b),l:length(e)};
  let max=0,steep=0;for(let e of edges.filter(e=>eligible(e)||e.high)){let l=length(e),worst=0;for(let i=0;i<40;i++)worst=Math.max(worst,Math.abs(roadDeckY(e,(i+1)/40)-roadDeckY(e,i/40))*40/l);max=Math.max(max,worst);if(worst>.09)steep++;}
  window.metroRoadSmooth431={...window.metroRoadSmooth431,maxGrade:max,overNinePercent:steep};
 }
 metroLocalVertical431();
+function metroVerifyRoads448(){const a=window.metroRoadAudit448;if(!a)return;let s=a.stats;for(let q of a.pairs){let min=Infinity,max=-Infinity;for(let p of q.samples){let d=roadDeckY(q.a.e,p.t)-roadDeckY(q.b.e,p.u);min=Math.min(min,d);max=Math.max(max,d);}if(min>=25+1.35||max<=-25-1.35)continue;if(q.shared){s.sharedJunctionOverlaps++;continue;}s.unresolved.push({roads:[q.a.e.a,q.a.e.b,q.b.e.a,q.b.e.b],clearance:Math.max(0,min,-max),toll:!!(q.a.e.metroToll420||q.b.e.metroToll420),x:Math.round(q.samples[0].x),z:Math.round(q.samples[0].z)});}s.steep=[];for(let e of edges){let L=Math.hypot(e.q.x-e.p.x,e.q.z-e.p.z)||1,max=0;for(let i=0;i<40;i++)max=Math.max(max,Math.abs(roadDeckY(e,(i+1)/40)-roadDeckY(e,i/40))*40/L);s.maxGrade=Math.max(s.maxGrade,max);if(max>(e.high||e.ramp||e.motorwayConnector?.045:.065))s.steep.push({a:e.a,b:e.b,grade:max,toll:!!e.metroToll420});}window.metroRoadAudit448=s;console.info('Metro448 final road audit',s);}
+metroVerifyRoads448();
 function goldenRoadHeight(){return null;}
 function goldenThroughNode(){return false;}
 function pavementStart(e){return mouth(e,e.a)/flat(e.p,e.q);}
@@ -2643,7 +2702,7 @@ junctionGradeGrid=new Map();{let links=roadIncidence();for(let i=0;i<nodes.lengt
 const metroHeightGrid433=new Float32Array(921*821).fill(NaN);
 metroShoreGrid433=new Float32Array(921*821).fill(NaN);
 // Cache only generated terrain data, keyed to the exact road and nature configuration.
-const metroTerrainCacheKey441=(()=>{let h=2166136261;let raw=JSON.stringify({revision:446,coast:coastalWorldActive,nodes:nodes.map(p=>[p.x,p.y,p.z]),edges:edges.map(e=>[e.a,e.b,e.w,!!e.bridge,!!e.high,!!e.ramp,!!e.skiTunnel,!!e.cloudRoad,e.widthProfiles,e.verticalGrade,e.level327,e.auxiliary,e.busBay?.t,e.taxiBay?.f,e.parkingBay?.t]),nature:metroNature435&&[metroNature435.lakes,metroNature435.peaks,metroNature435.rivers.map(r=>r.segments)],circles:[...terminalRoundabouts.values()].map(q=>[q.id,q.radius,q.outer])});for(let i=0;i<raw.length;i++){h^=raw.charCodeAt(i);h=Math.imul(h,16777619);}return 'terrain441:'+raw.length+':'+(h>>>0);})();
+const metroTerrainCacheKey441=(()=>{let h=2166136261;let raw=JSON.stringify({revision:448,coast:coastalWorldActive,nodes:nodes.map(p=>[p.x,p.y,p.z]),edges:edges.map(e=>[e.a,e.b,e.w,!!e.bridge,!!e.high,!!e.ramp,!!e.skiTunnel,!!e.cloudRoad,e.widthProfiles,e.verticalGrade,e.level327,e.auxiliary,e.busBay?.t,e.taxiBay?.f,e.parkingBay?.t]),nature:metroNature435&&[metroNature435.lakes,metroNature435.peaks,metroNature435.rivers.map(r=>r.segments)],circles:[...terminalRoundabouts.values()].map(q=>[q.id,q.radius,q.outer])});for(let i=0;i<raw.length;i++){h^=raw.charCodeAt(i);h=Math.imul(h,16777619);}return 'terrain441:'+raw.length+':'+(h>>>0);})();
 let metroTerrainDB441=null,metroTerrainCacheHit441=false;
 function metroTerrainRead441(){return new Promise(resolve=>{let settled=false,timer=setTimeout(()=>finish(false),350);function finish(hit){if(settled)return;settled=true;clearTimeout(timer);resolve(hit);}try{if(!window.indexedDB)return finish(false);let req=indexedDB.open('metro-world-cache',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('terrain'))req.result.createObjectStore('terrain');};req.onerror=()=>finish(false);req.onsuccess=()=>{metroTerrainDB441=req.result;if(settled)return;try{let get=metroTerrainDB441.transaction('terrain').objectStore('terrain').get(metroTerrainCacheKey441);get.onerror=()=>finish(false);get.onsuccess=()=>{if(settled)return;let v=get.result;if(v?.height?.length===metroHeightGrid433.length&&v?.shore?.length===metroShoreGrid433.length){metroHeightGrid433.set(v.height);metroShoreGrid433.set(v.shore);metroTerrainCacheHit441=true;finish(true);}else finish(false);};}catch{finish(false);}};}catch{finish(false);}});}
 function metroTerrainWrite441(){if(!metroTerrainDB441||metroTerrainCacheHit441)return;try{let tx=metroTerrainDB441.transaction('terrain','readwrite'),store=tx.objectStore('terrain');store.clear();store.put({height:metroHeightGrid433,shore:metroShoreGrid433},metroTerrainCacheKey441);tx.onerror=()=>{};}catch{}}
@@ -2690,7 +2749,7 @@ const motorwaySurfaceGrid=new Map();
 function internalMotorway(id){let a=adj[id]||[];return a.filter(e=>e.high).length===2&&a.every(e=>e.high||e.ramp);}
 function motorwayRange(e){return [internalMotorway(e.a)?0:pavementStart(e),internalMotorway(e.b)?1:pavementEnd(e)];}
 function rampEndpoint(e,id){let p=nodes[id].clone();if(!e.ramp||!freewayRampNodes.has(id))return p;let high=adj[id].find(k=>k.high),d=e.mergeHeading,off=(high?.w||0)/2+e.w/2;if(d)p.addScaledVector(new T.Vector3(-d.z,0,d.x),off-.2);return p;}
-function motorwayCenter(e,t){let p=e.ramp?rampEndpoint(e,e.a).lerp(rampEndpoint(e,e.b),t):e.p.clone().lerp(e.q,t);if(e.high)p.y=roadDeckY(e,t);return p;}
+function motorwayCenter(e,t){let p=e.ramp?rampEndpoint(e,e.a).lerp(rampEndpoint(e,e.b),t):e.p.clone().lerp(e.q,t);p.y=roadDeckY(e,t);return p;}
 function motorwayNormal(e,t){let a=motorwayCenter(e,0),b=motorwayCenter(e,1),d=b.sub(a).setY(0).normalize(),normal=new T.Vector3(-d.z,0,d.x);
  if(!e.high)return normal;
  function at(id){if(!internalMotorway(id))return normal.clone();let other=adj[id].find(k=>k.high&&k!==e);if(!other)return normal.clone();let q=other.q.clone().sub(other.p).setY(0).normalize();if(q.dot(d)<0)q.negate();let m=new T.Vector3(-q.z,0,q.x).add(normal).normalize();return m.multiplyScalar(1/Math.max(.75,m.dot(normal)));}
@@ -8021,7 +8080,7 @@ setInterval(cloudSave,5000);setInterval(liveHeartbeat,10000);setInterval(metroGa
 (async()=>{try{const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm');sb=createClient('https://pzxupuryrjgbboldfrna.supabase.co','sb_publishable_DfP264XeZ6SIO2zlyLZOVg_HtMk0a_h',{auth:{storage:sessionStorageAdapter,persistSession:true}});sb.auth.onAuthStateChange((event,session)=>{if(session&&event==='TOKEN_REFRESHED')setTimeout(()=>sb.realtime.setAuth(session.access_token),0);if(event==='SIGNED_OUT'&&!metroSigningOut335){metroLock335('Session ended. Please sign in again.');onlineUser=null;if(room){const old=room;room=null;roomConnected=false;setTimeout(()=>sb.removeChannel(old).catch(()=>{}),0);}for(const id of peers.keys())removePeer(id);}});metroAuthControls335(true);const {data,error}=await sb.auth.getSession();if(error)throw error;if(data.session)await joinOnline(data.session);else statusOnline('Sign in or create an account to play.');}catch(e){metroLock335('Account unavailable. Please sign in again.');}finally{metroAuthControls335(false);}})();
 
 
-const liveVersion='2026-12-06-live-447';
+const liveVersion='2026-12-06-live-448';
 // Account-scoped, local-first checkpoint: committed before the page reloads.
 const resumeKey='taxi-live-resume',resumeBackupKey=()=>resumeKey+':'+onlineUser?.id;
 let resumeRestoring=false,resumeFailed=false,lastResumeCheckpoint=0;
