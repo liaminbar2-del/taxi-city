@@ -4794,7 +4794,21 @@ function tickTrafficIncidents(now){if(now<incidentNextCheck)return;incidentNextC
 function npcTurnSpeed(a,k){let pf=vehicleMotionProfile(a.g.userData.kind);if(!k)return pf.turn;if(terminalRoundabouts.has(a.dir===1?a.e.b:a.e.a)&&k.e===a.e)return Math.min(8,pf.turn);let d=approachHeading(a.e,a.dir),v=approachHeading(k.e,k.dir),angle=d.angleTo(v),cap=Math.min(npcRoadSpeed(a.e),npcRoadSpeed(k.e));if((a.e.oneWay&&!a.e.ramp)||(k.e.oneWay&&!k.e.ramp))return Math.min(cap,pf.turn);if(a.e.high&&k.e.high)return Math.min(cap,angle<.08?cap:Math.max(pf.turn,cap*(1-angle*.82)));if(angle<.13)return cap;if(angle<.45)return Math.min(cap,Math.max(pf.turn,cap*(1-angle*1.2)));return Math.min(cap,pf.turn);}
 function approachMotion(value,target,dt,acc,brake){return value<target?Math.min(target,value+acc*dt):Math.max(target,value-brake*dt);}
 function surfaceGrip(kind,offRoad=false,desert=false,xx=x,zz=z){let w=weatherAt(xx,zz),standing=metroSurfaceAt401(xx,zz),loss=({Rain:.32,Thunderstorm:.44,Fog:.025,Sandstorm:.22,Snow:.53,'Ash storm':.36})[w.kind]||0;return Math.max(.28,1-(w.cyclone?.76:loss)*w.power-(w.kind==='Fog'?0:.20)*Math.max(0,(w.power-.70)/.30)-.30*standing.water-.25*standing.snow)*(offRoad?(desert?.73:.66):1);}
-function trafficPose(a,point,direction,heading,dt,oldV,oldH){let g=a.g,p=vehicleMotionProfile(g.userData.kind),k=1-Math.exp(-dt*7),grade=a.curve?Math.atan2(direction.y,Math.hypot(direction.x,direction.z)):Math.atan2((a.e.q.y-a.e.p.y)*a.dir,Math.max(.1,Math.hypot(a.e.q.x-a.e.p.x,a.e.q.z-a.e.p.z))),turn=Math.atan2(Math.sin(heading-oldH),Math.cos(heading-oldH))/Math.max(dt,.001),acc=(a.v-oldV)/Math.max(dt,.001);let travelled=Math.hypot(point.x-g.position.x,point.z-g.position.z);a.impactOffsetX=point._impactX||0;a.impactOffsetZ=point._impactZ||0;if(a.e.high||a.curve&&a.next?.e.high){let roadY=motorwayHeightAt(point.x,point.z,point.y);if(roadY!==null)point.y=roadY;}g.position.copy(point);g.rotation.order='YXZ';g.rotation.y=oldH+Math.atan2(Math.sin(heading-oldH),Math.cos(heading-oldH));let deckGrade=grade;if(a.e.high&&!a.curve&&a.e.verticalGrade){let f=a.dir===1?a.t:1-a.t,lo=Math.max(0,f-.006),hi=Math.min(1,f+.006);deckGrade=Math.atan2((roadDeckY(a.e,hi)-roadDeckY(a.e,lo))*a.dir,Math.max(.1,(hi-lo)*a.e.len));}g.rotation.x=T.MathUtils.lerp(g.rotation.x,T.MathUtils.clamp(deckGrade+T.MathUtils.clamp(-acc*p.pitch*.06,-.014,.014),-.23,.23),k);g.rotation.z=T.MathUtils.lerp(g.rotation.z,T.MathUtils.clamp(turn*a.v*p.roll*.065,-.014,.014),k);g.position.y=point.y+.15;if(!g._lowDetail&&Math.abs(point.x-x)<Math.min(125,perfTrafficRange)&&Math.abs(point.z-z)<Math.min(125,perfTrafficRange))rollVehicleWheels(g,travelled,T.MathUtils.clamp(turn*(g.userData.hitL||4.5)/Math.max(2,a.v),-.52,.52),dt);}
+
+function trafficPose(a,point,direction,heading,dt,oldV,oldH){
+ let g=a.g,p=vehicleMotionProfile(g.userData.kind),k=1-Math.exp(-dt*12),turn=Math.atan2(Math.sin(heading-oldH),Math.cos(heading-oldH))/Math.max(dt,.001),acc=(a.v-oldV)/Math.max(dt,.001),travelled=Math.hypot(point.x-g.position.x,point.z-g.position.z);
+ a.impactOffsetX=point._impactX||0;a.impactOffsetZ=point._impactZ||0;
+ let grade=0;
+ if(!a.curve){let f=a.dir===1?a.t:1-a.t,span=Math.min(.04,3/Math.max(1,a.e.len)),lo=Math.max(0,f-span),hi=Math.min(1,f+span);grade=Math.atan2((roadDeckY(a.e,hi)-roadDeckY(a.e,lo))*a.dir,Math.max(.1,(hi-lo)*a.e.len));}else grade=Math.atan2(direction.y,Math.max(.01,Math.hypot(direction.x,direction.z)));
+ if(a.e.high||a.e.ramp||a.curve&&a.next?.e.high){let roadY=motorwayHeightAt(point.x,point.z,point.y);if(roadY!==null)point.y=roadY;}
+ let close=Math.abs(point.x-x)<Math.min(145,perfTrafficRange)&&Math.abs(point.z-z)<Math.min(145,perfTrafficRange);
+ let ref=close||a.curve?metroContactHeight470(point.x,point.z,point.y,point.y+.15,1.7)-.15:point.y;
+ g.position.set(point.x,ref+.15,point.z);g.rotation.order='YXZ';g.rotation.y=oldH+Math.atan2(Math.sin(heading-oldH),Math.cos(heading-oldH));
+ let dive=T.MathUtils.clamp(-acc*p.pitch*.09,-.025,.025),lean=T.MathUtils.clamp(-turn*a.v*p.roll*.085,-.035,.035);
+ if(close&&!g._lowDetail){rollVehicleWheels(g,travelled*(a.v<0?-1:1),T.MathUtils.clamp(turn*(g.userData.hitL||4.5)/Math.max(2,Math.abs(a.v)),-.52,.52),dt);alignChassis(g,ref,dt,lean,dive,grade);}
+ else {g.rotation.x=T.MathUtils.lerp(g.rotation.x,T.MathUtils.clamp(grade+dive,-.46,.46),k);g.rotation.z=T.MathUtils.lerp(g.rotation.z,lean,k);g._chassis470=null;}
+}
+
 // Bumper clearance rather than center-to-center distance.
 // Virtual NPC obstacle bypass: only on dashed-center, single-lane game edges.
 // An exclusive reservation prevents NPCs entering the opposing direction during the animation.
@@ -8092,7 +8106,7 @@ for(let g of parkedCars)g.userData.overlapHidden=deepVehicleOverlap(g,taxi)||isL
 const trafficProxyGeometry=new Map();function setTrafficLOD(g,low){if(g._lowDetail===low)return;g._lowDetail=low;if(low&&!g._proxy){let u=g.userData,w=(u.hitW||2.22)*2,l=(u.hitL||4.73)*2,h=u.bodyHeight||3.1,proxy=new T.Group();g._detailParts=[...g.children];for(let part of g._detailParts)optimizeTrafficMatrices(part);let heavy=u.kind==='bus'||u.kind==='truck'||u.kind==='van',half=l/2,hw=w/2,bodyTop=heavy?h*.46:h*.58,paint=u.bodyColor||0xaebac4;function body(sections,color){let key=JSON.stringify(sections),geo=trafficProxyGeometry.get(key);if(!geo){let q=vehicleShellData(sections);geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(q.v,3));geo.setIndex(q.ix);geo.computeVertexNormals();geo.computeBoundingSphere();trafficProxyGeometry.set(key,geo);}proxy.add(new T.Mesh(geo,vehiclePaint(color)));}
 body([[-half,hw*.82,.66,bodyTop-.18],[-half+.32,hw,.62,bodyTop],[half-.32,hw,.62,bodyTop],[half,hw*.82,.66,bodyTop-.18]],paint);
 let front=heavy?-half*.92:-half*.47,back=heavy?half*.91:half*.65;body([[front,hw*.84,bodyTop-.05,heavy?h-.25:bodyTop+.08],[front+(heavy?.25:half*.35),hw*.77,bodyTop-.05,h-.08],[back-(heavy?.25:half*.32),hw*.77,bodyTop-.05,h-.08],[back,hw*.84,bodyTop-.05,heavy?h-.25:bodyTop+.08]],0x405360);
-g.add(proxy);g._proxy=proxy;}if(g._proxy){g._proxy.visible=low;for(let m of g._detailParts)m.visible=!low||m===g._npcIndicatorGroup||g.userData.rearLights?.includes(m)||m.material===trafficFront||m===g._hazardLamps;}}
+for(let w of wheelPivots(g)){let u=w.userData,r=u.radius,key='wheel470:'+r;let geo=trafficProxyGeometry.get(key);if(!geo){geo=new T.CylinderGeometry(r,r,.58,12);geo.rotateZ(Math.PI/2);trafficProxyGeometry.set(key,geo);}let tire=new T.Mesh(geo,vehiclePaint(0x222428));tire.position.set(w.position.x,r,w.position.z);proxy.add(tire);}g.add(proxy);g._proxy=proxy;}if(g._proxy){g._proxy.visible=low;for(let m of g._detailParts)m.visible=!low||m===g._npcIndicatorGroup||g.userData.rearLights?.includes(m)||m.material===trafficFront||m===g._hazardLamps;}}
 let cityRenderMatrixPass=false;const trafficMatrixOptimized=new WeakSet();
 function optimizeTrafficMatrices(g){if(trafficMatrixOptimized.has(g))return;trafficMatrixOptimized.add(g);const original=g.updateMatrixWorld;g.updateMatrixWorld=function(force){if(cityRenderMatrixPass&&!this.visible)return;return original.call(this,force);};}
 function updateTrafficVisibility(px=x,pz=z){let range=perfTrafficRange;for(let a of ai){let g=a.g,p=g.position;optimizeTrafficMatrices(g);g.visible=!g.userData.overlapHidden&&Math.abs(p.x-px)<range&&Math.abs(p.z-pz)<range;if(g.visible)setTrafficLOD(g,Math.hypot(p.x-px,p.z-pz)>(perfMode==='low'||perfFrameAverage>30?70:145));}for(let g of parkedCars){optimizeTrafficMatrices(g);g.visible=!g.userData.overlapHidden&&Math.abs(g.position.x-px)<range&&Math.abs(g.position.z-pz)<range;if(g.visible)setTrafficLOD(g,Math.hypot(g.position.x-px,g.position.z-pz)>85);}for(let peer of peers.values()){optimizeTrafficMatrices(peer.g);let p=peer.g.position;peer.g.visible=Math.abs(p.x-px)<range&&Math.abs(p.z-pz)<range;}}
@@ -8158,15 +8172,47 @@ function surfaceHeight(px,pz,ref){if(metroTestActive383)return metroCourse383.y;
 }
 function terrainBlocked(px,pz,ph){if(metroEastRidge426(px,pz)>.25&&!roadFootprint(px,pz,y,.5))return true;if(coastalWorldActive&&px<METRO_EXT_W420/2&&waterGap(px,pz)<8&&!roadFootprint(px,pz,y,1.2))return true;if(outsideMainWorld(px,pz)||inGoldenRiver(px,pz)&&goldenRoadHeight(px,pz,-.2)===null)return true;let cy=surfaceHeight(px,pz,y),on=roadFootprint(px,pz,cy,1.8)||inParking(px,pz,0);if(Math.abs(cy-y)>(on?2.8:1.8))return true;let sn=Math.sin(ph),cs=Math.cos(ph);for(const f of (busMode?[-5.4*busVehicle.length,3.95*busVehicle.length]:[-2.95*vehicle.length,2.95*vehicle.length]))for(const l of (busMode?[-1.95,1.95]:[-2.13,2.13])){let xx=px-sn*f+cs*l,zz=pz-cs*f-sn*l,sy=surfaceHeight(xx,zz,cy),wheelOn=roadFootprint(xx,zz,sy,1.6)||inParking(xx,zz,0);if(Math.abs(sy-cy)>(wheelOn?2.8:2.1))return true;if(!wheelOn&&(skiMeshHeight(xx,zz)>sy+1.8||coastalWorldActive&&xx<METRO_EXT_W420/2&&waterGap(xx,zz)<6))return true;}return false;}
 // Wheel contacts use the actual rendered ground, not the analytical height field.
-function alignChassis(g,ref,dt,lean=0){let wheels=wheelPivots(g);if(wheels.length<4)return;let a=g.rotation.y,cs=Math.cos(a),sn=Math.sin(a),p=g.position,front=0,back=0,left=0,right=0,nf=0,nb=0,nl=0,nr=0,sum=0,minZ=Infinity,maxZ=-Infinity,minX=Infinity,maxX=-Infinity,contacts=[];
- for(let w of wheels){let u=w.userData,xx=p.x+cs*u.baseX+sn*u.baseZ,zz=p.z-sn*u.baseX+cs*u.baseZ,yy=surfaceHeight(xx,zz,ref)+.15;contacts.push({w,yy});sum+=yy;if(u.baseZ<0){front+=yy;nf++;}else{back+=yy;nb++;}if(u.baseX<0){left+=yy;nl++;}else{right+=yy;nr++;}minX=Math.min(minX,u.baseX);maxX=Math.max(maxX,u.baseX);minZ=Math.min(minZ,u.baseZ);maxZ=Math.max(maxZ,u.baseZ);}
- if(!nf||!nb||!nl||!nr)return;let pitch=Math.atan2(front/nf-back/nb,maxZ-minZ),roll=Math.atan2(right/nr-left/nl,maxX-minX),k=1-Math.exp(-dt*4.5);if(g===taxi){let on=roadFootprint(p.x,p.z,ref,.35)||inParking(p.x,p.z,0);pitch=T.MathUtils.clamp(pitch,-.22,.22);roll=T.MathUtils.clamp(roll*(on?.16:.38),-.035,.035);if(Math.abs(roll)<.004)roll=0;if(Math.abs(pitch)<.003) pitch=0;}
- g.rotation.order='YXZ';g.rotation.x=T.MathUtils.lerp(g.rotation.x,T.MathUtils.clamp(pitch,-.24,.24),k);g.rotation.z=T.MathUtils.lerp(g.rotation.z,T.MathUtils.clamp(roll+lean,-.06,.06),k);let contactY=sum/wheels.length,goalY=g===taxi?ref+.15+T.MathUtils.clamp((contactY-ref-.15)*.28,-.08,.08):contactY;g.position.y=Number.isFinite(g._smoothChassisY)&&Math.abs(g._smoothChassisY-goalY)<1.5?T.MathUtils.lerp(g._smoothChassisY,goalY,1-Math.exp(-dt*6)):goalY;g._smoothChassisY=g.position.y;
- let cx=Math.cos(g.rotation.x),sx=Math.sin(g.rotation.x),cz=Math.cos(g.rotation.z),sz=Math.sin(g.rotation.z),vertical=Math.max(.7,cx*cz);
- for(let {w,yy} of contacts){let u=w.userData,base=cx*sz*u.baseX-sx*u.baseZ,axisY=cx*sz*Math.cos(w.rotation.y)+sx*Math.sin(w.rotation.y),radius=u.radius*Math.sqrt(Math.max(.6,1-axisY*axisY));let desired=(yy-g.position.y-base+radius)/vertical;w.position.y=T.MathUtils.clamp(desired,u.radius-.65,u.radius+.65);}
+
+function metroContactPlane470(contacts,ref){
+ let n=contacts.length;if(n<3)return {a:0,b:0,c:ref};let mx=0,mz=0,my=0;
+ for(let q of contacts){mx+=q.x;mz+=q.z;my+=q.y;}mx/=n;mz/=n;my/=n;
+ let xx=0,zz=0,xz=0,xy=0,zy=0;for(let q of contacts){let dx=q.x-mx,dz=q.z-mz,dy=q.y-my;xx+=dx*dx;zz+=dz*dz;xz+=dx*dz;xy+=dx*dy;zy+=dz*dy;}
+ let det=xx*zz-xz*xz,a=det>1e-5?(xy*zz-zy*xz)/det:0,b=det>1e-5?(zy*xx-xy*xz)/det:0;
+ a=Math.max(-.38,Math.min(.38,a));b=Math.max(-.48,Math.min(.48,b));return {a,b,c:my-a*mx-b*mz};
 }
+function metroWheelMount470(g,w){
+ let X=w.position.x,Z=w.position.z,offsetY=0,sx=1,sy=1,sz=1;
+ for(let p=w.parent;p&&p!==g;p=p.parent){X=X*p.scale.x+p.position.x;Z=Z*p.scale.z+p.position.z;offsetY=offsetY*p.scale.y+p.position.y;sx*=p.scale.x;sy*=p.scale.y;sz*=p.scale.z;}
+ return {x:X,z:Z,offsetY,sx,sy,sz};
+}
+function metroContactHeight470(xx,zz,ref,fallback,maxDelta=2.8){
+ let height=surfaceHeight(xx,zz,ref)+.15;
+ return Number.isFinite(height)&&Math.abs(height-fallback)<=maxDelta?height:fallback;
+}
+function alignChassis(g,ref,dt,lean=0,dive=0,gradeHint=0){
+ let wheels=wheelPivots(g);if(wheels.length<4||!Number.isFinite(ref))return;
+ let h=g.rotation.y,cs=Math.cos(h),sn=Math.sin(h),p=g.position,contacts=[],heavy=['bus','truck','van'].includes(g.userData.kind),limit=heavy?.30:.23,centre=ref+.15;
+ // Project each axle onto the rendered surface. The same calculation works for 4/6 wheels and long buses.
+ for(let w of wheels){let mount=metroWheelMount470(g,w),xx=p.x+cs*mount.x+sn*mount.z,zz=p.z-sn*mount.x+cs*mount.z,expected=centre-Math.tan(gradeHint)*mount.z;
+  let yy=metroContactHeight470(xx,zz,ref,expected,Math.max(1.45,Math.abs(mount.z)*.43+.55));contacts.push({...mount,w,y:yy});}
+ let fit=metroContactPlane470(contacts,centre),basePitch=-Math.atan(fit.b),baseRoll=Math.atan(fit.a*Math.cos(basePitch)),k=1-Math.exp(-Math.max(.001,dt)*(heavy?12:17));
+ let state=g._chassis470,changed=!state||state.wheels!==wheels||Math.hypot(p.x-state.x,p.z-state.z)>Math.max(8,dt*100)||Math.abs(fit.c-(state?.y??fit.c))>2.3;
+ let pitch=T.MathUtils.clamp(basePitch+dive,-.46,.46),roll=T.MathUtils.clamp(baseRoll+lean,-.34,.34);
+ g.rotation.order='YXZ';g.rotation.x=changed?pitch:T.MathUtils.lerp(g.rotation.x,pitch,k);g.rotation.z=changed?roll:T.MathUtils.lerp(g.rotation.z,roll,k);
+ let cx=Math.cos(g.rotation.x),sx=Math.sin(g.rotation.x),cz=Math.cos(g.rotation.z),sz=Math.sin(g.rotation.z),vertical=Math.max(.65,cx*cz),originY=fit.c;
+ // A bounded body offset, rather than extending a wheel outside its arch.
+ let low=-Infinity,high=Infinity;
+ for(let q of contacts){let base=cx*sz*q.x-sx*q.z+vertical*q.offsetY,offset=q.y-base;low=Math.max(low,offset-limit*vertical);high=Math.min(high,offset+limit*vertical);}
+ if(low<=high)originY=T.MathUtils.clamp(originY,low,high);else originY=(low+high)*.5;
+ g.position.y=originY;g._smoothChassisY=originY;g._chassis470={x:p.x,z:p.z,y:originY,wheels};
+ for(let q of contacts){let w=q.w,u=w.userData,base=cx*sz*q.x-sx*q.z+vertical*q.offsetY,compression=T.MathUtils.clamp((q.y-originY-base)/vertical,-limit,limit);
+  // Cancel the model's length/height scaling on the tire so a limousine and SUV keep round wheels.
+  w.scale.set(1/Math.max(.1,q.sx),1/Math.max(.1,q.sy),1/Math.max(.1,q.sz));w.position.y=(u.radius+compression)/Math.max(.1,q.sy);
+ }
+}
+
 function metroGradeDrive424(dt){if(metroTestActive383||busAnimation||Math.abs(s)<.035&&drive.gas<.015)return;let dir=Math.abs(s)>.035?Math.sign(s):drive.reverse?-1:1,dx=-Math.sin(h)*dir,dz=-Math.cos(h)*dir,front=surfaceHeight(x+dx*3,z+dz*3,y),back=surfaceHeight(x-dx*3,z-dz*3,y),grade=T.MathUtils.clamp((front-back)/6,-.16,.16);if(!Number.isFinite(grade)||drive.brake>.02)return;let velocity=Math.abs(s),delta=-grade*9.81*dt;if(drive.gas>.015&&grade>0)delta*=.55;if(drive.gas<.015&&velocity<.3)return;s=dir*Math.max(0,Math.min(busMode?busVehicle.max:vehicle.max,velocity+delta));}
-function alignVehicle(dt){taxi.rotation.y=h;rollVehicleWheels(taxi,playerWheelTravel,roadWheelAngle,dt);alignChassis(taxi,y,dt,T.MathUtils.clamp(playerImpactRock*.15,-.005,.005));}
+function alignVehicle(dt){taxi.rotation.y=h;rollVehicleWheels(taxi,playerWheelTravel,roadWheelAngle,dt);let st=taxi._drivePose470,acc=st?T.MathUtils.clamp((s-st.s)/Math.max(.01,dt),-12,12):0,turn=st?Math.atan2(Math.sin(h-st.h),Math.cos(h-st.h))/Math.max(.01,dt):0;taxi._drivePose470={s,h};let lean=T.MathUtils.clamp(-turn*Math.abs(s)*.0012+playerImpactRock*.15,-.032,.032),dive=T.MathUtils.clamp(-acc*.0019,-.022,.022);alignChassis(taxi,y,dt,lean,dive);}
 function moveSolid(dt,now,oldHeading){if(metroTestActive383&&Date.now()<metroTestActive383.countdownUntil){s=0;playerSlideX=playerSlideZ=0;playerWheelTravel=0;return;}
  playerImpactCooldown=Math.max(0,playerImpactCooldown-dt);playerImpactRock*=Math.exp(-dt*7);playerWheelTravel=0;
  if(Math.abs(s)<.02&&drive.gas<.01&&Math.hypot(playerSlideX,playerSlideZ)<.02){s=0;return;}
@@ -8464,7 +8510,7 @@ const urbanShadows=new T.InstancedMesh(urbanShadowGeo,urbanShadowMat,100);urbanS
 const urbanShadowDummy=new T.Object3D();
 function updateUrbanContactShadows(now){
  let i=0;urbanShadows.visible=true;urbanShadowMat.opacity=.45+.27*(1-nightLevel);
- function add(g){if(!g||i>=(metroMobile348&&perfMode!=='high'?45:100)||!g.visible||g.userData.overlapHidden)return;let p=g.position;if(Math.abs(p.x-x)>(metroMobile348&&perfMode!=='high'?85:130)||Math.abs(p.z-z)>(metroMobile348&&perfMode!=='high'?85:130))return;let w=(g.userData.hitW||2.2)*2,l=(g.userData.hitL||4.7)*2;urbanShadowDummy.position.set(p.x,p.y-.115,p.z);urbanShadowDummy.rotation.set(0,g.rotation.y,0);urbanShadowDummy.scale.set(w*1.28,1,l*1.12);urbanShadowDummy.updateMatrix();urbanShadows.setMatrixAt(i++,urbanShadowDummy.matrix);}
+ function add(g){if(!g||i>=(metroMobile348&&perfMode!=='high'?45:100)||!g.visible||g.userData.overlapHidden)return;let p=g.position;if(Math.abs(p.x-x)>(metroMobile348&&perfMode!=='high'?85:130)||Math.abs(p.z-z)>(metroMobile348&&perfMode!=='high'?85:130))return;let w=(g.userData.hitW||2.2)*2,l=(g.userData.hitL||4.7)*2;urbanShadowDummy.position.set(p.x,p.y-.115,p.z);urbanShadowDummy.rotation.set(g.rotation.x,g.rotation.y,g.rotation.z,'YXZ');urbanShadowDummy.scale.set(w*1.28,1,l*1.12);urbanShadowDummy.updateMatrix();urbanShadows.setMatrixAt(i++,urbanShadowDummy.matrix);}
  add(taxi);for(let a of ai)add(a.g);for(let g of parkedCars)add(g);for(let a of peers.values())add(a.g);
  urbanShadows.count=i;urbanShadows.instanceMatrix.needsUpdate=true;
 }
@@ -8487,7 +8533,7 @@ function bufferedTrafficPose(samples,at){if(!samples?.length)return null;if(at<=
 function stepSharedCity(dt,now){if(ownsCitySimulation()){
  if(!spawnStarted)spawn(zone(x));trafficAccum=Math.min(.18,trafficAccum+dt);for(let steps=0;trafficAccum>=trafficStepTime&&steps<2;steps++){trafficAccum-=trafficStepTime;for(let a of ai)if(a.g.visible)a.renderPrevious=poseOf(a.g);smartSignals(trafficStepTime,now);sharedTraffic(trafficStepTime);}if(now-lastTrafficCleanup>850){lastTrafficCleanup=now;clearStuckStationBuses(now);cleanupStoppedTraffic(now);}
  updateNpcLights(now,true);if(roomConnected&&cityHost===clientId&&now-cityLastSend>=550&&!citySendBusy){cityLastSend=now;citySendBusy=true;let p=packCityState(now);cityLastSnapshot=p;room.send({type:'broadcast',event:'city-state-v288',payload:p}).catch(()=>{}).finally(()=>citySendBusy=false);}
- }else{for(let a of ai){let n=bufferedTrafficPose(a.netSamples,now-600)||a.netTarget;if(!n)continue;let g=a.g,p=g.position,oldX=p.x,oldZ=p.z,oldH=g.rotation.y;setTrafficPose(g,n);let angle=Math.atan2(Math.sin(g.rotation.y-oldH),Math.cos(g.rotation.y-oldH));if(Math.abs(p.x-x)<perfTrafficRange&&Math.abs(p.z-z)<perfTrafficRange&&!g._lowDetail)rollVehicleWheels(g,Math.min(5,Math.hypot(p.x-oldX,p.z-oldZ)),Math.max(-.5,Math.min(.5,angle/Math.max(.02,dt)*.18)),dt);for(let l of g.userData.rearLights||[])l.material=a.braking?trafficBrake:trafficRear;}updateNpcLights(now,false);}
+ }else{for(let a of ai){let n=bufferedTrafficPose(a.netSamples,now-600)||a.netTarget;if(!n)continue;let g=a.g,p=g.position,oldX=p.x,oldZ=p.z,oldH=g.rotation.y;setTrafficPose(g,n);let angle=Math.atan2(Math.sin(g.rotation.y-oldH),Math.cos(g.rotation.y-oldH));if(Math.abs(p.x-x)<Math.min(145,perfTrafficRange)&&Math.abs(p.z-z)<Math.min(145,perfTrafficRange)&&!g._lowDetail){let signed=(p.x-oldX)*-Math.sin(g.rotation.y)+(p.z-oldZ)*-Math.cos(g.rotation.y);rollVehicleWheels(g,T.MathUtils.clamp(signed,-5,5),T.MathUtils.clamp(angle/Math.max(.02,dt)*.18,-.5,.5),dt);let grade=g.rotation.x,ref=metroContactHeight470(p.x,p.z,p.y-.15,p.y,1.7)-.15;alignChassis(g,ref,dt,0,0,grade);}for(let l of g.userData.rearLights||[])l.material=a.braking?trafficBrake:trafficRear;}updateNpcLights(now,false);}
 }
 
 let adminGiftTotal=0,lastGiftCheck=0,lastLiveHeartbeat=0,heartbeatBusy=false;
@@ -8533,7 +8579,7 @@ setInterval(cloudSave,5000);setInterval(liveHeartbeat,10000);setInterval(metroGa
 (async()=>{try{const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm');sb=createClient('https://pzxupuryrjgbboldfrna.supabase.co','sb_publishable_DfP264XeZ6SIO2zlyLZOVg_HtMk0a_h',{auth:{storage:sessionStorageAdapter,persistSession:true}});sb.auth.onAuthStateChange((event,session)=>{if(session&&event==='TOKEN_REFRESHED')setTimeout(()=>sb.realtime.setAuth(session.access_token),0);if(event==='SIGNED_OUT'&&!metroSigningOut335){metroLock335('Session ended. Please sign in again.');onlineUser=null;if(room){const old=room;room=null;roomConnected=false;setTimeout(()=>sb.removeChannel(old).catch(()=>{}),0);}for(const id of peers.keys())removePeer(id);}});metroAuthControls335(true);const {data,error}=await sb.auth.getSession();if(error)throw error;if(data.session)await joinOnline(data.session);else statusOnline('Sign in or create an account to play.');}catch(e){metroLock335('Account unavailable. Please sign in again.');}finally{metroAuthControls335(false);}})();
 
 
-const liveVersion='2026-12-06-live-469';
+const liveVersion='2026-12-06-live-470';
 // Account-scoped, local-first checkpoint: committed before the page reloads.
 const resumeKey='taxi-live-resume',resumeBackupKey=()=>resumeKey+':'+onlineUser?.id;
 let resumeRestoring=false,resumeFailed=false,lastResumeCheckpoint=0;
