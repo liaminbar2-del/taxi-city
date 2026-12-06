@@ -5453,7 +5453,7 @@ function metroTaxiDashboard373(c,now){
  c.save();c.beginPath();c.rect(0,0,w,480);c.clip();
  c.drawImage(dashWork,0,0,dashWork.width*616/800,dashWork.height*438/480,0,0,w,480);
  c.scale(w/616,480/438);
- drawDashboardLabels(c,now);
+ drawDashboardLabels(c,now,true);
  if(rear){drawDashSideClearance(c,now);drawDashReverseHUD(c,now);}
  else{drawDashSensorOverlay(c,now);drawRoadExitOverlay(c,now);drawDashDriveStatus(c,now);drawDashWeatherStatus(c,now);}
  c.restore();if(rear)return;
@@ -5493,7 +5493,7 @@ function metroTaxiSummary373(c,now,xx,yy,w,hg,dark){
 
 let nav332Copy=null;
 function nav332Compose(c,now){if(dashReverseActive())return; c.save();c.setTransform(c.canvas.width/800,0,0,c.canvas.height/480,0,0);let active=target>=0,data=active?null:nav332Preview(),paths=active?[remainingMapRoute()]:busMode?busPreviewPaths(busAppSelected()):taxiAppState351().paths,stops=nav334Stops(active,data);nav334Map(c,now,0,0,560,480,paths,stops,active,false);nav333Right(c,now,560,0,240,480,false);c.restore();}
-function drawDashboardLabels(c,now){
+function drawDashboardLabels(c,now,unified=false){
  const W=800,darkMode=nightLevel>.55,palette=darkMode?{ink:'#f2f4f6',muted:'#a0a7b0',panel:'#202225'}:{ink:'#22262b',muted:'#747a81',panel:'#f5f6f7'};
  const stop=policeCase?.stop||(target>=0?(busMode&&busLine?busAnchor(busLine.stops[busStopIndex]):job?stopPosition(target):null):null),goal=target>=0?(stop?.p||(dashNav.target===target?dashNav.goal:null)||nodes[target]):null,arrivalColor=job?.stage===1?'#16b886':'#20a9f0';
  const nearby=Array.from(dashSpatial(edges,115,dashRoadBounds)).filter(e=>{let q=dist(x,z,e);return q.d<115&&Math.abs(q.y-y)<14;});
@@ -5507,7 +5507,7 @@ function drawDashboardLabels(c,now){
  c.fillStyle=palette.muted;c.font='bold 17px Arial';metroNavText410(c,tr((busMode?busVehicle:vehicle).name),627,25,165);if(nearest){c.font='10px Arial';metroNavText410(c,dashRoadLabel(nearest,signIsHebrew()),627,43,166);}
  // Floating signal recognition on the left, independent of projected scenery and route selection.
  if(now-dashHudAt>=100||dashForce){dashHudLane=dashboardCurrentLane();dashHudSignal=dashboardUpcomingSignal(dashHudLane);dashHudAt=now;}let upcoming=dashReverseActive()?null:dashHudSignal;if(upcoming&&upcoming.meters<=300){let {head,meters}=upcoming;c.save();card(232,7,149,65,darkMode?'#303338ee':'#fafbfcf5');dashboardSignal(c,254,12,head.state,.84,true);c.fillStyle=palette.ink;c.font='bold 18px Arial';c.textAlign='left';metroNavText410(c,Math.round(meters)+' m',274,32,100);c.fillStyle=head.state===2?'#19a85b':head.state===1?'#c28a19':'#d7474b';c.font='bold 11px Arial';metroNavText410(c,signIsHebrew()?(head.state===2?'ירוק':head.state===1?'צהוב':'אדום'):(head.state===2?'GREEN':head.state===1?'YELLOW':'RED'),274,49,100);let estimate=dashSignalEstimate(head);if(estimate!==null){c.fillStyle=palette.ink;c.font='bold 11px Arial';metroNavText410(c,'~'+Math.ceil(estimate)+'s',274,67,100);}c.restore();}
- if(!busMode||nav306Mode!==2&&!dashReverseActive()||busMode)return;
+ if(unified||!busMode||nav306Mode!==2&&!dashReverseActive())return;
  // Larger live navigation map with road hierarchy and heading.
  const mapX=622,mapY=49,mapW=172,mapH=182;
  c.save();c.beginPath();c.roundRect(mapX,mapY,mapW,mapH,9);c.clip();
@@ -6493,7 +6493,7 @@ function busServiceTick(now,dt){if(!busLine)return;let b=busLine.stops[busStopIn
 }
 
 function clearRiders(){riders.clear();waiting.clear();}
-function boardRiders(){clearRiders();if(!job||job.service)return;let seats=[[.96,.55],[-.96,1.93],[.96,1.93],[-.96,4.3],[.96,4.3],[-.96,6.05],[.96,6.05],[.96,7.65]];for(let i=0;i<Math.min(job.count,vehicle.cap);i++){let [a,b]=seats[i];const r=person(riders,a,i===1||i===2?1.38:1.55,b,true,i);r.scale.setScalar(.86);}}
+function boardRiders(){clearRiders();if(!job||job.service)return;let seats=vehicle.executive?[[.96,.55],[-.96,2.04],[.96,2.04],[0,2.04]]:[[.96,.55],[-.96,1.93],[.96,1.93],[-.96,4.3],[.96,4.3],[-.96,6.05],[.96,6.05],[.96,7.65]];for(let i=0;i<Math.min(job.count,vehicle.cap);i++){let [a,b]=seats[i];const r=person(riders,a,i===1||i===2||vehicle.executive&&i===3?1.38:1.55,b,true,i);r.scale.setScalar(.86);}}
 const bay=new T.Group();scene.add(bay);bay.visible=false;
 const bayMat=new T.MeshBasicMaterial({color:0x75ff75,transparent:true,opacity:.25,depthWrite:false,side:T.DoubleSide});
 let floor=new T.Mesh(new T.PlaneGeometry(6,13),bayMat);floor.rotation.x=-Math.PI/2;floor.position.y=.23;bay.add(floor);
@@ -6797,7 +6797,7 @@ function metroExecutive445(active){
  }
  cabinWindow([[-1.76,2.10,-2.36],[1.76,2.10,-2.36],[1.39,3.44,-.97],[-1.39,3.44,-.97]],cab);
  cabinWindow([[-1.75,2.15,3.23],[1.75,2.15,3.23],[1.40,3.43,1.86],[-1.40,3.43,1.86]],cab);
- R(3.56,.94,.25,.08,leather,0,1.65,3.22);R(3.48,.13,.98,.05,0x343a42,0,2.12,2.76,'fabric');R(.56,.17,.08,.06,0x31363b,0,3.37,-1.13);R(.48,.12,.024,.012,metal,0,3.37,-1.07,'metal');R(.72,.10,.32,.04,0xc5c2bc,0,3.43,-.25,'fabric');
+ R(.59,.32,1.13,.10,seat,0,1.30,2.04);R(.57,1.12,.32,.10,seat,0,1.99,2.58);R(.37,.36,.28,.09,seat,0,2.83,2.62);R(3.56,.94,.25,.08,leather,0,1.65,3.22);R(3.48,.13,.98,.05,0x343a42,0,2.12,2.76,'fabric');R(.56,.17,.08,.06,0x31363b,0,3.37,-1.13);R(.48,.12,.024,.012,metal,0,3.37,-1.07,'metal');R(.72,.10,.32,.04,0xc5c2bc,0,3.43,-.25,'fabric');
  for(let i=0;i<2;i++){let pedal=R(.23,.32,.075,.022,metal,-1.12+i*.32,1.38,-1.46,'metal');pedal.rotation.x=-.22;}
  }
  ext.visible=true;cab.visible=true;taxiCabinShell.visible=false;taxiUpgradeCabin.visible=false;if(interior.userData.premiumCabin)interior.userData.premiumCabin.visible=false;for(let o of taxiExt.children){if(o===ext||o.userData.rollingWheel)continue;if(!o.userData.executiveHidden445){o.userData.executivePrevious445=o.visible;o.userData.executiveHidden445=true;}o.visible=false;}
