@@ -1388,7 +1388,7 @@ body.metro323 #metroPhone372 .md463-bottom .md459-end{background:#ee4848!importa
 <g transform="translate(56 71)"><circle r="24" fill="#3c4245" stroke="#30393d" stroke-width="2"/><g class="mdWheel338"><circle r="15" fill="#aeb0a8" stroke="#626c70" stroke-width="2"/><path d="M0-12V12M-12 0H12M-8-8L8 8M-8 8L8-8" stroke="#677379" stroke-width="1.7"/><circle r="4" fill="#d5d1bf" stroke="#626c70" stroke-width="1.3"/></g></g><g transform="translate(238 71)"><circle r="24" fill="#3c4245" stroke="#30393d" stroke-width="2"/><g class="mdWheel338"><circle r="15" fill="#aeb0a8" stroke="#626c70" stroke-width="2"/><path d="M0-12V12M-12 0H12M-8-8L8 8M-8 8L8-8" stroke="#677379" stroke-width="1.7"/><circle r="4" fill="#d5d1bf" stroke="#626c70" stroke-width="1.3"/></g></g>
 </g></g>
 <rect x="-210" y="-115" width="1620" height="825" fill="url(#mdPencil338)" opacity=".13" pointer-events="none"/>
-</svg><section id="metroBootFooter338"><div class="metro-stage"><span id="bootMessage" role="status" aria-live="polite">Loading the city…</span><span id="metroBootCount">0%</span></div><div id="metroBootProgress" class="metro-progress" role="progressbar" aria-label="Loading stages" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="--metro-progress:0%"><i></i></div><button id="metroBootRetry" type="button" hidden onclick="location.reload()">Try again</button><div class="metro-version">BUILD 464</div></section></main><div id="hud"><b>MetroDrive – City Simulator</b><p id="area"></p><p id="speed"></p><p id="task">Choose a job</p><button id="mission">New job</button> <button id="reset">Reset</button></div><div id="hint">Click the game | WASD | H = Horn | Scroll wheel | Right mouse button</div><canvas id="map" width="220" height="150"></canvas><script>
+</svg><section id="metroBootFooter338"><div class="metro-stage"><span id="bootMessage" role="status" aria-live="polite">Loading the city…</span><span id="metroBootCount">0%</span></div><div id="metroBootProgress" class="metro-progress" role="progressbar" aria-label="Loading stages" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="--metro-progress:0%"><i></i></div><button id="metroBootRetry" type="button" hidden onclick="location.reload()">Try again</button><div class="metro-version">BUILD 465</div></section></main><div id="hud"><b>MetroDrive – City Simulator</b><p id="area"></p><p id="speed"></p><p id="task">Choose a job</p><button id="mission">New job</button> <button id="reset">Reset</button></div><div id="hint">Click the game | WASD | H = Horn | Scroll wheel | Right mouse button</div><canvas id="map" width="220" height="150"></canvas><script>
 (function(){
 var lang='en';try{lang=localStorage.getItem('taxi-language')||'en';}catch(e){}
 var root=document.getElementById('gameIntro'),bar=document.getElementById('metroBootProgress'),count=document.getElementById('metroBootCount'),message=document.getElementById('bootMessage'),retry=document.getElementById('metroBootRetry'),taxi=document.getElementById('mdTaxi338');
@@ -1542,9 +1542,47 @@ function metroNatureWater435(x,z){
  let group=metroNature435.waterCells.get(Math.floor(x/240)*10000+Math.floor(z/240));if(group)for(let q of group){let t=Math.max(0,Math.min(1,((x-q.x)*q.dx+(z-q.z)*q.dz)/q.l2)),d=Math.hypot(x-q.x-t*q.dx,z-q.z-t*q.dz),w=q.a+(q.b-q.a)*t;best=Math.min(best,d-w+1.8*Math.sin(x*.055+z*.034));}return best;
 }
 function metroNatureHill435(x,z){if(!metroNature435)return 0;let h=0;for(let q of metroNature435.peaks){if(Math.abs(x-q.x)>q.bound||Math.abs(z-q.z)>q.bound)continue;let dx=x-q.x,dz=z-q.z,u=(dx*q.cs+dz*q.sn)/q.rx,v=(-dx*q.sn+dz*q.cs)/q.rz,r=Math.hypot(u,v),a=Math.atan2(v,u),shape=1+.13*Math.cos(a*3+q.seed)+.07*Math.sin(a*5);if(r>2.2)continue;let fall=Math.exp(-Math.pow(r/shape,1.72))*smooth((2.2-r)/.65),ridge=1+.08*Math.sin(x*.024+z*.019)+.045*Math.sin(x*.048-z*.031);h=Math.max(h,q.h*fall*ridge);}return h;}
-var metroShoreGrid433=null;
-function waterGap(x,z){if(metroShoreGrid433){let i=(x+4600)/10,j=(z+4100)/10;if(Number.isInteger(i)&&Number.isInteger(j)&&i>=0&&i<=920&&j>=0&&j<=820){let k=j*921+i,v=metroShoreGrid433[k];if(!Number.isNaN(v))return v;v=metroRawWaterGap433(x,z);metroShoreGrid433[k]=v;return v;}}return metroRawWaterGap433(x,z);}
+var metroShoreGrid433=null,metroIslandMask465=null;
+function waterGap(x,z){if(metroShoreGrid433){let i=(x+4600)/10,j=(z+4100)/10;if(Number.isInteger(i)&&Number.isInteger(j)&&i>=0&&i<=920&&j>=0&&j<=820){let k=j*921+i,v=metroShoreGrid433[k];if(!Number.isNaN(v))return v;v=metroCleanWaterGap465(x,z);metroShoreGrid433[k]=v;return v;}}return metroCleanWaterGap465(x,z);}
 function metroRawWaterGap433(x,z){let wx=x,wz=z,extension=metroOuterGap420(x,z);x/=1.23;z/=1.23;let v=Math.max(polyGap(x,z,mainland),polyGap(x,z,beach));/* Small offshore islets removed; keep the mainland and inhabited beach peninsula. */let noise=2.8*Math.sin(x*.021+z*.019)+1.6*Math.cos(z*.047)+.7*Math.sin(x*.083-z*.062);let land=Math.max(extension,1.23*(v+noise));for(let [a,b,rx,rz] of inlandLakes){let d=(Math.hypot((x-a)/rx,(z-b)/rz)-1)*Math.min(rx,rz)*1.23;land=Math.min(land,d+noise*.65);}return Math.min(land,metroRiverGap427(wx,wz),metroBoundary427(wx,wz),metroNatureWater435(wx,wz));}
+
+ // Remove disconnected, unused land components from the actual terrain, not just the map.
+ // A 20 m topology grid is built after final roads and natural waterways are generated.
+ function metroCleanWaterGap465(x,z){
+  let raw=metroRawWaterGap433(x,z),mask=metroIslandMask465;if(raw<=0||!mask)return raw;
+  let gx=(x+4600)/20,gz=(z+4100)/20,ix=Math.round(gx),iz=Math.round(gz),best=Infinity,kind=0;
+  if(ix<0||ix>460||iz<0||iz>410)return raw;
+  let k=iz*461+ix;if(mask[k]===1||mask[k]===3)return raw;if(mask[k]===2)return -Math.max(12,Math.min(100,raw));
+  // Recover the true coast between grid samples without recreating isolated specks.
+  for(let j=Math.max(0,iz-1);j<=Math.min(410,iz+1);j++)for(let i=Math.max(0,ix-1);i<=Math.min(460,ix+1);i++){let v=mask[j*461+i];if(!v)continue;let d=(gx-i)**2+(gz-j)**2;if(d<best||d===best&&v!==2){best=d;kind=v;}}
+  return kind===1||kind===3?raw:-Math.max(12,Math.min(100,raw));
+ }
+ async function metroCleanIslands465(){
+  if(!coastalWorldActive||metroIslandMask465)return;
+  const W=461,H=411,N=W*H,labels=new Int32Array(N),protect=new Uint8Array(N),mask=new Uint8Array(N),queue=new Int32Array(N),sizes=[0],keep=new Set();
+  for(let j=0;j<H;j++){for(let i=0;i<W;i++){let k=j*W+i,v=metroRawWaterGap433(i*20-4600,j*20-4100);labels[k]=v>0?-1:0;}
+   if(j&&j%40===0)await boot('Creating terrain · coastline…');
+  }
+  // Roads, parking and bridge approaches retain their existing land; no road IDs are changed.
+  for(let e of edges){if(e.cloudRoad)continue;let dx=e.q.x-e.p.x,dz=e.q.z-e.p.z,n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/10)),r=Math.max(1,Math.ceil((e.w/2+22)/20));
+   for(let j=0;j<=n;j++){let p={x:e.p.x+dx*j/n,z:e.p.z+dz*j/n},ix=Math.round((p.x+4600)/20),iz=Math.round((p.z+4100)/20);for(let v=Math.max(0,iz-r);v<=Math.min(H-1,iz+r);v++)for(let u=Math.max(0,ix-r);u<=Math.min(W-1,ix+r);u++){if((u-ix)**2+(v-iz)**2<=r*r)protect[v*W+u]=1;}}
+  }
+  let largest=0;
+  for(let k=0;k<N;k++){if(labels[k]!==-1)continue;let id=sizes.length,head=0,tail=1,used=false;queue[0]=k;labels[k]=id;
+   while(head<tail){let q=queue[head++],xx=q%W,zz=(q/W)|0;if(protect[q])used=true;
+    for(let n of [xx>0?q-1:-1,xx<W-1?q+1:-1,zz>0?q-W:-1,zz<H-1?q+W:-1])if(n>=0&&labels[n]===-1){labels[n]=id;queue[tail++]=n;}
+   }
+   sizes.push(tail);if(used)keep.add(id);if(tail>(sizes[largest]||0))largest=id;
+  }
+  if(largest)keep.add(largest);let removed=0,removedCells=0;
+  for(let id=1;id<sizes.length;id++)if(!keep.has(id)){removed++;removedCells+=sizes[id];}
+  for(let k=0;k<N;k++)mask[k]=labels[k]>0?(keep.has(labels[k])?1:2):protect[k]?3:0;
+  metroIslandMask465=mask;
+  // Invalidate any previously evaluated raw coastline points before height generation.
+  metroShoreGrid433?.fill(NaN);
+  window.metroIslandAudit465={components:sizes.length-1,retained:keep.size,removed,removedAreaM2:removedCells*400,gridMeters:20};
+  console.info('Unused island cleanup',window.metroIslandAudit465);
+ }
 const northwestVillageAreas=[[-1630,-810,60,155],[-1390,-1300,108,155],[-1060,-1350,88,145],[-705,-1380,67,105],[-228,-1562,62,85],[318,-1472,72,100],[873,-1433,63,105],[848,-1269,57,85]];
 // Northern ridge: several distinct peaks, with a lower valley separating them.
 const northernRangePeaks=[[-1740,-1500,95,155,190],[-1440,-1750,100,170,130],[-1020,-1710,125,155,125],[-680,-1765,142,128,116],[-490,-1520,124,130,110],[-105,-1838,155,151,88],[90,-1680,175,160,105],[365,-1615,188,145,110],[535,-1510,147,135,105],[750,-1705,156,125,112],[1020,-1510,139,110,140],[1070,-1260,107,100,120]];
@@ -2747,11 +2785,12 @@ junctionGradeGrid=new Map();{let links=roadIncidence();for(let i=0;i<nodes.lengt
 const metroHeightGrid433=new Float32Array(921*821).fill(NaN);
 metroShoreGrid433=new Float32Array(921*821).fill(NaN);
 // Cache only generated terrain data, keyed to the exact road and nature configuration.
-const metroTerrainCacheKey441=(()=>{let h=2166136261;let raw=JSON.stringify({revision:451,coast:coastalWorldActive,nodes:nodes.map(p=>[p.x,p.y,p.z]),edges:edges.map(e=>[e.a,e.b,e.w,!!e.bridge,!!e.high,!!e.ramp,!!e.skiTunnel,!!e.cloudRoad,e.widthProfiles,e.verticalGrade,e.level327,e.auxiliary,e.busBay?.t,e.taxiBay?.f,e.parkingBay?.t]),nature:metroNature435&&[metroNature435.lakes,metroNature435.peaks,metroNature435.rivers.map(r=>r.segments)],circles:[...terminalRoundabouts.values()].map(q=>[q.id,q.radius,q.outer])});for(let i=0;i<raw.length;i++){h^=raw.charCodeAt(i);h=Math.imul(h,16777619);}return 'terrain441:'+raw.length+':'+(h>>>0);})();
+const metroTerrainCacheKey441=(()=>{let h=2166136261;let raw=JSON.stringify({revision:465,coast:coastalWorldActive,nodes:nodes.map(p=>[p.x,p.y,p.z]),edges:edges.map(e=>[e.a,e.b,e.w,!!e.bridge,!!e.high,!!e.ramp,!!e.skiTunnel,!!e.cloudRoad,e.widthProfiles,e.verticalGrade,e.level327,e.auxiliary,e.busBay?.t,e.taxiBay?.f,e.parkingBay?.t]),nature:metroNature435&&[metroNature435.lakes,metroNature435.peaks,metroNature435.rivers.map(r=>r.segments)],circles:[...terminalRoundabouts.values()].map(q=>[q.id,q.radius,q.outer])});for(let i=0;i<raw.length;i++){h^=raw.charCodeAt(i);h=Math.imul(h,16777619);}return 'terrain441:'+raw.length+':'+(h>>>0);})();
 let metroTerrainDB441=null,metroTerrainCacheHit441=false;
-function metroTerrainRead441(){return new Promise(resolve=>{let settled=false,timer=setTimeout(()=>finish(false),350);function finish(hit){if(settled)return;settled=true;clearTimeout(timer);resolve(hit);}try{if(!window.indexedDB)return finish(false);let req=indexedDB.open('metro-world-cache',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('terrain'))req.result.createObjectStore('terrain');};req.onerror=()=>finish(false);req.onsuccess=()=>{metroTerrainDB441=req.result;if(settled)return;try{let get=metroTerrainDB441.transaction('terrain').objectStore('terrain').get(metroTerrainCacheKey441);get.onerror=()=>finish(false);get.onsuccess=()=>{if(settled)return;let v=get.result;if(v?.height?.length===metroHeightGrid433.length&&v?.shore?.length===metroShoreGrid433.length){metroHeightGrid433.set(v.height);metroShoreGrid433.set(v.shore);metroTerrainCacheHit441=true;finish(true);}else finish(false);};}catch{finish(false);}};}catch{finish(false);}});}
-function metroTerrainWrite441(){if(!metroTerrainDB441||metroTerrainCacheHit441)return;try{let tx=metroTerrainDB441.transaction('terrain','readwrite'),store=tx.objectStore('terrain');store.clear();store.put({height:metroHeightGrid433,shore:metroShoreGrid433},metroTerrainCacheKey441);tx.onerror=()=>{};}catch{}}
+function metroTerrainRead441(){return new Promise(resolve=>{let settled=false,timer=setTimeout(()=>finish(false),350);function finish(hit){if(settled)return;settled=true;clearTimeout(timer);resolve(hit);}try{if(!window.indexedDB)return finish(false);let req=indexedDB.open('metro-world-cache',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('terrain'))req.result.createObjectStore('terrain');};req.onerror=()=>finish(false);req.onsuccess=()=>{metroTerrainDB441=req.result;if(settled)return;try{let get=metroTerrainDB441.transaction('terrain').objectStore('terrain').get(metroTerrainCacheKey441);get.onerror=()=>finish(false);get.onsuccess=()=>{if(settled)return;let v=get.result;if(v?.height?.length===metroHeightGrid433.length&&v?.shore?.length===metroShoreGrid433.length&&(!coastalWorldActive||v?.islandMask?.length===461*411)){metroHeightGrid433.set(v.height);metroShoreGrid433.set(v.shore);if(v.islandMask)metroIslandMask465=v.islandMask;metroTerrainCacheHit441=true;finish(true);}else finish(false);};}catch{finish(false);}};}catch{finish(false);}});}
+function metroTerrainWrite441(){if(!metroTerrainDB441||metroTerrainCacheHit441)return;try{let tx=metroTerrainDB441.transaction('terrain','readwrite'),store=tx.objectStore('terrain');store.clear();store.put({height:metroHeightGrid433,shore:metroShoreGrid433,islandMask:metroIslandMask465},metroTerrainCacheKey441);tx.onerror=()=>{};}catch{}}
 await metroTerrainRead441();
+ await metroCleanIslands465();
 function metroVertex433(i,j){i=Math.max(0,Math.min(920,i));j=Math.max(0,Math.min(820,j));let k=j*921+i,h=metroHeightGrid433[k];if(Number.isNaN(h)){h=terrainMeshHeight(i*10-4600,j*10-4100);metroHeightGrid433[k]=h;}return h;}
 function metroVertexAt433(x,z){return metroVertex433(Math.round((x+4600)/10),Math.round((z+4100)/10));}
 function metroSample433(x,z,shore=false){let fx=Math.max(0,Math.min(920,(x+4600)/10)),fz=Math.max(0,Math.min(820,(z+4100)/10)),i=Math.min(919,Math.floor(fx)),j=Math.min(819,Math.floor(fz)),u=fx-i,v=fz-j,k=j*921+i,grid=shore?metroShoreGrid433:metroHeightGrid433;let A=grid[k],B=grid[k+1],C=grid[k+921],D=grid[k+922];if(!Number.isFinite(A+B+C+D)){const get=shore?(a,b)=>waterGap(a*10-4600,b*10-4100):metroVertex433;A=get(i,j);B=get(i+1,j);C=get(i,j+1);D=get(i+1,j+1);}return u+v<=1?A+(B-A)*u+(C-A)*v:D+(C-D)*(1-u)+(B-D)*(1-v);}
