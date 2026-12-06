@@ -11038,13 +11038,38 @@ var mw507=metroWalk507;
 const mwL507=(en,he,es,fr)=>metro405L(en,he,es,fr);
 const mwSmooth507=v=>{v=T.MathUtils.clamp(v,0,1);return v*v*(3-2*v);};
 function mwMsg507(en,he,es,fr){mw507.notice=mwL507(en,he,es,fr);mw507.noticeUntil=performance.now()+3500;}
+
+const mwShops507=[];
+function mwShopBuild507(){
+ for(let q of metroFuelSites504){
+  let found=null;for(let off of [18,23,29,35]){let xx=q.x+q.nx*off,zz=q.z+q.nz*off,yy=mwHeight507(xx,zz,q.y);
+   let safe=true;for(let u of [-5.4,0,5.4])for(let v of [-6,0,6]){let px=xx+q.ux*u+q.nx*v,pz=zz+q.uz*u+q.nz*v;if(waterGap(px,pz)<6||roadFootprint(px,pz,yy,3)||Math.abs(mwHeight507(px,pz,yy)-yy)>.7||obs.some(o=>Math.abs(px-o.x)<o.w/2+1&&Math.abs(pz-o.z)<o.d/2+1)||trees.some(t=>Math.hypot(px-t.x,pz-t.z)<1.5))safe=false;}
+   if(safe){found={xx,zz,yy};break;}
+  }
+  if(!found)continue;
+  let {xx,zz,yy}=found,g=new T.Group();g.position.set(xx,yy,zz);g.rotation.y=Math.atan2(q.nx,q.nz);g.name='Metro Fuel convenience shop '+q.id;scene.add(g);let walls=[];
+  function B(w,h,d,c,x,y,z,solid=false){let m=box(w,h,d,c,x,y,z,g);if(solid)walls.push({x,z,w,d});return m;}
+  B(10.8,.16,11.6,0xb8b9b1,0,-.03,0);B(10.9,.28,11.7,0x344a4e,0,4.5,0);
+  B(.22,4.5,11.4,0xdce2dd,-5.3,2.25,0,true);B(.22,4.5,11.4,0xdce2dd,5.3,2.25,0,true);B(10.6,4.5,.22,0xdce2dd,0,2.25,5.6,true);
+  for(let side of [-1,1]){B(3.75,.65,.18,0x607578,side*3.45,.325,-5.6,true);let glass=new T.Mesh(new T.BoxGeometry(3.75,3.15,.12),new T.MeshStandardMaterial({color:0xbad7db,transparent:true,opacity:.25,roughness:.15,depthWrite:false}));glass.position.set(side*3.45,2.2,-5.6);g.add(glass);B(.12,4.25,.20,0x365054,side*1.52,2.13,-5.6,true);B(.12,4.25,.20,0x365054,side*5.3,2.13,-5.6);}
+  B(10.6,.67,.20,0x087e67,0,4.0,-5.6);B(4.5,.15,1.2,0xd3d5cc,0,.02,-6.1);
+  for(let k of [-1,1]){B(1.15,2.2,5.5,0x919d99,k*2.65,1.1,1.1,true);for(let j=0;j<3;j++){B(1.25,.12,5.7,0xe9ece9,k*2.65,.55+j*.67,1.1);for(let n=0;n<8;n++)B(.42,.36,.45,[0x45a792,0xe7bd56,0xc16d59,0x638cb1][(n+j)%4],k*2.65,.80+j*.67,-1.2+n*.65);}}
+  B(3.6,1.22,1.1,0x45605d,0,.61,4.4,true);B(.55,.55,.44,0x202c34,.65,1.5,4.4);B(.65,.15,.48,0x303a3e,-.65,1.29,4.4);
+  for(let z of [-3,0,3])B(5,.07,.24,0xffffff,0,4.27,z);
+  let cv=document.createElement('canvas');cv.width=512;cv.height=96;let c=cv.getContext('2d');c.fillStyle='#087e67';c.fillRect(0,0,512,96);c.fillStyle='#fff';c.font='bold 49px system-ui';c.textAlign='center';c.fillText('METRO MARKET',256,65);let sign=new T.Mesh(new T.PlaneGeometry(7,.7),new T.MeshBasicMaterial({map:new T.CanvasTexture(cv),side:T.DoubleSide}));sign.position.set(0,4.0,-5.73);sign.rotation.y=Math.PI;g.add(sign);g.updateMatrixWorld(true);
+  mwShops507.push({q,g,walls});
+ }
+ window.metroWalkShops507=mwShops507.length;
+}
+function mwShopCollision507(px,pz,yy){for(let a of mwShops507){if(Math.hypot(px-a.g.position.x,pz-a.g.position.z)>10||Math.abs(yy-a.g.position.y)>2.5)continue;let p=a.g.worldToLocal(new T.Vector3(px,yy,pz));if(a.walls.some(o=>Math.abs(p.x-o.x)<o.w/2+.40&&Math.abs(p.z-o.z)<o.d/2+.40))return true;}return false;}
+
 function mwActor507(){if(mw507.rig)return mw507.rig;let r=humanRig(scene,1,false);r.actor.scale.setScalar(1.65);r.actor.visible=false;r.high=true;let geos=humanTemplate(r.index,true);r.meshes.forEach((m,i)=>{m.geometry=geos[i];m.castShadow=true;});mw507.rig=r;return r;}
 function mwHeight507(px,pz,ref){let yy=surfaceHeight(px,pz,ref);return yy+(roadFootprint(px,pz,yy,.1)?.18:roadFootprint(px,pz,yy,2.4)?.42:.16);}
 function mwBlocked507(px,pz,ref,ignoreCar=false){
  if(outsideMainWorld(px,pz)||oasisRadius(px,pz)<1.12||lavaDistance(px,pz)<2.5)return true;
  let yy=mwHeight507(px,pz,ref);if(!Number.isFinite(yy)||Math.abs(yy-ref)>1.3)return true;
  if(coastalWorldActive&&waterGap(px,pz)<0&&!roadFootprint(px,pz,yy,.25))return true;
- if(!collisionGrid)initCollisionGrid();
+ if(mwShopCollision507(px,pz,yy))return true;if(!collisionGrid)initCollisionGrid();
  for(let o of spatialAt(collisionGrid.obs,px,pz))if(Math.abs(px-o.x)<o.w/2+.42&&Math.abs(pz-o.z)<o.d/2+.42)return true;
  for(let o of spatialAt(collisionGrid.trees,px,pz))if(Math.hypot(px-o.x,pz-o.z)<.65)return true;
  function hit(g){if(!g?.position||Math.abs(g.position.y-yy)>3.1)return false;let dx=px-g.position.x,dz=pz-g.position.z,c=Math.cos(g.rotation.y),n=Math.sin(g.rotation.y);return Math.abs(dx*c-dz*n)<(g.userData.hitW||2.22)+.48&&Math.abs(dx*n+dz*c)<(g.userData.hitL||4.73)+.48;}
@@ -11133,7 +11158,7 @@ function mwWalking507(now,dt){
  r.moving=moving;r.seated=false;poseHuman(r,now,dt*(run?1.65:1));if(run){r.body.rotation.x=.15;for(let a of r.arms)a.elbow.rotation.x=.9;}
 }
 function mwMap507(c,X,Z){if(!mw507||mw507.mode==='drive'||!mw507.rig)return;let p=mw507.rig.actor.position;c.save();c.translate(X(p.x),Z(p.z));c.fillStyle='#2386ed';c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(0,0,7,0,Math.PI*2);c.fill();c.stroke();c.restore();}
-function mwInteract507(){if(mw507.mode!=='walk')return;let p=mw507.rig.actor.position,q=metroFuelSites504.find(q=>Math.hypot(q.x-p.x,q.z-p.z)<24);if(q){window.metroPhone455?.open(19);return;}mwMsg507('No interaction nearby.','אין מקום פעיל בקרבתך.','No hay interacción cerca.','Aucune interaction à proximité.');}
+function mwInteract507(){if(mw507.mode!=='walk')return;let p=mw507.rig.actor.position,shop=mwShops507.find(a=>Math.hypot(a.g.position.x-p.x,a.g.position.z-p.z)<8);if(shop){mwMsg507('Metro Market · convenience shop','Metro Market · חנות נוחות','Metro Market · tienda','Metro Market · supérette');return;}let q=metroFuelSites504.find(q=>Math.hypot(q.x-p.x,q.z-p.z)<24);if(q){window.metroPhone455?.open(19);return;}mwMsg507('No interaction nearby.','אין מקום פעיל בקרבתך.','No hay interacción cerca.','Aucune interaction à proximité.');}
 function mwPhone507(){let p=document.getElementById('metroPhone372');p?.querySelector('.mphome')?.click();if(p)p.classList.toggle('mw507-phone-focus');}
 function mwBefore507(){if(mw507.mode==='drive')return;zoom=T.MathUtils.clamp(zoom,7,18);if(!mwAllowed507()||mw507.owner!==onlineUser?.id||mw507.car!==(busMode?'bus:'+busFleet.indexOf(busVehicle):'car:'+fleet.indexOf(vehicle))){mwReset507();return;}drive={gas:0,brake:1,steer:0,reverse:false};s=0;playerSlideX=playerSlideZ=playerWheelTravel=0;}
 function mwFrame507(now,dt){
@@ -11187,6 +11212,7 @@ window.addEventListener('keyup',e=>{let code=({ArrowUp:'KeyW',ArrowDown:'KeyS',A
 window.addEventListener('blur',()=>{mw507.keys.clear();mw507.shift=false;});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){mw507.keys.clear();mw507.shift=false;}});
 
+try{mwShopBuild507();}catch(e){console.warn('Metro Market placement',e);}
 window.metroCityReady336=true;if(window.metroBootFinish338)window.metroBootFinish338();else document.getElementById('gameIntro').style.display='none';window.metroLoading441={milliseconds:Math.round(performance.now()-bootStart),terrainCacheHit:metroTerrainCacheHit441};console.info('MetroDrive initialization ms',window.metroLoading441);setTimeout(metroTerrainWrite441,500);
 if(document.hidden)suspendGame();else queueGameFrame();
 
