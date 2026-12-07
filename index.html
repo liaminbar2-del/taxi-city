@@ -10893,12 +10893,48 @@ function metroExpansionArt420(){
  for(let e of metroTollEdges420){if(!e.bridge)continue;for(let t=45;t<e.len-30;t+=85){let f=t/e.len,deck=roadDeckY(e,f),p=mapRoadPoint(e,f,0);let posts=[];for(let side of [-1,1]){let q=motorwayPoint(e,f,side*e.w*.25),bottom=terrainMeshHeight(q.x,q.z),natural=waterGap(q.x,q.z)>0?naturalGround(q.x,q.z):bottom;if(deck-bottom<4||natural>deck-3)continue;let blocked=spatialAt(footprintGrid,q.x,q.z).some(k=>{if(k===e)return false;let dx=k.q.x-k.p.x,dz=k.q.z-k.p.z,u=Math.max(0,Math.min(1,((q.x-k.p.x)*dx+(q.z-k.p.z)*dz)/(dx*dx+dz*dz||1))),d=Math.hypot(q.x-k.p.x-u*dx,q.z-k.p.z-u*dz),y=roadDeckY(k,u);return d<widthAt(k,u)/2+5&&y>=bottom-2&&y<deck+2;});if(blocked)continue;posts.push({q,bottom});}if(posts.length!==2)continue;let g=new T.Group();g.position.set(p.x,deck,p.z);g.rotation.y=Math.atan2(e.q.x-e.p.x,e.q.z-e.p.z);for(let [i,o] of posts.entries()){let height=deck-o.bottom-.9;box(2.3,height,3.1,0xa6a8a4,(i===0?-1:1)*e.w*.25,-height/2-.9,0,g);}box(e.w*.65,.75,3.8,0x9c9f9c,0,-.65,0,g);scene.add(g);}}
  for(let [e,dir,t] of [[metroTollEdges420[0],1,.24],[metroTollEdges420.at(-1),-1,.73]]){if(!e)continue;let w=widthAt(e,t),lw=w/4;
  for(let i=0;i<2;i++){let l=lane(e,dir,dir===1?t:1-t,i),p=l.p,d=l.d,g=new T.Group();g.position.copy(p);g.rotation.y=Math.atan2(-d.x,-d.z);
- let island=-lw*.47;box(.85,.34,15,0xb4b3aa,island,.17,1,g);for(let side of [-1,1])box(.045,.09,14.6,0xe4b63d,island+side*.42,.36,1,g);for(let end of [-1,1]){box(.78,.34,.48,0xa6a7a1,island,.17,1+end*7.7,g);for(let k=0;k<3;k++)box(.76,.035,.12,k%2?0x323638:0xe9ba39,island,.36,1+end*(7.1+k*.18),g);}box(.9,2.8,2.3,0xd5d7d5,island,1.7,-2.3,g);box(.94,1.0,1.9,0x3b505d,island,2.15,-2.3,g);box(1.18,.22,2.65,0xe6e8e5,island,3.20,-2.3,g);box(.10,.65,1.65,0x738e9b,island+.49,2.15,-2.3,g);box(.10,.65,1.65,0x738e9b,island-.49,2.15,-2.3,g);box(.22,.40,.24,0x2a3036,island+.62,1.35,-1.2,g);box(.045,.18,.17,0x84b7c5,island+.745,1.42,-1.2,g);box(.045,.035,.14,0x111a21,island+.745,1.28,-1.2,g);box(.06,.75,.08,0xc3cbd0,island+.51,2.15,-2.3,g);box(.06,.75,.08,0xc3cbd0,island+.51,2.15,-1.55,g);box(.06,.07,1.65,0xc3cbd0,island+.51,2.49,-2.3,g);box(.10,.16,1.92,0x23343b,island+.49,1.72,-2.3,g);for(let z0 of [-5,5])box(.22,.85,.22,0xffce42,island,.43,z0,g);
- box(.9,6,.9,0x80878a,island,3,0,g);box(lw,.55,9,0x334550,0,6.1,0,g);box(lw+.1,.18,9.2,0xb9c1c1,0,6.45,0,g);for(let zz of [-3,0,3]){let lamp=box(lw*.65,.08,.28,0xffffff,0,5.78,zz,g);lamp.material=new T.MeshStandardMaterial({color:0xffffff,emissive:0xd7ebfa,emissiveIntensity:.7});}
- let cv=document.createElement('canvas');cv.width=512;cv.height=192;let ctx=cv.getContext('2d');ctx.fillStyle='#1a394d';ctx.fillRect(0,0,512,192);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='bold 42px Arial';ctx.fillText('TOLL · STOP',256,65);ctx.font='bold 31px Arial';ctx.fillText('$3,000 / 12H',256,110);ctx.font='bold 25px Arial';ctx.fillText('$5,000 / 24H',256,140);ctx.font='28px Arial';ctx.fillText('LANE '+(i+1),256,178);let tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;let sign=new T.Mesh(new T.PlaneGeometry(lw*.8,2),new T.MeshBasicMaterial({map:tex}));sign.position.set(0,5,4.65);g.add(sign);
- box(.55,1.3,.55,0xe8b03c,island,.65,0,g);box(.60,.10,.60,0x303b40,island,1.32,0,g);box(.065,.30,.25,0x303b40,island+.29,.85,0,g);box(.35,.10,.35,0x8b969b,island,.09,0,g);let pivot=new T.Group();pivot.position.set(island,1.15,0);g.add(pivot);let length=lw*.90;for(let j=0;j<10;j++)box(length/10,.19,.16,j%2?0xc52b32:0xf4f4ed,length*(j+.5)/10,0,0,pivot);
- let red=new T.MeshStandardMaterial({color:0xd52530,emissive:0xd52530,emissiveIntensity:.7}),green=new T.MeshStandardMaterial({color:0x27ce60,emissive:0x27ce60,emissiveIntensity:.7}),light=box(.38,.38,.2,0xc62b2b,0,3.65,4.65,g);light.material=red;
- box(lw*.82,.035,.35,0xf7f4e8,0,.20,7,g);for(let j=0;j<4;j++)box(lw*.65,.035,.18,0xf1f0dc,0,.20,13+j*2.8,g);for(let zz of [9.5,25]){box(.26,.025,2.2,0xf7f4e8,0,.24,zz+.65,g);for(let side of [-1,1]){let tip=box(.22,.025,1.15,0xf7f4e8,side*.30,.24,zz-.55,g);tip.rotation.y=side*Math.PI/4;}}scene.add(g);
+
+ let island=-lw*.47;
+ const part=(w,h,d,c,x,y,z,parent=g)=>box(w,h,d,c,x,y,z,parent);
+ const steel=0x77848b, trim=0x35434c, concrete=0xb5b4ad;
+ // Newly constructed toll island, booth, canopy and payment equipment.
+ part(.84,.30,16,concrete,island,.15,1);
+ for(let end of [-1,1]){let nose=part(.70,.28,1.05,concrete,island,.14,1+end*8.25);for(let k=0;k<5;k++)part(.69,.025,.13,k%2?0x24292b:0xe5bd43,island,.305,1+end*(7.5+k*.15));}
+ for(let side of [-1,1]){part(.045,.08,15.6,0xe3bc45,island+side*.40,.30,1);part(.055,.055,15.5,0x969a95,island+side*.34,.34,1);}
+ const bx=island,bz=-3.1;
+ part(.88,.30,2.65,trim,bx,.46,bz);
+ part(.84,.85,2.45,0xc8ced0,bx,1.03,bz);
+ part(.81,1.15,2.35,0x344c59,bx,2.03,bz);
+ for(let side of [-1,1]){let pane=part(.035,1.02,2.19,0x79939f,bx+side*.415,2.03,bz);pane.material=new T.MeshStandardMaterial({color:0x7795a3,metalness:.4,roughness:.18});for(let k of [-1,0,1])part(.055,1.13,.055,steel,bx+side*.44,2.03,bz+k*1.09);part(.06,.065,2.3,steel,bx+side*.44,1.49,bz);}
+ for(let end of [-1,1]){part(.76,.98,.045,0x72909d,bx,2.03,bz+end*1.19);part(.055,1.1,.055,steel,bx,2.03,bz+end*1.23);}
+ part(.96,.20,2.66,0xd6dcdf,bx,2.72,bz);part(.99,.08,2.70,trim,bx,2.86,bz);
+ part(.035,.75,.68,0x5c6a71,bx-.445,.99,bz-.65);part(.045,.08,.15,0xbfc8ca,bx-.47,1.1,bz-.42);
+ part(.22,.075,1.15,0x495962,bx+.51,1.45,bz+.1);
+ part(.50,.88,.48,0xc1c9cc,island,.76,2.5);part(.54,.18,.52,trim,island,1.28,2.5);
+ part(.055,.30,.31,0x17232a,island+.28,1.13,2.5);part(.06,.17,.25,0x72b5c0,island+.315,1.17,2.5);
+ part(.065,.07,.17,0x131b20,island+.32,.94,2.5);for(let k=0;k<3;k++)for(let j=0;j<3;j++)part(.018,.027,.028,0xd1d7d8,island+.322,.85+k*.035,2.42+j*.055);
+ for(let zz of [-6.6,6.6]){part(.20,.95,.20,0xe7b939,island,.79,zz);part(.205,.14,.205,trim,island,1.12,zz);}
+ // Structural canopy modules aligned over each lane.
+ for(let zz of [-4.1,4.1]){part(.58,.22,.72,concrete,island,.43,zz);part(.34,5.22,.34,steel,island,3.02,zz);}
+ part(lw,.48,10.2,trim,0,5.80,0);part(lw,.14,10.4,0xc2c9cc,0,6.11,0);
+ for(let zz of [-4.8,4.8]){part(lw,.48,.16,0xe1e5e6,0,5.82,zz);part(lw,.085,.19,0x27717c,0,5.62,zz);}
+ for(let zz of [-3.8,-1.9,0,1.9,3.8])part(lw,.10,.12,steel,0,5.50,zz);
+ for(let zz of [-3,0,3]){let lamp=part(lw*.52,.07,.20,0xffffff,0,5.42,zz);lamp.material=new T.MeshStandardMaterial({color:0xeef6ff,emissive:0xd7ebfa,emissiveIntensity:1.1});}
+ let cv=document.createElement('canvas');cv.width=512;cv.height=192;let ctx=cv.getContext('2d');ctx.fillStyle='#18232b';ctx.fillRect(0,0,512,192);ctx.strokeStyle='#85939b';ctx.lineWidth=5;ctx.strokeRect(3,3,506,186);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='bold 45px Arial';ctx.fillText('TOLL / LANE '+(i+1),256,54);ctx.font='bold 30px Arial';ctx.fillText('$3,000 / 12H',256,103);ctx.fillText('$5,000 / 24H',256,140);ctx.font='24px Arial';ctx.fillText('STOP • PAY • PROCEED',256,176);let tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;let sign=new T.Mesh(new T.PlaneGeometry(lw*.84,1.12),new T.MeshBasicMaterial({map:tex}));sign.position.set(0,4.85,5.05);g.add(sign);
+ // Barrier mechanism and striped articulated arm.
+ part(.46,.86,.55,0xe6a52d,island,.73,0);part(.49,.10,.58,trim,island,1.20,0);part(.04,.30,.24,trim,island+.245,.79,0);
+ let pivot=new T.Group();pivot.position.set(island,1.18,0);g.add(pivot);let length=lw*.90;
+ for(let j=0;j<12;j++)part(length/12,.115,.115,j%2?0xc52331:0xf2f3ee,length*(j+.5)/12,0,0,pivot);
+ part(.09,.14,.14,0x303b42,length,0,0,pivot);
+ let red=new T.MeshStandardMaterial({color:0xd52530,emissive:0xd52530,emissiveIntensity:1.4}),green=new T.MeshStandardMaterial({color:0x27ce60,emissive:0x27ce60,emissiveIntensity:1.4});
+ part(.10,2.4,.10,steel,island,1.50,1.3);part(.38,.55,.30,0x20282c,island,2.65,1.3);
+ let light=new T.Mesh(new T.CircleGeometry(.145,20),red);light.position.set(island,2.65,1.46);g.add(light);part(.38,.10,.29,trim,island,2.86,1.52);
+ // Fixed camera and small lane sensors as decorative equipment.
+ part(.13,.78,.13,steel,island,3.3,4.1);part(.22,.19,.40,0xe0e4e5,island,3.75,4.14);part(.15,.13,.035,0x1c2930,island,3.75,4.35);
+ for(let zz of [1.4,3.7]){part(lw*.68,.018,.035,0x34393b,0,.035,zz);for(let side of [-1,1])part(.035,.018,2.3,0x34393b,side*lw*.33,.035,zz-1.15);}
+ part(lw*.82,.035,.38,0xf7f4e8,0,.07,7);
+ for(let zz of [10,23]){part(.22,.025,2.2,0xf7f4e8,0,.08,zz+.65);for(let side of [-1,1]){let tip=part(.19,.025,1.05,0xf7f4e8,side*.28,.08,zz-.55);tip.rotation.y=side*Math.PI/4;}}
+ scene.add(g);
  metroGates423.push({e,dir,i,t:dir===1?t:1-t,p:p.clone(),d:d.clone(),width:lw,pivot,light,red,green,wait:0,open:0,npc516:null});
  }} 
  // Regional buildings now use the same detailed architecture catalog as the central city.
