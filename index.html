@@ -11072,9 +11072,7 @@ b(L('Cancel call','בטל שיחה','Cancelar','Annuler'),()=>metroCallEnd413(c.
 }
 }
 for(let h of v.history){let p=q.profiles.find(x=>x.user_id===h.peer);el('p',(p?.nickname||'Player')+' · '+date(h.at));}
-}
-else{el('p',L('Voice calls require the secure audio service.','שיחות קוליות דורשות שרת שמע מאובטח.','Se requiere el servicio de audio.','Service audio requis.'));b(L('Choose contact','בחר איש קשר','Elegir contacto','Choisir un contact'),()=>change('people'),'md413-primary');}
-for(let h of v.history){let p=q.profiles.find(x=>x.user_id===h.peer);el('p',(p?.nickname||'Player')+' · '+date(h.at));}
+
 }else{
 let searchBox=el('div',undefined,'md468-searchbox');searchBox.innerHTML=svg('search');let search=el('input',undefined,'md413-search',searchBox);search.type='search';search.placeholder=L('Search','חיפוש','Buscar','Rechercher');search.value=q.query||'';
 let filters=el('div',undefined,'md413-filters');for(let [k,t] of [['all',L('All','הכול','Todo','Tout')],['unread',L('Unread','לא נקראו','No leídos','Non lus')],['approved',L('Contacts','אנשי קשר','Contactos','Contacts')],...(q.tab==='chats'?[['favorite',L('Favorites','מועדפים','Favoritos','Favoris')],['archive',L('Archived','ארכיון','Archivados','Archivées')]]:[])]){let x=b(t,()=>{q.filter=k;renderPeople();},'',filters);x.dataset.filter=k;}
