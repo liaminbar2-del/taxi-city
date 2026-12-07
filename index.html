@@ -5878,6 +5878,27 @@ function drawDashboardFrame(now){if(metroTestActive383){metroTestDashboard391(no
   if(family===2&&viewZ>zz){let shopColor=[0x287d86,0xaa5442,0x4c6584,0xb88c43,0x526c51][style%5];for(let k=0;k<8;k++){let a=-w*.45+w*.9*k/8,b=a+w*.9/8;polygon([P(a,d/2,4.23),P(b,d/2,4.23),P(b,d/2+2.22,4.13),P(a,d/2+2.22,4.13)],dashShade(k%2?0xf3eee1:shopColor));}}
  }
  for(let o of dashSpatial(obs,205,dashBuildingBounds)){if(Math.hypot(o.x-x,o.z-z)>205+Math.max(o.w||0,o.d||0)/2)continue;objectAt(o.x,o.z,()=>drawMapBuilding(o),205);}
+ // Road signs: shaded physical panels, poles and motorway gantries in the dashboard scene.
+ for(let sign of metroSigns416){
+  if(!Number.isFinite(sign.y)||Math.hypot(sign.x-x,sign.z-z)>150||Math.abs(sign.y-y)>18)continue;
+  let direction=sign.e.q.clone().sub(sign.e.p).setY(0).normalize().multiplyScalar(sign.dir);
+  let angle=sign.group?.rotation.y??Math.atan2(-direction.x,-direction.z),guide=sign.type==='guide',h=sign.height||3.7;
+  let w=guide?Math.max(6,widthAt(sign.e,sign.t)*.48):1.45,ph=guide?w/1.95:1.45,off=guide?widthAt(sign.e,sign.t)*.25:0,half=guide?widthAt(sign.e,sign.t)/2+2.4:0;
+  objectAt(sign.x,sign.z,()=>{
+   let P=(u,v,j)=>local(sign.x+u*Math.cos(angle)+v*Math.sin(angle),sign.z-u*Math.sin(angle)+v*Math.cos(angle),j,sign.y);
+   let post=(u,top)=>{let a=.11;polygon([P(u-a,0,0),P(u+a,0,0),P(u+a,0,top),P(u-a,0,top)],dashShade(0x888888,.78));polygon([P(u+a,0,0),P(u+a,-.14,0),P(u+a,-.14,top),P(u+a,0,top)],dashShade(0xaaaaaa,.98));};
+   if(guide){post(-half,h+ph/2+.35);post(half,h+ph/2+.35);polygon([P(-half,0,h+ph/2),P(half,0,h+ph/2),P(half,0,h+ph/2+.4),P(-half,0,h+ph/2+.4)],dashShade(0x999999,.83));}else post(0,h);
+   let ring=[],n=sign.type==='stop'?8:['speed','roundabout'].includes(sign.type)?16:0;
+   if(n){for(let i=0;i<n;i++){let a=i*2*Math.PI/n+Math.PI/8;ring.push([Math.cos(a)*w/2,Math.sin(a)*ph/2]);}}
+   else if(['curve','crossing','signal','work'].includes(sign.type))ring=[[-w/2,-ph/2],[w/2,-ph/2],[0,ph/2]];
+   else ring=[[-w/2,-ph/2],[w/2,-ph/2],[w/2,ph/2],[-w/2,ph/2]];
+   let face=(v)=>ring.map(([u,j])=>P(off+u,v,h+j));
+   let front=face(.09),back=face(-.09);
+   for(let i=0;i<ring.length;i++){let j=(i+1)%ring.length;polygon([front[i],front[j],back[j],back[i]],dashShade(0x777777,.76));}
+   let facing=(x-sign.x)*Math.sin(angle)+(z-sign.z)*Math.cos(angle)>0;
+   polygon(facing?front:back,dashShade(facing?0xc5c5c5:0x929292,1.02),dashShade(0x777777,.78));
+  },150);
+ }
  // Use the very same shaded building renderer for service structures, not a flat icon.
  for(let q of metroFuelSites504){if(Math.hypot(q.x-x,q.z-z)>235||Math.abs(q.y-y)>24)continue;
   if(!q.dashModel516){let len=Math.min(48,q.e.len*.75),angle=Math.atan2(q.ux,q.uz),facade=[[18,.38,len+4,0xd0d0d0,0,6.3,0],[18.1,.47,len+4.1,0x8a8a8a,0,6.65,0]];for(let zz of [-len*.43,len*.43])for(let xx of [-7.5,7.5])facade.push([.46,6,.46,0xbdbdbd,xx,3,zz],[.84,.35,.84,0x888888,xx,.17,zz]);for(let p of metroFuelPumps505(q)){let zz=(p.p.x-q.x)*Math.sin(angle)+(p.p.z-q.z)*Math.cos(angle),xx=-q.e.w/2-1.1;facade.push([1.7,.33,4.2,0x999999,xx,.18,zz],[.9,2.15,1.2,0xd0d0d0,xx,1.2,zz],[.96,.45,1.25,0x777777,xx,2.1,zz],[.08,.82,.9,0x434343,xx+.48,1.55,zz]);}facade.push([.5,5,.5,0x777777,7.8,2.5,-len*.42],[2.5,2.4,.4,0x666666,7.8,4,-len*.42]);q.dashModel516={x:q.x,z:q.z,baseY:q.y+.06,w:19,d:len+5,height:7,angle,solidVolumes:true,facade};}
