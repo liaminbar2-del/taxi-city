@@ -4848,7 +4848,21 @@ const npcPersonalities=[{name:'patient',speed:.78,acc:.70,headway:1.38,brake:.95
 const specialPersonalities=[{name:'impatient',speed:1.18,acc:1,headway:1,brake:1,turn:1},{name:'restless',speed:1.28,acc:1,headway:1,brake:1,turn:1},{name:'erratic',speed:1.12,acc:1,headway:1,brake:1,turn:1},{name:'variable',speed:1.23,acc:1,headway:1,brake:1,turn:1}];
 function npcPersonality(a){return specialTraffic(a)?specialPersonalities[a.index-SPECIAL_TRAFFIC_BASE]:npcPersonalities[Math.floor(metroHash(a.index,449)*npcPersonalities.length)%npcPersonalities.length];}
 function npcPersonalSpeed(a,person){const base=npcRoadSpeed(a.e);return specialTraffic(a)&&!a.e.oneWay&&!a.e.ramp&&!a.e.busBay?Math.min(90,base*person.speed):base*Math.min(1,person.speed);}
-function specialSignalException(a,head){if(!specialTraffic(a)||head.state!==0||head.junction?.mode!=='green'||crossingWindows(head.junction).length||a.e.high||a.e.ramp)return false;return (a.step+a.index)%7===0;}
+function metroEmsRedClear489(a,head){
+ let j=head?.junction,job=metroEmsJobs489().find(q=>q.unit===a&&q.phase==='dispatch');
+ if(!job||head.state!==0||a.v>2.4||!j||['yellow','clear','walk','pedClear','prepare'].includes(j.mode)||crossingWindows(j).length||a.e.high||a.e.ramp)return false;
+ let move=signalPlanMove(j,head),plan=a.planned||a.next||plannedTrafficMove(a,j.id);if(!move||!plan||!move.exits.includes(plan.e))return false;
+ let center=nodes[j.id];
+ for(let b of ai){if(b===a||!b.g?.parent)continue;let d=Math.hypot(b.g.position.x-center.x,b.g.position.z-center.z);if(d<27&&(b.curve&&b.junction===j||j.heads.some(h=>h.e===b.e&&b.dir===h.dir)))return false;}
+ if(Math.hypot(x-center.x,z-center.z)<18)return false;
+ if([...peers.values()].some(b=>Math.hypot(b.pos.x-center.x,b.pos.z-center.z)<18))return false;
+ if(parkedCars.some(b=>Math.hypot(b.position.x-center.x,b.position.z-center.z)<18))return false;
+ return true;
+}
+function specialSignalException(a,head){
+ if(a.g?.userData?.service==='Ambulance'&&metroEmsRedClear489(a,head))return true;
+ if(!specialTraffic(a)||head.state!==0||head.junction?.mode!=='green'||crossingWindows(head.junction).length||a.e.high||a.e.ramp)return false;return (a.step+a.index)%7===0;
+}
 function specialParkingTarget(a,now){if(!specialTraffic(a)||a.curve||a.laneShift||a.li!==0||now<(a.specialParkAfter??0)||!a.e.parkingBay||a.e.parkingBay.side!==a.dir)return null;let q=cityPublicParking.find(v=>v.street&&v.e===a.e);if(!q)return null;return q.slots.filter(v=>!v.reserved&&!parkedCars.some(g=>Math.hypot(g.position.x-v.x,g.position.z-v.z)<12)&&!ai.some(b=>b!==a&&Math.hypot(b.g.position.x-v.x,b.g.position.z-v.z)<13)&&Math.hypot(x-v.x,z-v.z)>18).map(v=>({...v,progress:a.dir===1?v.t:1-v.t})).filter(v=>v.progress>=a.t&&v.progress-a.t<.20).sort((u,v)=>u.progress-v.progress)[0]||null;}
 function specialParkingTick(a,now,dt){let p=a.specialPark;if(!p)return false;let g=a.g;if(p.phase==='park'&&now<p.until){a.v=0;a.braking=true;return true;}if(p.phase==='park'){p.phase='exit';p.u=0;}let u=Math.min(1,p.u+dt*.44),q=p.phase==='exit'?p.to.clone().lerp(p.from,smooth(u)):p.from.clone().lerp(p.to,smooth(u));if(vehicleHitsPlayer(g,q,g.rotation.y)||ai.some(b=>b!==a&&Math.abs(b.g.position.y-q.y)<3&&Math.hypot(b.g.position.x-q.x,b.g.position.z-q.z)<12)||parkedCars.some(b=>b!==g&&Math.hypot(b.position.x-q.x,b.position.z-q.z)<10)||[...peers.values()].some(b=>b.pos.distanceTo(q)<12))return true;g.position.copy(q);p.u=u;a.v=0;a.braking=true;if(u>=1){if(p.phase==='entry'){p.phase='park';p.until=now+5000;a.dwellUntil=p.until;}else{a.specialPark=null;a.dwellUntil=0;a.specialParkAfter=now+45000;}}return true;}
 function incidentActive(a,now=performance.now()){return !!a&&Number.isFinite(a.incidentUntil)&&a.incidentUntil>now;}
@@ -4941,46 +4955,129 @@ function workZoneSolid(px,pz,ph){for(let w of roadWorkSites){if(Math.abs(w.p.y-y
 function laneWorkGap(a,li){let w=roadWorkByEdge.get(a.e),ems=metroEmsZone489(a,li),gap=ems&&a.t<ems.start?Math.max(0,(ems.start-a.t)*a.e.len-(a.g.userData.hitL||4.7)-2):Infinity;if(!w||w.dir!==a.dir||w.li!==li||a.t>w.end+.025||w.event&&a.li===li&&a.t>=w.start&&a.t<=w.end+.025&&!a.laneShift)return gap;return Math.min(gap,Math.max(0,(w.start-a.t)*a.e.len-(a.g.userData.hitL||4.7)-2));}
 function npcIncidentEnd(a,li,nearby){let ems=metroEmsZone489(a,li),end=ems&&a.t<=ems.end?ems.end:-Infinity,w=roadWorkByEdge.get(a.e);if(w&&w.dir===a.dir&&w.li===li&&a.t<=w.end+.04)end=Math.max(end,w.end);for(let b of nearby){if(b!==a&&b.e===a.e&&b.dir===a.dir&&b.li===li&&incidentActive(b)&&b.t>=a.t-.04)end=Math.max(end,b.t+((b.g.userData.hitL||4.7)+3)/a.e.len);}return end;}
 function npcIncidentAhead(a,nearby){let best=laneWorkGap(a,a.li);for(let b of nearby){if(b===a||b.e!==a.e||b.dir!==a.dir||b.li!==a.li||b.t<=a.t||!incidentActive(b))continue;best=Math.min(best,Math.max(0,(b.t-a.t)*a.e.len-(a.g.userData.hitL||4.7)-(b.g.userData.hitL||4.7)-9));}return best;}
-var metroEms485={active:null,next:0,events:[],beep:0,queue:[],serial:0};
+var metroEms485={active:null,jobs:[],next:0,events:[],beep:0,queue:[],serial:0};
+function metroEmsJobs489(){let s=metroEms485;return s.jobs||(s.jobs=s.active?[s.active]:[]);}
+function metroEmsCity489(call){return call?.cityKey||(call.cityKey=missionDistrict(call?.ev?.p||call?.p||new T.Vector3()));}
+function metroEmsForRoad489(e,dir,li=null){return metroEmsJobs489().find(j=>['dispatch','service'].includes(j.phase)&&j.call?.e===e&&j.call?.dir===dir&&(li==null||j.call.li===li))||null;}
 function metroEmsDiscover489(now){
  let st=metroEms485;
- st.queue=st.queue.filter(q=>{let keep=now-q.created<300000;if(!keep){q.ev.stage='unavailable';metroEmsReleasePedestrian489(q);}return keep;});
+ st.queue=st.queue.filter(q=>{let keep=q.kind==='pedestrian'||now-q.created<300000;if(!keep){q.ev.stage='unavailable';metroEmsReleasePedestrian489(q);}return keep;});
  for(let a of ai){if(!a.g?.parent||!incidentActive(a,now)||a.curve||a.recovery||a.g.userData.service||a.e.high||a.e.ramp||a.e.dirt||a.e.parking||Math.hypot(a.g.position.x-x,a.g.position.z-z)>900||a.emsSeen489===a.incidentUntil)continue;
- if(st.queue.some(q=>q.incident===a)||st.active?.calls?.some(q=>q.incident===a))continue;if(st.events.some(v=>v.stage!=='unavailable'&&v.stage!=='complete'&&v.e===a.e&&v.p.distanceTo(a.g.position)<8))continue;
- a.emsSeen489=a.incidentUntil;let ev={id:'ems:'+Math.round(now)+':'+(++st.serial),p:a.g.position.clone(),e:a.e,at:Date.now(),stage:'queued'};st.events.unshift(ev);st.events=st.events.slice(0,24);st.queue.push({incident:a,ev,e:a.e,dir:a.dir,t:a.t,li:a.li,created:now});
+ if(st.queue.some(q=>q.incident===a)||metroEmsJobs489().some(j=>j.calls?.some(q=>q.incident===a)))continue;if(st.events.some(v=>v.stage!=='unavailable'&&v.stage!=='complete'&&v.e===a.e&&v.p.distanceTo(a.g.position)<8))continue;
+ a.emsSeen489=a.incidentUntil;let ev={id:'ems:'+Math.round(now)+':'+(++st.serial),p:a.g.position.clone(),e:a.e,at:Date.now(),stage:'queued'};st.events.unshift(ev);st.events=st.events.slice(0,24);st.queue.push({incident:a,ev,e:a.e,dir:a.dir,t:a.t,li:a.li,created:now,cityKey:missionDistrict(ev.p)});
  }
 }
 function metroEmsRoute489(unit,call){let e=call.e,dir=call.dir,lo=Math.min(.4,mouth(e,dir===1?e.a:e.b)/e.len),hi=1-Math.min(.4,mouth(e,dir===1?e.b:e.a)/e.len),t=Math.max(lo+.015,Math.min(hi-.02,call.t-28/e.len));if(t>=call.t-.015)t=Math.max(lo+.015,Math.min(hi-.02,call.t+18/e.len));if(!Number.isFinite(t)||t<=lo||t>=hi)return null;let dest={e,dir,t},plan=regionalLeg(unit,dest,false,true,metroAvoidToll449);if(!plan?.path?.length||plan.meters>3500||plan.path.some(q=>q.e.busOnly))return null;return {dest,path:plan.path,meters:plan.meters};}
 function metroEmsSetCall489(job,call,route,now){job.call=call;job.dest=route.dest;job.path=route.path;job.phase='dispatch';job.phaseAt=now;call.ev.stage='dispatch';job.unit.ems485=job;job.unit.planned=null;job.unit.dwellUntil=0;}
 function metroEmsCrew489(job){
  let call=job.call,e=call.e,side=call.dir,ft=call.dir===1?call.t:1-call.t,walk=walkWidth(e);
- // A purely non-graphic roadside response animation: standing crew and an empty equipment trolley.
+ // Non-graphic roadside response: two uniformed responders and a stretcher.
  let group=new T.Group(),rigs=[humanRig(group,2,false),humanRig(group,14,false)],trolley=new T.Group();group.add(trolley);scene.add(group);
+ if(call.injuryVisual489){scene.remove(call.injuryVisual489.group);call.injuryVisual489=null;}
  let base=walkEdge(e,ft,side,Math.max(.4,walk*.6)),from=walkEdge(e,call.dir===1?job.dest.t:1-job.dest.t,side,Math.max(.4,walk*.6)),heading=approachHeading(e,side);
  for(let rig of rigs){let vest=box(.48,.42,.23,0xffb527,0,1.21,0,rig.body);vest.material=M(0xffb527);}
  box(1.95,.12,.57,0xe7e9e5,0,.86,0,trolley);for(let xx of [-.78,.78])for(let zz of [-.23,.23]){box(.08,.62,.08,0x747d85,xx,.47,zz,trolley);let wheel=cyl(.11,.06,0x24292c,xx,.15,zz,trolley);wheel.rotation.x=Math.PI/2;}
- let patient=humanRig(group,7,false);patient.actor.position.copy(base);patient.actor.rotation.y=Math.atan2(-heading.x,-heading.z);let sign=new T.Group();box(.65,.18,.09,0xc52b36,0,0,0,sign);box(.18,.65,.09,0xc52b36,0,0,0,sign);sign.position.copy(base).add(new T.Vector3(0,3.2,0));group.add(sign);let cones=Array.from({length:4},()=>makeIncidentCone(group));for(let i=0;i<cones.length;i++){let p=base.clone().addScaledVector(heading,(i-1.5)*2.1);cones[i].position.set(p.x,p.y+.18,p.z);}
+ let patient=call.kind==='pedestrian'&&call.injuredActor?.parent?call.injuredActor.userData.human:humanRig(group,7,false);
+ if(call.kind==='pedestrian'&&patient?.actor?.parent!==group){patient.actor.updateWorldMatrix(true,false);group.attach(patient.actor);}
+ patient.actor.position.copy(base);patient.actor.rotation.y=Math.atan2(-heading.x,-heading.z);patient.actor.userData.metroPedInjured489=true;if(patient.body){patient.body.position.set(0,.27,0);patient.body.rotation.set(0,0,Math.PI/2);}
+ let sign=metroStarOfDavid489(group);sign.position.copy(base).add(new T.Vector3(0,3.2,0));let cones=Array.from({length:4},()=>makeIncidentCone(group));for(let i=0;i<cones.length;i++){let p=base.clone().addScaledVector(heading,(i-1.5)*2.1);cones[i].position.set(p.x,p.y+.18,p.z);}
  job.crew={group,rigs,trolley,base,from,heading,patient,sign};
 }
 function metroEmsCrewTick489(job,now,dt){let q=job.crew;if(!q)return;let progress=Math.max(0,Math.min(1,(now-job.phaseAt)/(job.until-job.phaseAt))),f=progress<.32?progress/.32:progress>.70?(1-progress)/.30:1,p=q.from.clone().lerp(q.base,Math.max(0,f)),angle=Math.atan2(-q.heading.x,-q.heading.z),moving=progress<.32||progress>.70;
- q.patient.actor.position.copy(progress>.70?p:q.base);q.patient.actor.visible=progress<.96;q.patient.moving=progress>.70;poseHuman(q.patient,now,dt);q.sign.position.copy(q.patient.actor.position).add(new T.Vector3(0,3.2,0));q.sign.quaternion.copy(camera.quaternion);q.sign.visible=q.patient.actor.visible;q.trolley.position.set(p.x,p.y+.15,p.z);q.trolley.rotation.y=angle+Math.PI/2;for(let [i,rig] of q.rigs.entries()){let v=p.clone().addScaledVector(q.heading,i===0?-1.45:1.45);rig.actor.position.set(v.x,v.y+.15,v.z);rig.actor.rotation.y=angle+(progress>.70?Math.PI:0);rig.moving=moving;poseHuman(rig,now,dt);}q.group.visible=Math.hypot(p.x-x,p.z-z)<perfTrafficRange+100;}
+ q.patient.actor.position.set(p.x,p.y+(progress>.70?.62:0),p.z);q.patient.actor.rotation.y=angle;q.patient.actor.visible=progress<.96;q.patient.moving=false;if(q.patient.body){q.patient.body.position.set(0,.27,0);q.patient.body.rotation.set(0,0,Math.PI/2);}q.sign.position.copy(q.patient.actor.position).add(new T.Vector3(0,3.2,0));q.sign.quaternion.copy(camera.quaternion);q.sign.visible=q.patient.actor.visible;q.trolley.position.set(p.x,p.y+.15,p.z);q.trolley.rotation.y=angle+Math.PI/2;for(let [i,rig] of q.rigs.entries()){let v=p.clone().addScaledVector(q.heading,i===0?-1.45:1.45);rig.actor.position.set(v.x,v.y+.15,v.z);rig.actor.rotation.y=angle+(progress>.70?Math.PI:0);rig.moving=moving;poseHuman(rig,now,dt);}q.group.visible=Math.hypot(p.x-x,p.z-z)<perfTrafficRange+100;}
 function metroEmsClearCrew489(job){if(job.crew){scene.remove(job.crew.group);job.crew=null;}}
-function metroEmsFinish489(job,success){let st=metroEms485;metroEmsClearCrew489(job);for(let call of job.calls){if(call.kind==='pedestrian'&&!success){call.ev.stage='unavailable';metroEmsReleasePedestrian489(call);continue;}if(call.ev.stage!=='complete')call.ev.stage=success?'complete':'queued';if(!success&&call!==job.call&&!st.queue.includes(call))st.queue.push(call);}if(!success&&job.call){job.call.ev.stage='unavailable';metroEmsReleasePedestrian489(job.call);}let a=job.unit;a.ems485=null;a.dwellUntil=0;a.planned=null;for(let m of a.g._emsLights485||[])m.material.emissiveIntensity=0;for(let d of a.g._emsDoors485||[])d.pivot.rotation.y=0;st.active=null;st.next=performance.now()+6000;}
-function metroEmsTick485(now,dt){let st=metroEms485;if(!spawnStarted||!readyOnline)return;let job=st.active;if(job&&!job.unit.g?.parent){metroEmsFinish489(job,false);job=null;}if(ownsCitySimulation()&&now>=st.next){st.next=now+4000;metroEmsDiscover489(now);
- if(!job&&st.queue.length){let call=st.queue[0],candidates=ai.filter(a=>a.g?.parent&&a.g.userData.service==='Ambulance'&&!a.curve&&!a.recovery&&!incidentActive(a,now)).sort((a,b)=>Math.abs(a.g.position.distanceTo(call.ev.p)-750)-Math.abs(b.g.position.distanceTo(call.ev.p)-750));let ranked=[];for(let unit of candidates.slice(0,8)){let route=metroEmsRoute489(unit,call);if(route)ranked.push({unit,route});}ranked.sort((a,b)=>Math.abs(a.route.meters-750)-Math.abs(b.route.meters-750));for(let {unit,route} of ranked){st.queue.shift();job=st.active={unit,calls:[call],call,started:now,last:unit.g.position.clone(),distance:0,phase:'dispatch'};metroEmsSetCall489(job,call,route,now);break;}}
- if(job&&job.phase!=='depart'){for(let q of st.queue.slice()){if(job.calls.length>=4)break;if(Math.hypot(q.ev.p.x-job.call.ev.p.x,q.ev.p.z-job.call.ev.p.z)>650)continue;job.calls.push(q);q.ev.stage='assigned';st.queue.splice(st.queue.indexOf(q),1);}}
+function metroEmsFinish489(job,success){
+ let st=metroEms485;metroEmsClearCrew489(job);
+ for(let call of job.calls||[]){
+  if(call.ev.stage==='complete')continue;
+  if(call.kind==='pedestrian'){
+   if(success){call.ev.stage='complete';metroEmsReleasePedestrian489(call);}
+   else{metroPedestrianReturnToScene489(call);call.ev.stage='queued';call.created=performance.now();if(!st.queue.includes(call))st.queue.push(call);}
+  }else if(call.ev.stage!=='complete'){call.ev.stage=success?'complete':'unavailable';if(!success&&call!==job.call&&!st.queue.includes(call))st.queue.push(call);}
  }
- if(!job)return;let a=job.unit,g=a.g,p=g.position,traveled=p.distanceTo(job.last);if(traveled<30)job.distance+=traveled;job.last.copy(p);let near=Math.hypot(p.x-x,p.z-z);
- if(job.phase==='dispatch'&&!a.curve&&a.e===job.dest.e&&a.dir===job.dest.dir&&a.t>=job.dest.t-.012&&a.t<=job.dest.t+.045){job.phase='service';job.phaseAt=now;job.call.ev.stage='service';job.until=now+20000;a.dwellUntil=job.until;a.v=0;job.distance=0;metroEmsCrew489(job);}
- if(job.phase==='dispatch'&&now-job.phaseAt>180000){metroEmsFinish489(job,false);return;}
- if(job.phase==='service'){metroEmsCrewTick489(job,now,dt);if(now>=job.until){metroEmsClearCrew489(job);job.call.ev.stage='complete';metroEmsReleasePedestrian489(job.call);let next=job.calls.find(q=>q.ev.stage==='assigned'),route=next&&metroEmsRoute489(a,next);while(next&&!route){next.ev.stage='queued';st.queue.push(next);job.calls.splice(job.calls.indexOf(next),1);next=job.calls.find(q=>q.ev.stage==='assigned');route=next&&metroEmsRoute489(a,next);}if(next&&route)metroEmsSetCall489(job,next,route,now);else{job.phase='depart';job.phaseAt=now;job.distance=0;a.ems485=null;a.dwellUntil=0;a.planned=null;}}}
- if(job.phase==='depart'&&(job.distance>=1500||now-job.phaseAt>180000)){let retire=job.distance>=1500;metroEmsFinish489(job,true);if(retire&&ownsCitySimulation()){let i=ai.indexOf(a);if(i>=0)recycleTrafficAt(i,now);}return;}
- let flash=Math.floor(now/170)%2;for(let [i,m] of (g._emsLights485||[]).entries())m.material.emissiveIntensity=job.phase==='depart'?0:(i%2===flash?3.2:.08);for(let d of g._emsDoors485||[]){let goal=job.phase==='service'?d.side*1.15:0;d.pivot.rotation.y+=(goal-d.pivot.rotation.y)*Math.min(1,dt*3);}if(job.phase==='dispatch'&&near<750&&audioEffects&&soundCtx?.state==='running'&&now>=st.beep){st.beep=now+360;let volume=.045*Math.max(0,1-near/750);if(volume>.002)tone(flash?740:560,soundCtx.currentTime,.29,volume,fxGain,'sine');}}
-function metroEmsZone489(a,li){let job=metroEms485?.active;if(!job||!['dispatch','service'].includes(job.phase)||a===job.unit||a.e!==job.call.e||a.dir!==job.call.dir||li!==job.call.li)return null;return {start:Math.max(0,job.call.t-12/a.e.len),end:Math.min(1,job.call.t+12/a.e.len)};}
-function metroEmsSpeed489(a,nearby){let job=metroEms485.active;if(!job||job.phase==='depart'||a.curve)return Infinity;if(a===job.unit){if(job.phase==='dispatch'&&a.e===job.dest.e&&a.dir===job.dest.dir&&a.t<=job.dest.t){let gap=Math.max(0,(job.dest.t-a.t)*a.e.len);return Math.max(.8,Math.sqrt(2*3*gap));}return Infinity;}
- if(job.phase==='service'&&a.e===job.call.e&&a.dir===job.call.dir){let distance=(job.call.t-a.t)*a.e.len;if(distance>=-15&&distance<100)return Math.max(2,Math.min(7,distance/12));}
- if(job.phase==='dispatch'&&a.e===job.unit.e&&a.dir===job.unit.dir&&a.t>job.unit.t&&(a.t-job.unit.t)*a.e.len<85&&a.li!==job.unit.li)return Math.min(4,npcRoadSpeed(a.e));return Infinity;}
-function metroEmsClosure492(){let j=metroEms485.active;if(!j||!['dispatch','service'].includes(j.phase)||!j.call||!j.unit.g?.parent)return null;let {e,dir,t,li}=j.call;if(!e||!Number.isFinite(t)||!Number.isFinite(li))return null;return {e,dir,li,start:Math.max(0,t-12/e.len),end:Math.min(1,t+12/e.len),width:4};}
+ if(!success&&job.call?.kind!=='pedestrian'&&job.call){job.call.ev.stage='unavailable';}
+ let a=job.unit;if(a){a.ems485=null;a.dwellUntil=0;a.planned=null;for(let m of a.g?._emsLights485||[])m.material.emissiveIntensity=0;for(let d of a.g?._emsDoors485||[])d.pivot.rotation.y=0;}
+ st.jobs=metroEmsJobs489().filter(q=>q!==job);st.active=st.jobs.find(q=>q.phase!=='depart')||st.jobs[0]||null;st.next=performance.now()+1200;
+}
+function metroEmsTick485(now,dt){
+ let st=metroEms485;if(!spawnStarted||!readyOnline)return;
+ let jobs=metroEmsJobs489();
+ for(let job of jobs.slice()){
+  let a=job.unit;if(!a?.g?.parent){metroEmsFinish489(job,false);continue;}
+  let g=a.g,p=g.position,traveled=p.distanceTo(job.last);if(traveled<30)job.distance+=traveled;job.last.copy(p);
+  if(job.phase==='dispatch'&&!a.curve&&a.e===job.dest.e&&a.dir===job.dest.dir&&a.t>=job.dest.t-.012&&a.t<=job.dest.t+.045){
+   job.phase='service';job.phaseAt=now;job.call.ev.stage='service';job.until=now+20000;a.dwellUntil=job.until;a.v=0;job.distance=0;metroEmsCrew489(job);
+  }
+  if(job.phase==='dispatch'&&now-job.phaseAt>240000){metroEmsFinish489(job,false);continue;}
+  if(job.phase==='service'){
+   metroEmsCrewTick489(job,now,dt);
+   if(now>=job.until){
+    metroEmsClearCrew489(job);job.call.ev.stage='complete';metroEmsReleasePedestrian489(job.call);
+    let next=job.calls.find(q=>q.ev.stage==='assigned'),route=next&&metroEmsRoute489(a,next);
+    while(next&&!route){next.ev.stage='queued';next.created=now;if(!st.queue.includes(next))st.queue.push(next);job.calls.splice(job.calls.indexOf(next),1);next=job.calls.find(q=>q.ev.stage==='assigned');route=next&&metroEmsRoute489(a,next);}
+    if(next&&route)metroEmsSetCall489(job,next,route,now);
+    else{job.phase='depart';job.phaseAt=now;job.distance=0;a.ems485=null;a.dwellUntil=0;a.planned=null;}
+   }
+  }
+  if(job.phase==='depart'&&(job.distance>=1500||now-job.phaseAt>300000)){
+   let retire=job.distance>=1500;metroEmsFinish489(job,true);if(retire&&ownsCitySimulation()){let i=ai.indexOf(a);if(i>=0)recycleTrafficAt(i,now);}continue;
+  }
+  let flash=Math.floor(now/170)%2;
+  for(let [i,m] of (g._emsLights485||[]).entries())m.material.emissiveIntensity=job.phase==='depart'?0:(i%2===flash?3.2:.08);
+  for(let d of g._emsDoors485||[]){let goal=job.phase==='service'?d.side*1.15:0;d.pivot.rotation.y+=(goal-d.pivot.rotation.y)*Math.min(1,dt*3);}
+  let near=Math.hypot(p.x-x,p.z-z);
+  if(job.phase==='dispatch'&&near<1200&&audioEffects&&soundCtx?.state==='running'&&now>=(job.sirenAt||0)){
+   job.sirenAt=now+330;let volume=.095*Math.max(0,1-near/1200);if(volume>.003)tone(flash?920:650,soundCtx.currentTime,.30,volume,fxGain,'sine');
+  }
+ }
+ if(ownsCitySimulation()&&now>=st.next){
+  st.next=now+2600;metroEmsDiscover489(now);jobs=metroEmsJobs489();
+  // Bundle nearby injuries from the same district, at most five people per unit.
+  for(let job of jobs){if(job.phase==='depart'||job.calls.length>=5)continue;for(let call of st.queue.slice()){
+   if(job.calls.length>=5)break;if(metroEmsCity489(call)!==job.cityKey||Math.hypot(call.ev.p.x-job.call.ev.p.x,call.ev.p.z-job.call.ev.p.z)>650)continue;
+   job.calls.push(call);call.ev.stage='assigned';st.queue.splice(st.queue.indexOf(call),1);
+  }}
+  // Dispatch a separate available ambulance for each other city.
+  for(let call of st.queue.slice()){
+   let cityKey=metroEmsCity489(call);if(jobs.some(j=>j.cityKey===cityKey))continue;
+   let candidates=ai.filter(a=>a.g?.parent&&a.g.userData.service==='Ambulance'&&!a.ems485&&!jobs.some(j=>j.unit===a)&&!a.curve&&!a.recovery&&!incidentActive(a,now))
+    .sort((a,b)=>Math.abs(a.g.position.distanceTo(call.ev.p)-1000)-Math.abs(b.g.position.distanceTo(call.ev.p)-1000));
+   let ranked=[];for(let unit of candidates.slice(0,8)){let route=metroEmsRoute489(unit,call);if(route)ranked.push({unit,route});}
+   ranked.sort((a,b)=>Math.abs(a.route.meters-1000)-Math.abs(b.route.meters-1000));let chosen=ranked[0];if(!chosen)continue;
+   st.queue.splice(st.queue.indexOf(call),1);
+   let job={unit:chosen.unit,calls:[call],call,cityKey,started:now,last:chosen.unit.g.position.clone(),distance:0,phase:'dispatch'};
+   jobs.push(job);metroEmsSetCall489(job,call,chosen.route,now);
+   for(let q of st.queue.slice()){
+    if(job.calls.length>=5)break;if(metroEmsCity489(q)!==cityKey||Math.hypot(q.ev.p.x-call.ev.p.x,q.ev.p.z-call.ev.p.z)>650)continue;
+    job.calls.push(q);q.ev.stage='assigned';st.queue.splice(st.queue.indexOf(q),1);
+   }
+  }
+  st.active=jobs.find(q=>q.phase!=='depart')||jobs[0]||null;
+ }
+ if(now>=(st.yieldAt||0)){st.yieldAt=now+350;metroEmsYield489(now);}if(now>=(st.markerAt||0)){st.markerAt=now+120;metroEmsPedestrianMarkerTick489();}
+}function metroEmsZone489(a,li){for(let job of metroEmsJobs489())if(['dispatch','service'].includes(job.phase)&&a!==job.unit&&a.e===job.call.e&&a.dir===job.call.dir&&li===job.call.li)return {start:Math.max(0,job.call.t-12/a.e.len),end:Math.min(1,job.call.t+12/a.e.len)};return null;}
+function metroEmsSpeed489(a,nearby){
+ if(a.curve)return Infinity;let jobs=metroEmsJobs489();
+ for(let job of jobs){
+  if(job.phase==='depart')continue;
+  if(a===job.unit){if(job.phase==='dispatch'&&a.e===job.dest.e&&a.dir===job.dest.dir&&a.t<=job.dest.t){let gap=Math.max(0,(job.dest.t-a.t)*a.e.len);return Math.max(.8,Math.sqrt(2*3*gap));}continue;}
+  if(job.phase==='service'&&a.e===job.call.e&&a.dir===job.call.dir){let distance=(job.call.t-a.t)*a.e.len;if(distance>=-15&&distance<100)return Math.max(2,Math.min(7,distance/12));}
+  if(job.phase==='dispatch'&&a.e===job.unit.e&&a.dir===job.unit.dir){let gap=(a.t-job.unit.t)*a.e.len;if(gap>=-20&&gap<85)return Math.min(4,npcRoadSpeed(a.e));}
+ }
+ return Infinity;
+}
+function metroEmsYield489(now){
+ for(let job of metroEmsJobs489()){if(job.phase!=='dispatch'||!job.unit?.g?.parent)continue;let u=job.unit;
+  for(let a of ai){if(a===u||!a.g?.parent||a.curve||a.recovery||a.laneShift||a.e!==u.e||a.dir!==u.dir||a.g.userData.service||a.e.oneWay||a.e.widthProfiles||a.e.ramp||a.e.dirt||a.e.parking)continue;
+   let gap=(a.t-u.t)*a.e.len;if(Math.abs(gap)>95)continue;let max=Math.min(a.e.lanes||1,endLanes(a.e,a.e.a),endLanes(a.e,a.e.b))-1;if(max<=0||a.li===max)continue;
+   let length=Math.max(26,Math.min(52,Math.abs(gap)*.55+20)),cut=1-Math.min(.4,mouth(a.e,a.dir===1?a.e.b:a.e.a)/a.e.len);if((cut-a.t)*a.e.len<length+Math.max(12,a.v*.8))continue;
+   if(!npcLaneGapClear(a,npcLaneOccupancy(a,max,ai.filter(b=>b!==a&&b!==u&&b.g?.parent))))continue;
+   if(laneWorkGap(a,max)<length+20||npcIncidentEnd(a,max,nearbyTraffic(a.g.position.x,a.g.position.z))>a.t)continue;
+   a.laneShift={to:max,start:a.t,end:a.t+length/a.e.len,emsYield489:true};a.laneSignalAt=now;a.planned=null;a.laneChangeCooldown=now+2600;
+  }
+ }
+}
+function metroEmsClosure492(){let j=metroEmsJobs489().find(q=>['dispatch','service'].includes(q.phase)&&q.call&&q.unit.g?.parent);if(!j)return null;let {e,dir,t,li}=j.call;if(!e||!Number.isFinite(t)||!Number.isFinite(li))return null;return {e,dir,li,start:Math.max(0,t-12/e.len),end:Math.min(1,t+12/e.len),width:4};}
 function metroEmsMap489(c,project,w,h,ox=0,oy=0){let q=metroEmsClosure492();if(!q)return;let a=project(lane(q.e,q.dir,q.start,q.li).p),b=project(lane(q.e,q.dir,q.end,q.li).p);if(![a.x,a.y,b.x,b.y].every(Number.isFinite)||Math.max(a.x,b.x)<ox-8||Math.min(a.x,b.x)>ox+w+8||Math.max(a.y,b.y)<oy-8||Math.min(a.y,b.y)>oy+h+8)return;c.save();c.beginPath();c.rect(ox,oy,w,h);c.clip();c.strokeStyle='#d34a42';c.lineWidth=4;c.lineCap='round';c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();c.restore();}
 function tickTrafficIncidents(now){if(now<incidentNextCheck)return;incidentNextCheck=now+250;syncIncidentCones(now);for(let a of ai){if(a.incidentUntil&&!incidentActive(a,now)){a.incidentUntil=0;a.mechanicalFault=null;roadFlowStamp=-Infinity;}if(a.g.visible||a.g._hazardLamps)incidentVisual(a,now);}if(!ownsCitySimulation())return;if(!incidentNextAmbient){incidentNextAmbient=now+18000;return;}if(now<incidentNextAmbient)return;incidentNextAmbient=now+22000+Math.random()*25000;let active=ai.filter(a=>incidentActive(a,now));if(active.length>=4)return;/* Occasional pre-existing, non-graphic minor road incident, without forcing an impact. */let eligible=ai.filter(a=>!a.curve&&!a.recovery&&!a.e.high&&!a.e.ramp&&!a.e.parking&&!a.e.dirt&&a.e.len>95&&a.t>.23&&a.t<.66&&a.v<13&&!a.dwellUntil&&!a.laneShift&&(a.e.lanes||1)>=1&&!roadWorkByEdge.has(a.e)&&Math.hypot(a.g.position.x-x,a.g.position.z-z)>85&&Math.hypot(a.g.position.x-x,a.g.position.z-z)<750);if(eligible.length){let special=eligible.filter(specialTraffic),a=special.length&&Math.random()<.42?special[Math.floor(Math.random()*special.length)]:eligible[Math.floor(Math.random()*eligible.length)];markTrafficIncident(a,now,12);a.incidentUntil=now+42000;a.mechanicalFault=['Engine fault','Flat tyre','Cooling system'][Math.floor(Math.random()*3)];}}
 function npcTurnSpeed(a,k){let pf=vehicleMotionProfile(a.g.userData.kind);if(!k)return pf.turn;if(terminalRoundabouts.has(a.dir===1?a.e.b:a.e.a)&&k.e===a.e)return Math.min(8,pf.turn);let d=approachHeading(a.e,a.dir),v=approachHeading(k.e,k.dir),angle=d.angleTo(v),cap=Math.min(npcRoadSpeed(a.e),npcRoadSpeed(k.e));if((a.e.oneWay&&!a.e.ramp)||(k.e.oneWay&&!k.e.ramp))return Math.min(cap,pf.turn);if(a.e.high&&k.e.high)return Math.min(cap,angle<.08?cap:Math.max(pf.turn,cap*(1-angle*.82)));if(angle<.13)return cap;if(angle<.45)return Math.min(cap,Math.max(pf.turn,cap*(1-angle*1.2)));return Math.min(cap,pf.turn);}
@@ -7046,7 +7143,7 @@ function animateHuman(actor,now,moving,offset=0){let rig=actor?.userData.human;i
 let lastHumanLOD=0;const humanLODPosition=new T.Vector3();
 let metroHumanAt348=0;function updateHumanModels(now,dt){
  if(metroMobile348&&perfMode!=='high'){if(now-metroHumanAt348<(autoRenderTier>=2?75:45))return;dt=Math.min(.1,(now-metroHumanAt348)/1000);metroHumanAt348=now;}let cabinVisible=zoom<5||renderer.xr.isPresenting,check=now-lastHumanLOD>250;if(check){lastHumanLOD=now;humanBuildBudget=1;}
- function visit(actor,inside=false){if(!actor?.visible)return;let rig=actor.userData.human;if(!rig)return;if(check){let p=actor.getWorldPosition(humanLODPosition),distance=Math.hypot(p.x-x,p.z-z);setHumanLOD(rig,inside&&cabinVisible||distance<(perfFrameAverage>30?24:55));}poseHuman(rig,now,Math.min(.10,Math.max(.001,dt)));}
+ function visit(actor,inside=false){if(!actor?.visible)return;let rig=actor.userData.human;if(!rig||actor.userData.metroPedInjured489)return;if(check){let p=actor.getWorldPosition(humanLODPosition),distance=Math.hypot(p.x-x,p.z-z);setHumanLOD(rig,inside&&cabinVisible||distance<(perfFrameAverage>30?24:55));}poseHuman(rig,now,Math.min(.10,Math.max(.001,dt)));}
  for(let w of sidewalkWalkers)visit(w.actor);for(let g of cityEventVisitors)visit(g);for(let p of pedestrians)visit(p.person);for(let b of transitStops)for(let p of b.people)visit(p.actor);
  for(let g of waiting.children)visit(g);for(let g of busWaiting.children)visit(g);if(cabinVisible&&!busMode)for(let g of riders.children)visit(g,true);if(busMode&&busRiderGroup&&(cabinVisible||busAnimation))for(let g of busRiderGroup.children)visit(g,true);
 }
@@ -8381,14 +8478,65 @@ function metroEmsQueuePedestrian489(subject,actor,now){
  let st=metroEms485;if(!st||!actor?.parent)return null;let pos=actor.getWorldPosition(new T.Vector3()),best=null;
  for(let e of walkableRoads||[]){if(!e?.p||!e?.q||!Number.isFinite(e.len)||e.len<1)continue;let dx=e.q.x-e.p.x,dz=e.q.z-e.p.z,den=dx*dx+dz*dz;if(den<1)continue;let t=T.MathUtils.clamp(((pos.x-e.p.x)*dx+(pos.z-e.p.z)*dz)/den,.01,.99);for(let side of [-1,1]){let p=sidewalkPoint(e,t,side),distance=p.distanceToSquared(pos);if(!best||distance<best.distance)best={e,t,side,distance};}}
  if(!best||best.distance>65*65)return null;let near=ai.filter(a=>a.g?.parent&&a.e===best.e).sort((a,b)=>Math.abs(a.t-best.t)-Math.abs(b.t-best.t)),dir=near[0]?.dir??best.side,callT=dir===1?best.t:1-best.t,laneIndex=near.find(a=>a.dir===dir)?.li??0;
- let ev={id:'ems:'+Math.round(now)+':'+(++st.serial),p:pos.clone(),e:best.e,at:Date.now(),stage:'queued',kind:'pedestrian'},call={incident:null,ev,e:best.e,dir,t:callT,li:laneIndex,created:now,kind:'pedestrian',side:best.side,injuredSubject:subject,injuredActor:actor,injuredVisible:actor.visible};st.events.unshift(ev);st.events=st.events.slice(0,24);st.queue.push(call);return call;
+ let ev={id:'ems:'+Math.round(now)+':'+(++st.serial),p:pos.clone(),e:best.e,at:Date.now(),stage:'queued',kind:'pedestrian'},call={incident:null,ev,e:best.e,dir,t:callT,li:laneIndex,created:now,kind:'pedestrian',side:best.side,injuredSubject:subject,injuredActor:actor,injuredVisible:actor.visible,injuredParent:actor.parent,injuryLocalPos:actor.position.clone(),injuryLocalRot:actor.rotation.clone(),cityKey:missionDistrict(pos)};st.events.unshift(ev);st.events=st.events.slice(0,24);st.queue.push(call);return call;
 }
-function metroEmsReleasePedestrian489(call){if(!call?.injuredActor)return;call.injuredSubject&&(call.injuredSubject.injured489=false);call.injuredActor.userData.metroPedInjured489=false;if(call.injuredActor.parent)call.injuredActor.visible=call.injuredVisible!==false;call.injuredActor=null;call.injuredSubject=null;}
+function metroPedDownPose489(actor,heading){
+ let rig=actor?.userData?.human;if(!rig)return;
+ let parent=actor.parent,world=actor.getWorldPosition(new T.Vector3()),floor=ground(world.x,world.z)+.16,local=parent?parent.worldToLocal(new T.Vector3(world.x,floor,world.z)):new T.Vector3(world.x,floor,world.z);
+ actor.position.copy(local);actor.rotation.set(0,heading-(parent?.rotation.y||0),0);
+ rig.body.position.set(0,.27,0);rig.body.rotation.set(0,0,Math.PI/2);rig.body.scale.set(1,1,1);
+ rig.head.rotation.set(0,0,0);for(let leg of rig.legs){leg.hip.rotation.set(.08,0,0);leg.knee.rotation.x=.12;}
+ for(let arm of rig.arms){arm.shoulder.rotation.set(0,0,0);arm.elbow.rotation.x=.18;}rig.moving=false;rig.gait=0;
+ actor.userData.metroPedInjured489=true;
+}
+function metroStarOfDavid489(parent){
+ let star=new T.Group();parent.add(star);
+ const pts=[[[0,.48],[-.42,-.24]],[[-.42,-.24],[.42,-.24]],[[.42,-.24],[0,.48]],[[0,-.48],[-.42,.24]],[[-.42,.24],[.42,.24]],[[.42,.24],[0,-.48]]];
+ for(let edge of pts){let [a,b]=edge,dx=b[0]-a[0],dy=b[1]-a[1],bar=box(Math.hypot(dx,dy),.075,.055,0x1268d8,(a[0]+b[0])/2,(a[1]+b[1])/2,0,star);bar.rotation.z=Math.atan2(dy,dx);}
+ return star;
+}
+function metroPedestrianMarker489(call){
+ if(!call?.injuredActor?.parent)return;
+ let actor=call.injuredActor,world=actor.getWorldPosition(new T.Vector3()),group=new T.Group();scene.add(group);
+ let cones=Array.from({length:6},()=>makeIncidentCone(group));
+ for(let i=0;i<cones.length;i++){let a=i*Math.PI/3;cones[i].position.set(world.x+Math.cos(a)*4.5,world.y+.02,world.z+Math.sin(a)*4.5);}
+ let star=metroStarOfDavid489(group);
+ call.injuryVisual489={group,star,cones};
+}
+function metroPedestrianMarkerTick489(){
+ for(let q of metroEms485.queue)if(q.kind==='pedestrian'&&q.injuryVisual489){let a=q.injuredActor;if(!a?.parent)continue;let p=a.getWorldPosition(new T.Vector3());q.injuryVisual489.star.position.set(p.x,p.y+3.0,p.z);q.injuryVisual489.star.quaternion.copy(camera.quaternion);q.injuryVisual489.group.visible=Math.hypot(p.x-x,p.z-z)<perfTrafficRange+90;}
+ for(let j of metroEmsJobs489())for(let q of j.calls||[])if(q.kind==='pedestrian'&&q.injuryVisual489){let a=q.injuredActor;if(!a?.parent)continue;let p=a.getWorldPosition(new T.Vector3());q.injuryVisual489.star.position.set(p.x,p.y+3.0,p.z);q.injuryVisual489.star.quaternion.copy(camera.quaternion);q.injuryVisual489.group.visible=Math.hypot(p.x-x,p.z-z)<perfTrafficRange+90;}
+}
+function metroPedestrianReturnToScene489(call){
+ let actor=call?.injuredActor;if(!actor)return;
+ if(actor.parent&&actor.parent!==call.injuredParent)actor.parent.remove(actor);
+ if(call.injuredParent&&actor.parent!==call.injuredParent)call.injuredParent.add(actor);
+ if(call.injuryLocalPos)actor.position.copy(call.injuryLocalPos);
+ if(call.injuryLocalRot)actor.rotation.copy(call.injuryLocalRot);
+ actor.visible=true;metroPedDownPose489(actor,call.injuredHeading||0);
+ if(!call.injuryVisual489)metroPedestrianMarker489(call);
+}
+function metroEmsReleasePedestrian489(call){
+ if(!call)return;
+ if(call.injuryVisual489){scene.remove(call.injuryVisual489.group);call.injuryVisual489=null;}
+ let subject=call.injuredSubject,actor=call.injuredActor;
+ if(subject?.population489){let pop=subject.population489;pop.actor=null;Object.assign(pop,metroPedSlot489(pop.id,(pop.generation||0)+1));subject.population489=null;subject.e=null;subject.injured489=false;}
+ else if(subject){subject.injured489=false;subject.evacuated489=true;}
+ if(actor){
+  actor.userData.metroPedInjured489=false;
+  if(actor.parent&&actor.parent!==call.injuredParent)actor.parent.remove(actor);
+  if(call.injuredParent&&actor.parent!==call.injuredParent)call.injuredParent.add(actor);
+  if(call.injuryLocalPos)actor.position.copy(call.injuryLocalPos);
+  if(call.injuryLocalRot)actor.rotation.copy(call.injuryLocalRot);
+  actor.visible=false;
+ }
+ call.injuredActor=null;call.injuredSubject=null;
+}
 function metroPedestrianImpact489(px,pz,ph,now){
  if(Math.abs(s)<6||now<metroPedHitCooldown489)return false;let hw=(taxi.userData.hitW||2.2)+.55,hl=(taxi.userData.hitL||4.7)+.65,ux=Math.cos(ph),uz=-Math.sin(ph),vx=Math.sin(ph),vz=Math.cos(ph),hits=[];
  for(let w of sidewalkWalkers)if(w?.actor?.visible&&!w.injured489)hits.push([w,w.actor]);
  for(let p of pedestrians)if(p?.person?.visible&&!p.injured489)hits.push([p,p.person]);
- for(let [subject,actor] of hits){if(actor.userData.metroPedInjured489)continue;let p=actor.getWorldPosition(metroPedHitPos489);if(Math.abs(p.y-y)>4)continue;let dx=p.x-px,dz=p.z-pz;if(Math.abs(dx*ux+dz*uz)>hw||Math.abs(dx*vx+dz*vz)>hl)continue;let call=metroEmsQueuePedestrian489(subject,actor,now);if(!call)continue;subject.injured489=true;actor.userData.metroPedInjured489=true;actor.visible=false;metroPedHitCooldown489=now+2500;s=0;playerSlideX=playerSlideZ=0;metroPedestrianAlert489('Pedestrian injured — ambulance requested','הולך רגל נפגע — אמבולנס הוזעק');return true;}
+ for(let [subject,actor] of hits){if(actor.userData.metroPedInjured489)continue;let p=actor.getWorldPosition(metroPedHitPos489);if(Math.abs(p.y-y)>4)continue;let dx=p.x-px,dz=p.z-pz;if(Math.abs(dx*ux+dz*uz)>hw||Math.abs(dx*vx+dz*vz)>hl)continue;let call=metroEmsQueuePedestrian489(subject,actor,now);if(!call)continue;subject.injured489=true;if(subject.population489)subject.population489.injured489=true;call.injuredHeading=ph;metroPedDownPose489(actor,ph);metroPedestrianMarker489(call);metroPedHitCooldown489=now+2500;s=0;playerSlideX=playerSlideZ=0;metroPedestrianAlert489('Pedestrian injured — ambulance requested','הולך רגל נפגע — אמבולנס הוזעק');return true;}
  return false;
 }
 function playerVehicleContact(px,pz,ph,now){if(metroTestActive383)return false;if(metroPedestrianImpact489(px,pz,ph,now))return true;
@@ -8683,17 +8831,47 @@ let signalClock=null;function smartSignals(dt,now){
 const sidewalkWalkers=[],cityPedTargets=new Map(),walkableRoads=edges.filter(e=>!e.high&&!e.ramp&&!e.bridge&&!e.dirt&&!e.parking&&!e.oneWay&&e.len>65);
 let lastWalkAssign=-Infinity,lastWalkTick=0;
 function sidewalkPoint(e,t,side){return walkEdge(e,t,side,Math.min(1.4,walkWidth(e)*.55));}
+function metroPedSlot489(id,generation=0){
+ if(!walkableRoads.length)return {id,generation,e:null,lo:0,hi:1,t:.5,side:id%2?1:-1,goal:null,waitUntil:0,actor:null,injured489:false};
+ let e=walkableRoads[Math.floor(metroHash(id+generation*379,489)*walkableRoads.length)],lo=(mouth(e,e.a)+4)/e.len,hi=1-(mouth(e,e.b)+4)/e.len;
+ if(hi-lo<.12){lo=.1;hi=.9;}
+ let u=.10+metroHash(id+13+generation*71,490)*.80;
+ return {id,generation,e,lo,hi,t:lo+(hi-lo)*u,side:metroHash(id+91+generation*31,491)<.5?-1:1,goal:null,waitUntil:0,actor:null,injured489:false};
+}
+const cityPedPopulation489=Array.from({length:300},(_,i)=>metroPedSlot489(i));
 function citySetPedGoal(w,i,now){let a=cityActivity(),options=(cityPedTargets.get(w.e)||[]).filter(q=>q.side===w.side&&q.t>=w.lo&&q.t<=w.hi&&(q.kind==='market'&&metroMarketOpen449()||q.kind==='bus'||q.kind==='office'&&(a.morning||a.evening)||q.kind==='retail'&&cityShopOpen(q.parcel,a.hour)||q.kind==='home'&&a.evening)&&Math.abs(q.t-w.t)>.06);let target=options.length?options[(i+Math.floor(now/10000))%options.length]:null;w.goal=target?target.t:(w.t>(w.lo+w.hi)/2?w.lo:w.hi);w.purpose=target?.kind||'walk';w.destination449=target?.parcel?.name||target?.kind||'walk';w.wait449=target?.kind==='market'?22000:target?.kind==='retail'?14000:target?.kind==='office'?17000:target?.kind==='home'?19000:3500;}
-function tickSidewalks(now){let elapsed=lastWalkTick?Math.min(.35,(now-lastWalkTick)/1000):.18;lastWalkTick=now;
- if(now-lastWalkAssign>1600){lastWalkAssign=now;let activity=cityActivity(),roads=walkableRoads.filter(e=>Math.min(Math.hypot(e.p.x-x,e.p.z-z),Math.hypot(e.q.x-x,e.q.z-z),Math.hypot((e.p.x+e.q.x)/2-x,(e.p.z+e.q.z)/2-z))<perfPedRange+100),cap=perfFrameAverage>30?14:activity.night?12:32;roads.sort((a,b)=>Number(cityPedTargets.has(b))-Number(cityPedTargets.has(a)));
-  for(let i=0;i<cap&&roads.length;i++){let w=sidewalkWalkers[i];if(!w){w={actor:humanRig(scene,100+i).actor,e:null,t:.5,side:i%2?1:-1,dir:i%3?1:-1};sidewalkWalkers.push(w);}if(w.e&&Math.hypot(w.actor.position.x-x,w.actor.position.z-z)<perfPedRange+70)continue;let e=roads[(i*7+Math.floor(now/1600))%roads.length],lo=(mouth(e,e.a)+4)/e.len,hi=1-(mouth(e,e.b)+4)/e.len;if(hi-lo<.12)continue;let t=lo+(hi-lo)*(.18+(i%6)*.12);Object.assign(w,{e,lo,hi,t,goal:null,waitUntil:0});citySetPedGoal(w,i,now);}
+function tickSidewalks(now){
+ let elapsed=lastWalkTick?Math.min(.35,(now-lastWalkTick)/1000):.18;lastWalkTick=now;
+ let activity=cityActivity(),cap=perfFrameAverage>30?14:activity.night?12:32;
+ if(now-lastWalkAssign>1600){
+  lastWalkAssign=now;
+  let candidates=cityPedPopulation489.filter(p=>p.e&&!p.injured489&&!p.actor?.userData?.metroPedInjured489).map(pop=>{let p=sidewalkPoint(pop.e,pop.t,pop.side);return {pop,distance:Math.hypot(p.x-x,p.z-z)};}).filter(q=>q.distance<perfPedRange+95).sort((a,b)=>a.distance-b.distance).slice(0,cap);
+  let free=sidewalkWalkers.filter(w=>!w.injured489);
+  for(let i=0;i<candidates.length;i++){
+   let pop=candidates[i].pop,w=free[i];
+   if(!w){w={actor:humanRig(scene,100+sidewalkWalkers.length).actor,e:null,t:.5,side:1,dir:1,population489:null};sidewalkWalkers.push(w);free.push(w);}
+   if(w.population489!==pop){
+    if(w.population489)w.population489.actor=null;
+    let actor=w.actor;Object.assign(w,{e:pop.e,lo:pop.lo,hi:pop.hi,t:pop.t,goal:pop.goal,waitUntil:pop.waitUntil||0,side:pop.side,dir:1,injured489:false,actor,population489:pop});
+    pop.actor=actor;
+   }
+  }
+  for(let i=candidates.length;i<free.length;i++){let w=free[i];if(w.population489)w.population489.actor=null;w.population489=null;w.e=null;w.actor.visible=false;}
  }
- for(let [i,w] of sidewalkWalkers.entries()){if(w.injured489){w.actor.visible=false;animateHuman(w.actor,now,false,w.actor.id*.31);continue;}if(i>=(perfFrameAverage>30?14:cityActivity().night?12:32)||!w.e){w.actor.visible=false;continue;}let e=w.e,moving=now>=(w.waitUntil||0);if(moving){if(w.goal==null)citySetPedGoal(w,i,now);let step=elapsed*(1.4+(w.actor.id%4)*.19)/e.len,diff=w.goal-w.t;w.dir=Math.sign(diff)||w.dir;w.t+=Math.sign(diff)*Math.min(Math.abs(diff),step);if(Math.abs(w.goal-w.t)<.0001){w.waitUntil=now+(w.wait449||3500)+(i%5)*1200;w.goal=null;moving=false;}}let p=sidewalkPoint(e,w.t,w.side);w.actor.visible=Math.hypot(p.x-x,p.z-z)<perfPedRange;if(!w.actor.visible)continue;w.actor.position.set(p.x,p.y+.29,p.z);w.actor.rotation.y=Math.atan2((e.p.x-e.q.x)*w.dir,(e.p.z-e.q.z)*w.dir);animateHuman(w.actor,now,moving,w.actor.id*.31);}
+ for(let [i,w] of sidewalkWalkers.entries()){
+  if(w.injured489){animateHuman(w.actor,now,false,w.actor.id*.31);continue;}
+  if(!w.e){w.actor.visible=false;continue;}
+  let e=w.e,moving=now>=(w.waitUntil||0);
+  if(moving){if(w.goal==null)citySetPedGoal(w,i,now);let step=elapsed*(1.4+(w.actor.id%4)*.19)/e.len,diff=w.goal-w.t;w.dir=Math.sign(diff)||w.dir;w.t+=Math.sign(diff)*Math.min(Math.abs(diff),step);if(Math.abs(w.goal-w.t)<.0001){w.waitUntil=now+(w.wait449||3500)+(i%5)*1200;w.goal=null;moving=false;}}
+  let p=sidewalkPoint(e,w.t,w.side);w.actor.visible=Math.hypot(p.x-x,p.z-z)<perfPedRange;if(!w.actor.visible)continue;
+  w.actor.position.set(p.x,p.y+.29,p.z);w.actor.rotation.y=Math.atan2((e.p.x-e.q.x)*w.dir,(e.p.z-e.q.z)*w.dir);animateHuman(w.actor,now,moving,w.actor.id*.31);
+  if(w.population489){let pop=w.population489;pop.e=w.e;pop.t=w.t;pop.goal=w.goal;pop.waitUntil=w.waitUntil;}
+ }
 }
 function pedTick(now,dt){
- for(let i=0;i<pedestrians.length;i++){let p=pedestrians[i];if(p.injured489){p.person.visible=false;animateHuman(p.person,now,false,i*.41);continue;}let h=p.a,walk=h.walk,near=Math.hypot(h.g.position.x-x,h.g.position.z-z)<perfPedRange;
+ for(let i=0;i<pedestrians.length;i++){let p=pedestrians[i];if(p.injured489){p.person.visible=true;continue;}if(p.evacuated489){p.person.visible=false;continue;}let h=p.a,walk=h.walk,near=Math.hypot(h.g.position.x-x,h.g.position.z-z)<perfPedRange;
  if(p.lastWalk!==walk){p.lastWalk=walk;p.red.map=pedIcons[walk?0:1];p.green.map=pedIcons[walk?3:2];}
- if(p.round!==h.round){p.round=h.round;let hash=Math.abs(Math.sin((h.round+1)*127.1+(i+1)*311.7)*43758.5453)%1;p.dir=hash<.5?1:-1;p.active=true;}
+ if(p.round!==h.round){p.round=h.round;p.evacuated489=false;let hash=Math.abs(Math.sin((h.round+1)*127.1+(i+1)*311.7)*43758.5453)%1;p.dir=hash<.5?1:-1;p.active=true;}
  let f=h.walkProgress||0;p.person.visible=near&&!!h.pedCrossing;if(!p.person.visible)continue;p.person.position.x=(p.dir===1?f-.5:.5-f)*(h.w+2.7);let wp=h.g.localToWorld(new T.Vector3(p.person.position.x,0,p.cz));p.person.position.y=surfaceY(wp.x,wp.z,h.e)-h.g.position.y+.19;p.person.position.z=p.cz;p.person.rotation.y=p.dir===1?-Math.PI/2:Math.PI/2;animateHuman(p.person,now,true,i*.41);
  }
  tickSidewalks(now);for(let g of waiting.children)if(Math.hypot(g.position.x-x,g.position.z-z)<perfPedRange)animateHuman(g,now,false,g.id);for(let g of busWaiting.children)if(Math.hypot(g.position.x-x,g.position.z-z)<perfPedRange)animateHuman(g,now,!!busAnimation,g.id);
@@ -9336,7 +9514,7 @@ var nav306Mode=0,nav306Weather=true,nav306Cameras=[],nav306Boards=[],nav306Bikes
 try{nav306Mode=Math.max(0,Math.min(2,Number(localStorage.getItem('metro-nav-mode'))||0));nav306Weather=localStorage.getItem('metro-nav-weather')!=='off';}catch{}
 function nav306Text(en,he){return signIsHebrew()?he:tr(en);}
 function nav306VehicleState(g,a,ego,now){let p=g.position,prev=nav306VehicleMemo?.get(g),reverse=ego?dashReverseActive():false;if(!ego&&prev&&now-prev.at<500&&now-prev.at>5){let d=-(p.x-prev.x)*Math.sin(g.rotation.y)-(p.z-prev.z)*Math.cos(g.rotation.y);reverse=d<-.03&&d/(now-prev.at)*1000<-.25&&Math.abs(d)<10;}nav306VehicleMemo?.set(g,{x:p.x,z:p.z,at:now});return {reverse,parked:!ego&&!a&&parkedCars.includes(g),doors:ego&&busMode?busDoors.some(d=>Math.abs(d.door.position.z-d.z)>.1):false,...(ego?{brake:!!drive.brake,signal:indicator||0}:{})};}
-function nav306WorkDelay(e,dir,from=0,to=1){let w=roadWorkByEdge.get(e),medical=metroEmsClosure492(),delay=0;if(w&&w.dir===dir){let span=Math.max(0,Math.min(to,w.end)-Math.max(from,w.start))*e.len;delay+=span*Math.max(0,1/(e.high?26:16)-1/Math.max(5,npcRoadSpeed(e)))+Math.min(5,span/30);}if(medical&&medical.e===e&&medical.dir===dir&&Math.min(to,medical.end)>Math.max(from,medical.start)){let j=metroEms485.active;delay+=(e.lanes||1)<2?j.phase==='dispatch'?15:Math.max(0,((j.until||performance.now())-performance.now())/1000):5;}return delay;}
+function nav306WorkDelay(e,dir,from=0,to=1){let w=roadWorkByEdge.get(e),medical=metroEmsClosure492(),delay=0;if(w&&w.dir===dir){let span=Math.max(0,Math.min(to,w.end)-Math.max(from,w.start))*e.len;delay+=span*Math.max(0,1/(e.high?26:16)-1/Math.max(5,npcRoadSpeed(e)))+Math.min(5,span/30);}if(medical&&medical.e===e&&medical.dir===dir&&Math.min(to,medical.end)>Math.max(from,medical.start)){let j=metroEmsForRoad489(e,dir);delay+=(e.lanes||1)<2?j?.phase==='dispatch'?15:Math.max(0,((j?.until||performance.now())-performance.now())/1000):5;}return delay;}
 function nav306CameraIcon(c,px,py){c.fillStyle='#263d52';c.strokeStyle='#fff';c.lineWidth=1.2;c.beginPath();c.roundRect(px-8,py-6,16,12,3);c.fill();c.stroke();c.fillStyle='#fff';c.fillRect(px-4,py-3,8,6);c.fillStyle='#263d52';c.beginPath();c.arc(px,py,2,0,7);c.fill();}
 function nav306MapMarkers(c,X,Z,k){if(!nav306Cameras)return;c.save();if(nav308LocalPlan){let p=nav308LocalPlan.points;c.strokeStyle='#27b5ed';c.lineWidth=3.5;c.beginPath();p.forEach((q,i)=>i?c.lineTo(X(q.x),Z(q.z)):c.moveTo(X(q.x),Z(q.z)));c.stroke();}for(let a of nav306Cameras){let px=X(a.p.x),py=Z(a.p.z);if(px<0||py<0||px>c.canvas.width||py>c.canvas.height)continue;nav306CameraIcon(c,px,py);}for(let w of roadWorkSites){if(k<.25)continue;let a=lane(w.e,w.dir,w.start,w.li).p,b=lane(w.e,w.dir,w.end,w.li).p;c.strokeStyle='#d34a42';c.lineWidth=Math.max(2,k*w.width*.6);c.beginPath();c.moveTo(X(a.x),Z(a.z));c.lineTo(X(b.x),Z(b.z));c.stroke();}for(let [e,o] of nav306Surface||[]){if(Math.max(o.water,o.snow)<.32||k<.2)continue;let a=e.p,b=e.q;c.strokeStyle=o.snow>o.water?'#e5f4ffcc':'#3a9bbfa0';c.lineWidth=Math.max(2,k*e.w*.36);c.beginPath();c.moveTo(X(a.x),Z(a.z));c.lineTo(X(b.x),Z(b.z));c.stroke();}for(let b of nav306Bikes||[]){if(!b.g.visible||k<.35)continue;let p=b.g.position;c.fillStyle='#306c82';c.beginPath();c.arc(X(p.x),Z(p.z),3,0,7);c.fill();}c.restore();}
 function nav306Parking(goal,now){if(!goal||busMode)return null;let key=routeMissionKey();if(nav306ParkingMemo&&nav306ParkingMemo.key===key&&now-nav306ParkingMemo.at<1800)return nav306ParkingMemo.result;let items=[{x:lotX,z:lotZ,...parkingAvailability()}],bodies=streetParkingBodies488();for(let q of cityPublicParking){if(!q.street||Math.hypot(q.lot.x-goal.x,q.lot.z-goal.z)>350)continue;let free=streetParkingFree488(q,bodies).length;items.push({x:q.lot.x,z:q.lot.z,free,total:q.slots.length});}let result=items.map(q=>({...q,d:Math.hypot(goal.x-q.x,goal.z-q.z)})).filter(q=>q.d<=350).sort((a,b)=>a.d-b.d).slice(0,2);nav306ParkingMemo={key,at:now,result};return result;}
@@ -11250,6 +11428,7 @@ body.metro323 #metroPhone372 :is([class*="sheethead"],[class*="row"],[class*="ac
 body.metro323 #metroPhone372 :is(.md459-sheethead,.md459-actions,.md459-pills,.md463-actions,.md463-bottom){flex-wrap:wrap;min-width:0}
 body.metro323 #metroPhone372 :is(.md459-route,.md459-stops,.md459-step-list,.md461-paper,.md461-bankbody,.md461-banknav,.md460-nextstop){min-width:0;max-width:100%;overflow-wrap:anywhere}
 body.metro323 #metroPhone372 .md400-card{max-width:100%;box-sizing:border-box;overflow-x:hidden!important}
+
 body.metro323 #metroPhone372 .md463-bottom .md459-end{flex:1 0 100%;white-space:normal!important;font-size:11px!important;padding:7px!important}
 body.metro323 #metroPhone372:is([data-view="bank"],[data-view="driver"],[data-view="map"],[data-view="chat"],[data-view="settings"],[data-view="shop"]) .mpappbody{color:#17212e;--ios455-ink:#152033;--ios455-paper:#f4f4f8;--ios455-card:#fff}
 body.metro323 #metroPhone372 :is(.md461-bank,.md461-paper,.md460-nextstop,.md400-card,.md459-route,.md400-results,.md400-layers,.md413-row,.md413-compose){color:#17212e!important}
