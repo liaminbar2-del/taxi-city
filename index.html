@@ -8491,7 +8491,7 @@ function metroRecoverPlayer438(now){
  choices.sort((a,b)=>a.d-b.d);for(let q of choices){if(q.d<7)continue;let safe=false;try{x=q.p.x;z=q.p.z;y=q.dy;h=q.head;safe=roadFootprint(x,z,y,1)&&!solidAt(x,z,h)&&!nearbyTraffic(x,z).some(a=>Math.abs(a.g.position.y-y)<3&&Math.hypot(a.g.position.x-x,a.g.position.z-z)<(busMode?16:10))&&!Array.from(peers.values()).some(a=>Math.abs(a.pos.y-y)<3&&Math.hypot(a.pos.x-x,a.pos.z-z)<15);}finally{if(!safe){x=origin.x;z=origin.z;y=origin.y;h=origin.h;}}if(!safe)continue;s=0;clearDriveInput();playerWheelTravel=0;taxi.position.set(x,y+.15,z);taxi.rotation.y=h;metroGateLast423=null;metroTollAdmitted437=false;metroStuck438=null;metroRecoverAfter438=now+12000;dashForce=true;try{if(target>=0)route();}catch{}try{metroNotify405('driver','ride',signIsHebrew()?'הרכב הועבר למפרץ עצירה פנוי':'Vehicle recovered to a free roadside bay');}catch{}return true;}metroRecoverAfter438=now+3000;return false;
 }
 function finishStuckContact(now){if(!readyOnline||metroTestActive383||metroBlockingMap410()||busAnimation||now<metroRecoverAfter438||inputPaused()){metroStuck438=null;return;}let trying=(drive.gas>.10||drive.reverse)&&drive.brake<.12,blocked=metroBlocked438||!!stuckContactNow;if(!trying||!blocked||Math.abs(s)>2){metroStuck438=null;return;}if(!metroStuck438||Math.hypot(x-metroStuck438.x,z-metroStuck438.z)>2.5)metroStuck438={x,z,at:now};else if(now-metroStuck438.at>=6500)metroRecoverPlayer438(now);}
-var metroPedHitPos489=new T.Vector3(),metroPedHitCooldown489=0;
+var metroPedHitPos489=new T.Vector3();
 function metroPedestrianAlert489(en,he){let el=$('metroPedestrianAlert489');if(!el){el=document.createElement('div');el.id='metroPedestrianAlert489';el.setAttribute('role','alert');el.setAttribute('aria-live','assertive');el.style.cssText='position:fixed;top:calc(95px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:190;width:min(430px,calc(100vw - 28px));box-sizing:border-box;padding:12px 16px;border:1px solid #c8a665;border-radius:12px;background:#102638f7;color:#fff;font:700 14px/1.4 system-ui,Arial,sans-serif;text-align:center;box-shadow:0 7px 25px #0008';document.body.append(el);}el.dir=signIsHebrew()?'rtl':'ltr';el.textContent=metroTestText383(en,he);el.style.display='block';clearTimeout(el._hide489);el._hide489=setTimeout(()=>{el.style.display='none';},5000);}
 function metroEmsQueuePedestrian489(subject,actor,now){
  let st=metroEms485;if(!st||!actor?.parent)return null;let pos=actor.getWorldPosition(new T.Vector3()),best=null;
@@ -8552,10 +8552,10 @@ function metroEmsReleasePedestrian489(call){
  call.injuredActor=null;call.injuredSubject=null;
 }
 function metroPedestrianImpact489(px,pz,ph,now){
- if(Math.abs(s)<6||now<metroPedHitCooldown489)return false;let hw=(taxi.userData.hitW||2.2)+.55,hl=(taxi.userData.hitL||4.7)+.65,ux=Math.cos(ph),uz=-Math.sin(ph),vx=Math.sin(ph),vz=Math.cos(ph),hits=[];
+ if(Math.abs(s)<6)return false;let hw=(taxi.userData.hitW||2.2)+.55,hl=(taxi.userData.hitL||4.7)+.65,ux=Math.cos(ph),uz=-Math.sin(ph),vx=Math.sin(ph),vz=Math.cos(ph),hits=[];
  for(let w of sidewalkWalkers)if(w?.actor?.visible&&!w.injured489)hits.push([w,w.actor]);
  for(let p of pedestrians)if(p?.person?.visible&&!p.injured489)hits.push([p,p.person]);
- for(let [subject,actor] of hits){if(actor.userData.metroPedInjured489)continue;let p=actor.getWorldPosition(metroPedHitPos489);if(Math.abs(p.y-y)>4)continue;let dx=p.x-px,dz=p.z-pz;if(Math.abs(dx*ux+dz*uz)>hw||Math.abs(dx*vx+dz*vz)>hl)continue;let call=metroEmsQueuePedestrian489(subject,actor,now);if(!call)continue;subject.injured489=true;if(subject.population489)subject.population489.injured489=true;call.injuredHeading=ph;metroPedDownPose489(actor,ph);metroPedestrianMarker489(call);metroPedHitCooldown489=now+2500;s=0;playerSlideX=playerSlideZ=0;metroPedestrianAlert489('Pedestrian injured — ambulance requested','הולך רגל נפגע — אמבולנס הוזעק');return true;}
+ for(let [subject,actor] of hits){if(actor.userData.metroPedInjured489)continue;let p=actor.getWorldPosition(metroPedHitPos489);if(Math.abs(p.y-y)>4)continue;let dx=p.x-px,dz=p.z-pz;if(Math.abs(dx*ux+dz*uz)>hw||Math.abs(dx*vx+dz*vz)>hl)continue;let call=metroEmsQueuePedestrian489(subject,actor,now);if(!call)continue;subject.injured489=true;if(subject.population489)subject.population489.injured489=true;call.injuredHeading=ph;metroPedDownPose489(actor,ph);metroPedestrianMarker489(call);s=0;playerSlideX=playerSlideZ=0;metroPedestrianAlert489('Pedestrian injured — ambulance requested','הולך רגל נפגע — אמבולנס הוזעק');return true;}
  return false;
 }
 function playerVehicleContact(px,pz,ph,now){if(metroTestActive383)return false;if(metroPedestrianImpact489(px,pz,ph,now))return true;
@@ -9040,7 +9040,7 @@ setInterval(cloudSave,5000);setInterval(liveHeartbeat,10000);setInterval(metroGa
 async function metroAuthStart511(){try{const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm');sb=createClient('https://pzxupuryrjgbboldfrna.supabase.co','sb_publishable_DfP264XeZ6SIO2zlyLZOVg_HtMk0a_h',{auth:{storage:sessionStorageAdapter,persistSession:true}});sb.auth.onAuthStateChange((event,session)=>{if(session&&event==='TOKEN_REFRESHED')setTimeout(()=>sb.realtime.setAuth(session.access_token),0);if(event==='SIGNED_OUT'&&!metroSigningOut335){metroLock335('Session ended. Please sign in again.');onlineUser=null;if(room){const old=room;room=null;roomConnected=false;setTimeout(()=>sb.removeChannel(old).catch(()=>{}),0);}for(const id of peers.keys())removePeer(id);}});metroAuthControls335(true);const {data,error}=await sb.auth.getSession();if(error)throw error;if(data.session)await joinOnline(data.session);else statusOnline('Sign in or create an account to play.');}catch(e){metroLock335('Account unavailable. Please sign in again.');}finally{metroAuthControls335(false);}}
 
 
-const liveVersion='2026-12-07-live-523';
+const liveVersion='2026-12-07-live-524';
 // Account-scoped, local-first checkpoint: committed before the page reloads.
 const resumeKey='taxi-live-resume',resumeBackupKey=()=>resumeKey+':'+onlineUser?.id;
 let resumeRestoring=false,resumeFailed=false,lastResumeCheckpoint=0;
