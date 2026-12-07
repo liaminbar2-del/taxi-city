@@ -5045,8 +5045,8 @@ function metroEmsTick485(now,dt){
   for(let [i,m] of (g._emsLights485||[]).entries())m.material.emissiveIntensity=job.phase==='depart'?0:(i%2===flash?3.2:.08);
   for(let d of g._emsDoors485||[]){let goal=job.phase==='service'?d.side*1.15:0;d.pivot.rotation.y+=(goal-d.pivot.rotation.y)*Math.min(1,dt*3);}
   let near=Math.hypot(p.x-x,p.z-z);
-  if(job.phase==='dispatch'&&near<1200&&audioEffects&&soundCtx?.state==='running'&&now>=(job.sirenAt||0)){
-   job.sirenAt=now+330;let volume=.095*Math.max(0,1-near/1200);if(volume>.003)tone(flash?920:650,soundCtx.currentTime,.30,volume,fxGain,'sine');
+  if(job.phase==='dispatch'&&near<750&&audioEffects&&soundCtx?.state==='running'&&now>=(job.sirenAt||0)){
+   job.sirenAt=now+330;job.sirenStep=((job.sirenStep||0)+1)%2;let fade=Math.max(0,1-near/750),volume=.12*Math.pow(fade,.85);if(volume>.00015)tone(job.sirenStep?920:660,soundCtx.currentTime,.32,volume,fxGain,'triangle');
   }
  }
  if(ownsCitySimulation()&&now>=st.next){
@@ -5061,7 +5061,7 @@ function metroEmsTick485(now,dt){
    let cityKey=metroEmsCity489(call);if(jobs.some(j=>j.cityKey===cityKey))continue;
    let candidates=ai.filter(a=>a.g?.parent&&a.g.userData.service==='Ambulance'&&!a.ems485&&!jobs.some(j=>j.unit===a)&&!a.curve&&!a.recovery&&!incidentActive(a,now))
     .sort((a,b)=>Math.abs(a.g.position.distanceTo(call.ev.p)-1000)-Math.abs(b.g.position.distanceTo(call.ev.p)-1000));
-   let ranked=[];for(let unit of candidates.slice(0,8)){let route=metroEmsRoute489(unit,call);if(route)ranked.push({unit,route});}
+   let ranked=[];for(let unit of candidates){let route=metroEmsRoute489(unit,call);if(route)ranked.push({unit,route});}
    ranked.sort((a,b)=>Math.abs(a.route.meters-1000)-Math.abs(b.route.meters-1000));let chosen=ranked[0];if(!chosen)continue;
    st.queue.splice(st.queue.indexOf(call),1);
    let job={unit:chosen.unit,calls:[call],call,cityKey,started:now,last:chosen.unit.g.position.clone(),distance:0,phase:'dispatch'};
@@ -8857,7 +8857,7 @@ function metroPedSlot489(id,generation=0){
  let u=.10+metroHash(id+13+generation*71,490)*.80;
  return {id,generation,e,lo,hi,t:lo+(hi-lo)*u,side:metroHash(id+91+generation*31,491)<.5?-1:1,goal:null,waitUntil:0,actor:null,injured489:false};
 }
-const cityPedPopulation489=Array.from({length:300},(_,i)=>metroPedSlot489(i));
+const cityPedPopulation489=Array.from({length:500},(_,i)=>metroPedSlot489(i));
 function citySetPedGoal(w,i,now){let a=cityActivity(),options=(cityPedTargets.get(w.e)||[]).filter(q=>q.side===w.side&&q.t>=w.lo&&q.t<=w.hi&&(q.kind==='market'&&metroMarketOpen449()||q.kind==='bus'||q.kind==='office'&&(a.morning||a.evening)||q.kind==='retail'&&cityShopOpen(q.parcel,a.hour)||q.kind==='home'&&a.evening)&&Math.abs(q.t-w.t)>.06);let target=options.length?options[(i+Math.floor(now/10000))%options.length]:null;w.goal=target?target.t:(w.t>(w.lo+w.hi)/2?w.lo:w.hi);w.purpose=target?.kind||'walk';w.destination449=target?.parcel?.name||target?.kind||'walk';w.wait449=target?.kind==='market'?22000:target?.kind==='retail'?14000:target?.kind==='office'?17000:target?.kind==='home'?19000:3500;}
 function tickSidewalks(now){
  let elapsed=lastWalkTick?Math.min(.35,(now-lastWalkTick)/1000):.18;lastWalkTick=now;
@@ -9040,7 +9040,7 @@ setInterval(cloudSave,5000);setInterval(liveHeartbeat,10000);setInterval(metroGa
 async function metroAuthStart511(){try{const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm');sb=createClient('https://pzxupuryrjgbboldfrna.supabase.co','sb_publishable_DfP264XeZ6SIO2zlyLZOVg_HtMk0a_h',{auth:{storage:sessionStorageAdapter,persistSession:true}});sb.auth.onAuthStateChange((event,session)=>{if(session&&event==='TOKEN_REFRESHED')setTimeout(()=>sb.realtime.setAuth(session.access_token),0);if(event==='SIGNED_OUT'&&!metroSigningOut335){metroLock335('Session ended. Please sign in again.');onlineUser=null;if(room){const old=room;room=null;roomConnected=false;setTimeout(()=>sb.removeChannel(old).catch(()=>{}),0);}for(const id of peers.keys())removePeer(id);}});metroAuthControls335(true);const {data,error}=await sb.auth.getSession();if(error)throw error;if(data.session)await joinOnline(data.session);else statusOnline('Sign in or create an account to play.');}catch(e){metroLock335('Account unavailable. Please sign in again.');}finally{metroAuthControls335(false);}}
 
 
-const liveVersion='2026-12-07-live-522';
+const liveVersion='2026-12-07-live-523';
 // Account-scoped, local-first checkpoint: committed before the page reloads.
 const resumeKey='taxi-live-resume',resumeBackupKey=()=>resumeKey+':'+onlineUser?.id;
 let resumeRestoring=false,resumeFailed=false,lastResumeCheckpoint=0;
