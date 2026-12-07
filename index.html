@@ -2870,6 +2870,8 @@ function metroRoadAudit448(){
 }
 metroRoadAudit448();
 for(let e of edges)e.len=e.p.distanceTo(e.q);for(let b of transitStops)b.p.y=b.e.p.y+(b.e.q.y-b.e.p.y)*b.t;
+// Remove dangling motorway and elevated branches before constructing navigation and road meshes.
+{let removed=0,changed=true;while(changed){changed=false;const links=roadIncidence();for(let i=edges.length-1;i>=0;i--){const e=edges[i];if(e.parking||e.skiTunnel||e.metroToll420||e.busBay||transitStops.some(b=>b.e===e))continue;const dangling=[e.a,e.b].some(id=>links[id].length===1&&(e.high||e.ramp||e.bridge||e.cloudRoad||nodes[id].y-naturalGround(nodes[id].x,nodes[id].z)>5));if(!dangling)continue;edges.splice(i,1);for(const list of [rainbowRoads]){let j=list.indexOf(e);if(j>=0)list.splice(j,1);}removed++;changed=true;}}window.metroDanglingRoads527=removed;}
 // Real single-entry turnaround roundabouts at actual street ends. Preserve node and edge identities.
 var terminalRoundabouts=new Map();{
  let links=roadIncidence();for(let id=0;id<nodes.length;id++){let list=links[id];if(list.length!==1)continue;let e=list[0],p=nodes[id];if(e.parking||e.bridge||e.high||e.ramp||e.dirt||e.oneWay||e.flowDir||e.busOnly||e.skiTunnel||e.cloudRoad||e.len<40)continue;
@@ -3324,7 +3326,7 @@ function mergeJunction(id){if(freewayRampNodes.has(id)||motorwayJoins.has(id))re
 function walkWidth(e){if(e.metroFuel504)return 2.1;return e.roadClass==='scenic'||e.roadClass==='keys'?1.35:e.roadClass==='residential'?1.9:e.roadClass==='boulevard'?3.15:2.35;}
 function walkEdge(e,t,side,offset=0){if(e.high||e.ramp){let bounds=motorwayBounds(e,t);return motorwayPoint(e,t,bounds[side<0?0:1]+side*offset);}let d=e.q.clone().sub(e.p).setY(0).normalize(),p=e.p.clone().lerp(e.q,t);p.y=roadDeckY(e,t);return p.addScaledVector(new T.Vector3(-d.z,0,d.x),side*(widthAt(e,t)/2+bayExtent(e,t,side)+offset));}
 function sidewalkRibbon(points,widths){let v=[],ix=[],cv=[],ci=[],bevel=[],bi=[];for(let i=0;i<points.length;i++){let p=points[i],w=widths[i],q=w.clone().sub(p).setY(0),n=q.clone().normalize(),inner=p.clone().addScaledVector(n,.075),outer=p.clone().addScaledVector(q,1);v.push(inner.x,inner.y+.29,inner.z,outer.x,outer.y+.29,outer.z);cv.push(inner.x,inner.y+.15,inner.z,inner.x,inner.y+.265,inner.z);let lip=inner.clone().addScaledVector(n,.055);bevel.push(inner.x,inner.y+.265,inner.z,lip.x,lip.y+.296,lip.z);if(i){let j=i*2;ix.push(j-2,j,j-1,j-1,j,j+1);ci.push(j-2,j-1,j,j-1,j+1,j);bi.push(j-2,j,j-1,j-1,j,j+1);}}safeSidewalk(v,ix,0xbfc3c4);safeSidewalk(cv,ci,0xe3e1da);safeSidewalk(bevel,bi,0xe3e1da);}
-function motorwayAmenity(e){return !!(e.high||e.ramp||e.motorwayConnector||e.motorwayApproach||e.snowClimb);}
+function motorwayAmenity(e){return !!(e.high||e.ramp||e.motorwayConnector||e.motorwayApproach||e.snowClimb||e.bridge||e.metroRaised420);}
 function amenityPoint(e,t,side,offset=0){return e.high||e.ramp?motorwayPoint(e,t,motorwayBounds(e,t)[side<0?0:1]+side*offset):walkEdge(e,t,side,offset);}
 function amenityRange(e){return e.high||e.ramp?motorwayRange(e):[pavementStart(e),pavementEnd(e)];}
 function amenityOpening(e,t,side){
@@ -3368,11 +3370,11 @@ function highway309Section(e,t,side){
 }
 function highway309Clear(s){for(let t of [.28,.56,.86]){let m=s.p.clone().lerp(s.q,t);if(roadFootprint(m.x,m.z,m.y,.025))return false;}return true;}
 function highway309Joinable(a,b){for(let t of [.25,.5,.75])for(let across of [.12,.5,.88]){let m=a.p.clone().lerp(b.p,t).lerp(a.q.clone().lerp(b.q,t),across);if(roadFootprint(m.x,m.z,m.y,.025))return false;}return true;}
-function highway309Emit(samples,rail=true){samples=samples.map(s=>{if(highway309Clear(s))return s;const n=s.q.clone().sub(s.p).setY(0).normalize();for(let d of [.35,.7,1.05,1.4]){const t={p:s.p.clone().addScaledVector(n,d),q:s.q.clone().addScaledVector(n,d),f:s.f.clone().addScaledVector(n,d)};if(highway309Clear(t))return t;}return s;});let inside=[],outside=[],fence=[],last=null;function flushWalk(){if(inside.length>1)highway307Ribbon(inside,outside);inside=[];outside=[];last=null;}function flushRail(){if(fence.length>1){roadsideBarrier(fence);highway307Reflectors(fence);}fence=[];}
+function highway309Emit(samples,rail=true,continuous=false){if(continuous){highway307Ribbon(samples.map(s=>s.p),samples.map(s=>s.q));if(rail){const fence=samples.map(s=>s.f);roadsideBarrier(fence);highway307Reflectors(fence);}return;}samples=samples.map(s=>{if(highway309Clear(s))return s;const n=s.q.clone().sub(s.p).setY(0).normalize();for(let d of [.35,.7,1.05,1.4]){const t={p:s.p.clone().addScaledVector(n,d),q:s.q.clone().addScaledVector(n,d),f:s.f.clone().addScaledVector(n,d)};if(highway309Clear(t))return t;}return s;});let inside=[],outside=[],fence=[],last=null;function flushWalk(){if(inside.length>1)highway307Ribbon(inside,outside);inside=[];outside=[];last=null;}function flushRail(){if(fence.length>1){roadsideBarrier(fence);highway307Reflectors(fence);}fence=[];}
  for(let sample of samples){if(!highway309Clear(sample)){flushWalk();}else{if(last&&!highway309Joinable(last,sample))flushWalk();inside.push(sample.p);outside.push(sample.q);last=sample;}if(rail){if(!clearMotorwayFurniture(sample.f)){flushRail();continue;}if(fence.length&&[.25,.5,.75].some(t=>!clearMotorwayFurniture(fence.at(-1).clone().lerp(sample.f,t))))flushRail();fence.push(sample.f);}}flushWalk();flushRail();}
 function buildMotorwayAmenities(e,range=null,median=true){
  let [a,b]=range||amenityRange(e);if(b<=a)return;highway307Stats.edges++;let l=flat(e.p,e.q),count=Math.max(2,Math.ceil((b-a)*l/.9));
- for(let side of [-1,1]){let samples=[];for(let i=0;i<=count;i++)samples.push(highway309Section(e,a+(b-a)*i/count,side));highway309Emit(samples);}
+ for(let side of [-1,1]){let samples=[];for(let i=0;i<=count;i++)samples.push(highway309Section(e,a+(b-a)*i/count,side));highway309Emit(samples,true,e.bridge||e.metroRaised420||(!e.ramp&&[e.a,e.b].every(id=>internalMotorway(id))));}
  if(median&&e.high&&!e.ramp&&!e.oneWay&&!e.flowDir){let lo=internalMotorway(e.a)?0:a+Math.min(.07,9/l),hi=internalMotorway(e.b)?1:b-Math.min(.07,9/l);if(hi>lo){let pts=[],steps=Math.max(2,Math.ceil((hi-lo)*l/3));for(let i=0;i<=steps;i++)pts.push(motorwayPoint(e,lo+(hi-lo)*i/steps,0));roadsideBarrier(pts);highway307Reflectors(pts);highway307Stats.medianRuns++;}}
 }
 function highway307Corner(id){
@@ -3380,7 +3382,7 @@ function highway307Corner(id){
  if(internalMotorway(id)){
  let hs=arms.filter(e=>e.high);if(hs.length===2){let [a,b]=hs,ta=a.a===id?0:1,tb=b.a===id?0:1;
  for(let sa of [-1,1]){let A=highway309Section(a,ta,sa),opts=[-1,1].map(sb=>highway309Section(b,tb,sb)).sort((x,y)=>A.f.distanceTo(x.f)-A.f.distanceTo(y.f)),B=opts[0],len=A.f.distanceTo(B.f);
- if(len<.025||len>Math.max(22,a.w,b.w))continue;let samples=[],n=Math.max(2,Math.ceil(len/.6));for(let i=0;i<=n;i++){let t=i/n;samples.push({p:A.p.clone().lerp(B.p,t),q:A.q.clone().lerp(B.q,t),f:A.f.clone().lerp(B.f,t)});}highway309Emit(samples);highway307Stats.seams++;}}return;
+ if(len<.025||len>Math.max(22,a.w,b.w))continue;let samples=[],n=Math.max(2,Math.ceil(len/.6));for(let i=0;i<=n;i++){let t=i/n;samples.push({p:A.p.clone().lerp(B.p,t),q:A.q.clone().lerp(B.q,t),f:A.f.clone().lerp(B.f,t)});}highway309Emit(samples,true);highway307Stats.seams++;}}return;
  }
  let shape=junctionShape(id);
  for(let {a,b,pts} of shape.corners){
@@ -3426,7 +3428,7 @@ function buildBridgeStructure(e){
  const at=(t,s,o,h)=>{let w=hw?motorwayBounds(e,t)[s<0?0:1]:s*(widthAt(e,t)/2+bayExtent(e,t,s));let p=hw?motorwayPoint(e,t,w+s*o):center(t).addScaledVector(normal,w+s*o);p.y+=h;return p;};
  function ribbon(A,B,color){let v=[],ix=[];for(let i=0;i<=n;i++){let t=a+(b-a)*i/n;for(let p of [A(t),B(t)])v.push(p.x,p.y,p.z);if(i){let j=i*2;ix.push(j-2,j,j-1,j-1,j,j+1);}}batchRoad(v,ix,color);}
  ribbon(t=>at(t,1,walk+.18,-1.35),t=>at(t,-1,walk+.18,-1.35),0x747a80);for(let side of [-1,1])ribbon(t=>at(t,side,walk+.12,-1.25),t=>at(t,side,walk+.12,-.95),0x8c9294);
- for(let s of [-1,1]){if(hw){continue;}ribbon(t=>at(t,s,0,.31),t=>at(t,s,walk+.18,.31),0xbfc3c4);
+ for(let s of [-1,1]){if(motorwayAmenity(e)){continue;}ribbon(t=>at(t,s,0,.31),t=>at(t,s,walk+.18,.31),0xbfc3c4);
   ribbon(t=>at(t,s,0,.15),t=>at(t,s,0,.31),0xe3e1da);
   ribbon(t=>at(t,s,walk+.18,.31),t=>at(t,s,walk+.18,-1.35),0x858b90);
   ribbon(t=>at(t,s,.12,.16),t=>at(t,s,.12,.92),0x9ca1a4);
@@ -3435,11 +3437,10 @@ function buildBridgeStructure(e){
   for(let h of [.65,1.45]){ribbon(t=>at(t,s,walk-.13,h),t=>at(t,s,walk-.13,h+.095),0x606d75);ribbon(t=>at(t,s,walk-.20,h+.095),t=>at(t,s,walk-.06,h+.095),0x9ea9ae);}
   let count=Math.max(1,Math.ceil((b-a)*l/2.8));for(let i=0;i<=count;i++){let t=a+(b-a)*i/count,p=at(t,s,walk-.13,.31),u=p.clone().addScaledVector(d,-.075),v=p.clone().addScaledVector(d,.075);batchRoad([u.x,u.y,u.z,v.x,v.y,v.z,u.x,u.y+1.24,u.z,v.x,v.y+1.24,v.z],[0,2,1,1,2,3],0x626f77);}
  }
- if(e.rainbow)return;
- let span=(b-a)*l,count=Math.max(1,Math.ceil(span/42)-1),used=[];
+ let span=(b-a)*l,count=Math.max(1,Math.ceil(span/24)),used=[];
  for(let i=1;i<=count;i++){let nominal=a+(b-a)*i/(count+1),chosen=null;
   for(let shift of [0,5,-5,10,-10,15,-15,20,-20]){let t=nominal+shift/l;if(t<=a+.03||t>=b-.03||used.some(u=>Math.abs(t-u)*l<12))continue;let p=center(t),floor=terrainMeshHeight(p.x,p.z),height=p.y-floor-1.35;if(height<2)continue;if(edges.some(k=>k!==e&&dist(p.x,p.z,k).d<k.w/2+5&&surfaceY(p.x,p.z,k)<p.y-2&&surfaceY(p.x,p.z,k)>floor-2))continue;chosen={t,p,floor,height};break;}
-  if(!chosen)continue;let {t,p,floor,height}=chosen;used.push(t);let pier=box(3.6,height,4.8,0x93989d,p.x,floor+height/2,p.z);pier.rotation.y=Math.atan2(d.x,d.z);let collar=box(4.0,.32,5.15,0xa4a5a1,p.x,p.y-1.95,p.z);collar.rotation.y=pier.rotation.y;let footing=box(4.25,.45,5.4,0x858b89,p.x,floor+.15,p.z);footing.rotation.y=pier.rotation.y;let cap=box(Math.min(e.w+walk*2,18),1.05,5.8,0xa5aaad,p.x,p.y-1.35,p.z);cap.rotation.y=Math.atan2(d.x,d.z);
+  if(!chosen){for(let side of [-1,1]){let p=center(nominal).addScaledVector(normal,side*(e.w/2+1.6)),floor=terrainMeshHeight(p.x,p.z),height=p.y-floor-1.35;if(height<2||!Number.isFinite(height)||edges.some(k=>k!==e&&dist(p.x,p.z,k).d<k.w/2+2&&surfaceY(p.x,p.z,k)<p.y-2&&surfaceY(p.x,p.z,k)>floor-2))continue;let pier=box(2.8,height,3.8,0x93989d,p.x,floor+height/2,p.z);pier.rotation.y=Math.atan2(d.x,d.z);}continue;}let {t,p,floor,height}=chosen;used.push(t);let pier=box(3.6,height,4.8,0x93989d,p.x,floor+height/2,p.z);pier.rotation.y=Math.atan2(d.x,d.z);let collar=box(4.0,.32,5.15,0xa4a5a1,p.x,p.y-1.95,p.z);collar.rotation.y=pier.rotation.y;let footing=box(4.25,.45,5.4,0x858b89,p.x,floor+.15,p.z);footing.rotation.y=pier.rotation.y;let cap=box(Math.min(e.w+walk*2,18),1.05,5.8,0xa5aaad,p.x,p.y-1.35,p.z);cap.rotation.y=Math.atan2(d.x,d.z);
  }
 }
 for(let e of edges)if(e.bridge)buildBridgeStructure(e);
@@ -3516,7 +3517,7 @@ function metroElevatedSupports520(){
   const l=flat(e.p,e.q);if(l<8)continue;
   const hw=e.high||e.ramp,dir=e.q.clone().sub(e.p).setY(0).normalize();
   const center=t=>{let p=hw?motorwayCenter(e,t):e.p.clone().lerp(e.q,t);p.y=roadDeckY(e,t);return p;};
-  const count=Math.max(1,Math.ceil(l/32));
+  const count=Math.max(1,Math.ceil(l/24));
   for(let i=0;i<count;i++){
    let nominal=(i+.5)/count,chosen=null,raised=false;
    for(let shift of [0,5,-5,10,-10]){
@@ -3527,7 +3528,7 @@ function metroElevatedSupports520(){
     if(spatialAt(footprintGrid,p.x,p.z).some(k=>{if(k===e)return false;let q=dist(p.x,p.z,k),y=surfaceY(p.x,p.z,k);return q.d<k.w/2+4&&y<p.y-1.5&&y>floor-2;}))continue;
     chosen={p,floor,height};break;
    }
-   if(!chosen){if(raised)stats.blocked++;continue;}
+   if(!chosen){if(raised){let added=0;for(let side of [-1,1]){let p=center(nominal).addScaledVector(new T.Vector3(-dir.z,0,dir.x),side*(e.w/2+1.5)),floor=terrainMeshHeight(p.x,p.z),height=p.y-floor-.65;if(!Number.isFinite(height)||height<2.8)continue;if(spatialAt(footprintGrid,p.x,p.z).some(k=>k!==e&&dist(p.x,p.z,k).d<k.w/2+2&&surfaceY(p.x,p.z,k)<p.y-1.5&&surfaceY(p.x,p.z,k)>floor-2))continue;let pier=box(2.8,height,3.8,0x93989d,p.x,floor+height/2,p.z);pier.rotation.y=Math.atan2(dir.x,dir.z);stats.piers++;added++;}if(!added)stats.blocked++;}continue;}
    const {p,floor,height}=chosen;
    const pier=box(3.2,height,3.8,0x93989d,p.x,floor+height/2,p.z);
    pier.rotation.y=Math.atan2(dir.x,dir.z);
