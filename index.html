@@ -3252,7 +3252,7 @@ function miamiBuildRiverSurfaces535(){
 function miamiTerrainOnlyRender535(now){
  if(!miamiTerrainOnlyRender535.ready){
   miamiTerrainOnlyRender535.ready=true;
-  scene.fog=null;scene.background=new T.Color(0xcbe1ea);terrainMaterial.map=null;terrainMaterial.bumpMap=null;terrainMaterial.bumpScale=0;terrainMaterial.envMapIntensity=0;terrainMaterial.needsUpdate=true;
+  scene.fog=null;scene.background=new T.Color(0xcbe1ea);terrainMaterial.map=null;terrainMaterial.bumpMap=null;terrainMaterial.bumpScale=0;terrainMaterial.envMapIntensity=0;terrainMaterial.vertexColors=false;terrainMaterial.color.set(0x6e8b62);terrainMaterial.needsUpdate=true;
   renderer.domElement.id='miamiTerrainCanvas535';
   renderer.domElement.style.cssText+=';position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;display:block!important;touch-action:none!important;z-index:0!important';
   for(const entry of terrainChunkMeshes){const mesh=entry.mesh;mesh.scale.set(MIAMI_WORLD_SCALE_V2,1,MIAMI_WORLD_SCALE_V2);mesh.matrixAutoUpdate=true;mesh.updateMatrix();mesh.frustumCulled=false;mesh.userData.metroMiamiTerrain535=true;}
