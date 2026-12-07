@@ -2547,7 +2547,8 @@ function metroExpandRoads420(){
 }
 const metroSouthRemoved420=metroExpandRoads420();
 // v525: rebuild the rainforest road and settlement graph around valleys and safe grades.
-function metroRebuildJungle525(){
+// v527: longer rainforest loop, naturally scattered settlements, and 18 linked villages.
+function metroRebuildJungle527(){
  let gateway=nodes.map((p,id)=>({id,d:Math.hypot(p.x+2200,p.z+730)})).sort((a,b)=>a.d-b.d)[0]?.id;
  for(let i=edges.length-1;i>=0;i--)if(edges[i].metroJungle439||edges[i].metroToll420)edges.splice(i,1);
  metroTollEdges420.length=0;metroJungleNodes420.length=0;
@@ -2558,17 +2559,32 @@ function metroRebuildJungle525(){
  let last=gateway,tollCount=0;
  for(let [x,z] of [[-2440,-960],[-2700,-1190],[-2970,-1470],[-3190,-1780]]){let prior=last;last=point(x,z);addJ(prior,last,'highway',false,true);metroJungleNodes420.push(last);tollCount++;}
  const spine=[[-3290,-2110],[-3370,-2440],[-3220,-2740],[-2930,-2895],[-2600,-2800],[-2310,-2525],[-2010,-2170],[-1770,-1810],[-1650,-1510]].map(([x,z])=>point(x,z));
- let mainLast=last;for(let i=0;i<spine.length;i++){addJ(mainLast,spine[i],i<5?'scenic':'collector',i>=4,false);mainLast=spine[i];metroJungleNodes420.push(mainLast);}
- const villages=[
-  {key:'jungleMosswood525',name:'Mosswood',cx:-3040,cz:-2040,anchor:0,access:[[-3190,-1960],[-3110,-2020]],ring:[[-3060,-1935],[-2970,-1910],[-2905,-1980],[-2930,-2080],[-3020,-2150],[-3130,-2110]]},
-  {key:'jungleRiverFern525',name:'River Fern',cx:-2600,cz:-2530,anchor:4,access:[[-2700,-2730],[-2630,-2630]],ring:[[-2540,-2550],[-2480,-2460],[-2520,-2370],[-2630,-2350],[-2720,-2420],[-2705,-2520]]},
-  {key:'jungleCanopyCrossing525',name:'Canopy Crossing',cx:-1760,cz:-1940,anchor:7,access:[[-1710,-1870],[-1640,-1940]],ring:[[-1570,-1950],[-1530,-1850],[-1600,-1760],[-1710,-1765],[-1790,-1840],[-1740,-1930]]}
- ];
- for(let v of villages){let prev=spine[v.anchor];for(let [x,z] of v.access)prev=link(prev,point(x,z),'connector');let first=null,ringIds=[];for(let [x,z] of v.ring){let id=point(x,z);if(ringIds.length)link(ringIds.at(-1),id,'residential');ringIds.push(id);}link(prev,ringIds[0],'residential');link(ringIds.at(-1),ringIds[0],'residential');let branch=point(v.cx+54,v.cz+64);link(ringIds[2],branch,'residential');metroNewDistricts420.push([v.key,v.name,v.cx,v.cz,175]);}
- metroJungleNodes420.splice(0,metroJungleNodes420.length,...new Set(metroJungleNodes420));window.metroRidge430={nodes:spine.length,peakNode:null};window.metroJungleNew436={villages:villages.length};window.metroJungleGateway436={removed:false,segments:tollCount,tollOnly:true};
- return {villages:villages.length,roads:edges.filter(e=>e.metroJungle439||e.metroToll420).length};
+ let mainLast=last,scenicMeters=0;
+ for(let i=0;i<spine.length;i++){let prior=mainLast;mainLast=spine[i];addJ(prior,mainLast,i>=4&&i<=6?'collector':'scenic',i>=4&&i<=6,false);scenicMeters+=Math.hypot(nodes[prior].x-nodes[mainLast].x,nodes[prior].z-nodes[mainLast].z);metroJungleNodes420.push(mainLast);}
+ // A broad, winding return route makes the rainforest road a loop instead of a short dead end.
+ const loopCoords=[[-1580,-1700],[-1540,-1900],[-1610,-2080],[-1770,-2240],[-1940,-2410],[-2140,-2580],[-2410,-2760],[-2720,-2920],[-3020,-3010],[-3270,-2900],[-3570,-2700],[-3570,-2370],[-3530,-2530]];
+ let loopIds=[],loopLast=spine.at(-1);
+ for(let i=0;i<loopCoords.length;i++){let [x,z]=loopCoords[i],id=point(x,z),prior=loopLast;addJ(prior,id,i>=4&&i<=8?'collector':'scenic',i>=4&&i<=8,false);scenicMeters+=Math.hypot(nodes[prior].x-nodes[id].x,nodes[prior].z-nodes[id].z);loopIds.push(id);metroJungleNodes420.push(id);loopLast=id;}
+ addJ(loopLast,spine[1],'scenic',false,false);scenicMeters+=Math.hypot(nodes[loopLast].x-nodes[spine[1]].x,nodes[loopLast].z-nodes[spine[1]].z);
+ const routeNodes=[...spine,...loopIds],names=['River Fern','Mosswood','Canopy Crossing','Banyan Bend','Emerald Clearing','Waterfall Hamlet','Orchid Ridge','Fern Hollow','Kapok Landing','Macaw Village','Cedar Falls','Palm Brook','Mistwood','Rainhill','Bamboo Crossing','Lotus Grove','Tiger Fern','Canopy Village'];
+ const clearPath=(x0,z0,x1,z1)=>{let n=Math.max(1,Math.ceil(Math.hypot(x1-x0,z1-z0)/24));for(let i=0;i<=n;i++){let t=i/n,x=x0+(x1-x0)*t,z=z0+(z1-z0)*t;if(!metroJungle420(x,z)||waterGap(x,z)<15)return false;}return true;};
+ const centers=[];let built=0;
+ for(let k=0;k<names.length;k++){
+  let idx=1+Math.floor((k+.5)*(routeNodes.length-2)/names.length),anchor=routeNodes[idx],before=routeNodes[Math.max(0,idx-1)],after=routeNodes[Math.min(routeNodes.length-1,idx+1)];
+  if(idx===routeNodes.length-1)after=spine[1];
+  let p=nodes[anchor],u=nodes[after],v=nodes[before],tx=u.x-v.x,tz=u.z-v.z,L=Math.hypot(tx,tz)||1,base=Math.atan2(tx,-tz)+(k%2?Math.PI:0),chosen=null;
+  for(let attempt=0;attempt<72&&!chosen;attempt++){let a=base+attempt*2.399,r=156+(attempt%5)*11,cx=p.x+Math.cos(a)*r,cz=p.z+Math.sin(a)*r,ringR=63+(metroHash(k,527)*23),rot=metroHash(k+27,527)*6.28,ring=[];for(let j=0;j<7;j++){let q=rot+j*Math.PI*2/7,rr=ringR*(.84+.16*Math.sin(q*2+k));ring.push([cx+Math.cos(q)*rr,cz+Math.sin(q)*rr]);}let sep=centers.length?Math.min(...centers.map(q=>Math.hypot(q[0]-cx,q[1]-cz))):1e9,ok=sep>260&&metroJungle420(cx,cz)&&metroJungleGap422(cx,cz)>48&&waterGap(cx,cz)>42&&clearPath(p.x,p.z,cx,cz)&&ring.every(([x,z])=>metroJungle420(x,z)&&metroJungleGap422(x,z)>25&&waterGap(x,z)>18);if(ok)chosen={cx,cz,ring,a};}
+  if(!chosen)continue;
+  let {cx,cz,ring}=chosen,spur=point(p.x+(cx-p.x)*.48,p.z+(cz-p.z)*.48),hub=point(cx,cz);link(anchor,spur,'connector');link(spur,hub,'residential');
+  let ringIds=ring.map(([x,z])=>point(x,z));link(hub,ringIds[0],'residential');for(let j=1;j<ringIds.length;j++)link(ringIds[j-1],ringIds[j],'residential');link(ringIds.at(-1),ringIds[0],'residential');
+  // A short lane and a footpath-style street give the village a second entrance.
+  let side=ringIds[3],turn=point(cx+(cx-p.x)*.28+(cz-p.z)*.18,cz+(cz-p.z)*.28-(cx-p.x)*.18);link(side,turn,'residential');
+  metroNewDistricts420.push(['jungle527_'+k,names[k],cx,cz,150]);centers.push([cx,cz]);built++;
+ }
+ metroJungleNodes420.splice(0,metroJungleNodes420.length,...new Set(metroJungleNodes420));window.metroRidge430={nodes:spine.length+loopIds.length,peakNode:null};window.metroJungleNew436={villages:built,target:names.length,scenicKm:Math.round(scenicMeters/100)/10};window.metroJungleGateway436={removed:false,segments:tollCount,tollOnly:true};
+ return {villages:built,roads:edges.filter(e=>e.metroJungle439||e.metroToll420).length,scenicKm:Math.round(scenicMeters/100)/10};
 }
-const metroJungleRebuild525=metroRebuildJungle525();
+const metroJungleRebuild527=metroRebuildJungle527();
 
 /* Keep saved node/edge IDs; relax acute, crowded local junctions only if the new geometry is clear. */
 function relax309Junctions(){
@@ -11267,10 +11283,11 @@ function metroJunglePlan422(){
  const free=(x,z,r)=>metroJungleGap422(x,z)>r+20&&waterGap(x,z)>r+15&&Math.abs(x)<METRO_EXT_W420/2-r&&Math.abs(z)<METRO_EXT_H420/2-r&&!spatialAt(forestRoads,x,z).some(e=>distance(x,z,e)<e.w/2+r+7)&&!spatialAt(forestHouses,x,z).some(h=>Math.hypot(h.x-x,h.z-z)<r+13);
  const houseSizes430=[[8,7],[10,7],[14,7],[8,10],[12,8],[6.8,7],[16,8],[10,10]];
  for(let d of metroNewDistricts420.filter(q=>q[0].startsWith('jungle'))){let [id,name,cx,cz]=d,placed=0,seed=Math.floor(metroHash(cx,cz)*10000),target=16+seed%15,roads=local.filter(e=>Math.hypot((e.p.x+e.q.x)/2-cx,(e.p.z+e.q.z)/2-cz)<230&&!e.metroToll420);for(let i=0;i<1800&&placed<target;i++){let x,z,angle;let e=roads.length?roads[(i+seed)%roads.length]:null;if(e&&i%5!==0){let t=.12+.76*metroHash(i,seed),dx=e.q.x-e.p.x,dz=e.q.z-e.p.z,L=Math.hypot(dx,dz)||1,side=i%2?1:-1,off=e.w/2+23+metroHash(i,seed+3)*36;x=e.p.x+dx*t-dz/L*side*off;z=e.p.z+dz*t+dx/L*side*off;angle=Math.atan2(-dz,dx)+(side>0?Math.PI:0)+(metroHash(i,seed+7)-.5)*.4;}else{x=cx+(metroHash(i,cx)-.5)*310;z=cz+(metroHash(i,cz)-.5)*260;angle=metroHash(i,cx+cz)*6.28;}let type=(placed+seed)%8,[w0,d0]=houseSizes430[type],w=w0*(id.startsWith('jungleNew436')?1.05+metroHash(seed,placed)*.30:1),dep=d0*(id.startsWith('jungleNew436')?.88+metroHash(placed,seed)*.36:1);if(!free(x,z,Math.hypot(w,dep)/2+4)||Math.hypot(x-cx,z-cz)>210)continue;let foot=metroBuildingFoot429(x,z,w+2,dep+4,angle);if(foot.high-foot.low>3.5||obs.some(o=>Math.abs(o.x-x)<o.w/2+11&&Math.abs(o.z-z)<o.d/2+11))continue;let home={x,z,type,w,d:dep,angle,district:id};houses.push(home);spatialAdd(forestHouses,home,x-50,x+50,z-50,z+50);placed++;}}
- function tree(x,z,i){if(!free(x,z,8)||!metroJungle420(x,z))return;let gap=waterGap(x,z),density=.53+.23*Math.sin(x*.018+Math.cos(z*.012)*2)+.18*Math.cos(z*.023-x*.009);if(metroHash(i,438)>density+(gap<80?.22:.08))return;let yy=skiMeshHeight(x,z);if(yy<.1||Math.abs(skiMeshHeight(x+2,z)-skiMeshHeight(x-2,z))>4.2||Math.abs(skiMeshHeight(x,z+2)-skiMeshHeight(x,z-2))>4.2)return;let key=Math.floor(x/9)+','+Math.floor(z/9);if(cell.has(key))return;cell.set(key,true);let type=gap<65?[2,4,7,8,11,13][i%6]:i%14;trees.push({x,z,type,h:[42,30,20,17,11,24,36,27,15,33,48,19,25,12][type]*(.72+metroHash(i,72)*.58),r:[9,8,5,4,3,7,11,6,5,8,12,4,6,3][type]*(.75+metroHash(i,73)*.5),angle:metroHash(i,74)*6.28});}
+ function forestNoise527(x,z,size,seed){let fx=x/size,fz=z/size,ix=Math.floor(fx),iz=Math.floor(fz),u=fx-ix,v=fz-iz;u=u*u*(3-2*u);v=v*v*(3-2*v);let a=metroHash(ix+seed,iz-seed),b=metroHash(ix+1+seed,iz-seed),c=metroHash(ix+seed,iz+1-seed),d=metroHash(ix+1+seed,iz+1-seed);return (a*(1-u)+b*u)*(1-v)+(c*(1-u)+d*u)*v;}
+ function tree(x,z,i){if(!free(x,z,8)||!metroJungle420(x,z))return;let gap=waterGap(x,z),canopy=.36+.52*forestNoise527(x,z,210,781)+.20*forestNoise527(x,z,68,1943);if(metroHash(i,438)>Math.min(.99,canopy)+(gap<85?.20:.06))return;let yy=skiMeshHeight(x,z);if(yy<.1||Math.abs(skiMeshHeight(x+2,z)-skiMeshHeight(x-2,z))>4.2||Math.abs(skiMeshHeight(x,z+2)-skiMeshHeight(x,z-2))>4.2)return;let key=Math.floor(x/9)+','+Math.floor(z/9);if(cell.has(key))return;cell.set(key,true);let pick=metroHash(Math.floor(x/17)+i,Math.floor(z/17)+438),wet=gap<85,palette=wet?[2,4,7,8,11,13,4,8,0,6,10,11]:[0,0,1,1,5,5,6,6,9,9,10,10,12,12,4,8,2,3,7,11,13],type=palette[Math.floor(pick*palette.length)],ht=metroHash(i,72),rad=metroHash(i,73);trees.push({x,z,type,h:[42,30,20,17,11,24,36,27,15,33,48,19,25,12][type]*(.72+Math.pow(ht,.72)*.80),r:[9,8,5,4,3,7,11,6,5,8,12,4,6,3][type]*(.78+rad*.48),angle:metroHash(i,74)*6.28});}
  for(let i=0;i<26000;i++)tree(380-metroHash(i,422)*4930,-1850-metroHash(i,1422)*2240,i);
- // Denser road-facing canopy, with natural clearings around houses.
- for(let e of local){let dx=e.q.x-e.p.x,dz=e.q.z-e.p.z,l=Math.hypot(dx,dz);if(l<1)continue;for(let i=0;i<Math.ceil(l/9);i++)for(let side of [-1,1])for(let row=0;row<3;row++){let t=(i+.5)/Math.ceil(l/9),off=side*(e.w/2+15+row*13+metroHash(i+row,e.a)*8);tree(e.p.x+dx*t-dz/l*off,e.p.z+dz*t+dx/l*off,i+row+e.a+(side===1?0:3));}}
+ // Irregular, staggered forest edges replace the old evenly spaced rows along roads.
+ for(let e of local){let dx=e.q.x-e.p.x,dz=e.q.z-e.p.z,l=Math.hypot(dx,dz);if(l<1)continue;let count=Math.max(1,Math.ceil(l/(22+metroHash(e.a,e.b)*17)));for(let i=0;i<count;i++){let t=(i+.5+(metroHash(i,e.a+527)-.5)*.38)/count,jitter=(metroHash(i,e.b+527)-.5)*13;for(let side of [-1,1]){let rows=metroHash(i+side,e.a+527)>.62?2:1;for(let row=0;row<rows;row++){let off=side*(e.w/2+24+row*(18+metroHash(row,e.b+527)*8)+metroHash(i+row,e.a+1427)*27),along=jitter+(metroHash(i+row,e.b+1427)-.5)*11;tree(e.p.x+dx*t-dz/l*off+dx/l*along,e.p.z+dz*t+dx/l*off+dz/l*along,i+row+e.a+(side===1?0:3));}}}}
  return {houses,trees};
 }
 function metroJungleArt422(){
