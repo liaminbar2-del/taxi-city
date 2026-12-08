@@ -1,9 +1,9 @@
 {
   "id": "/",
-  "name": "MetroDrive Miami V2 — Terrain Map",
-  "short_name": "MetroDrive V2",
-  "description": "Explore a terrain-only map of Miami, Biscayne Bay, Florida Bay, the Miami River, and the Everglades.",
-  "start_url": "/?app=1&v=535",
+  "name": "MetroDrive Miami V2",
+  "short_name": "MetroDrive Miami",
+  "description": "Drive MetroDrive Miami V2 with the original city simulation and a Miami-inspired South Florida terrain map.",
+  "start_url": "/?app=1&v=541",
   "scope": "/",
   "display": "standalone",
   "background_color": "#142337",

@@ -1,7 +1,5 @@
-# MetroDrive Miami V2 — Terrain Map
+# MetroDrive Miami V2
 
-A separate terrain-only edition of MetroDrive. It shows Miami's coastal lowlands, Everglades wetlands, Biscayne Bay, Florida Bay, Miami River, barrier islands, and the low limestone ridge. Roads, buildings, traffic, and city props are hidden in this V2 preview.
-
-Map size: 16.1 km × 14.35 km (1.75× the previous map).
+A separate playable edition of MetroDrive. It keeps the original driving systems and changes the terrain to a Miami-inspired South Florida coastal plain with Biscayne Bay, Florida Bay, the Miami River, Everglades wetlands, barrier islands, and a low limestone ridge.
 
 Play: https://taxicity-miami-v2.onrender.com/
