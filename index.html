@@ -1,7 +1,7 @@
 <!doctype html><html lang="en">
 <head>
-<link rel="manifest" href="/manifest.webmanifest?v=541"><script>window.metroInstallEvent341=null;window.metroInstalled344=false;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.metroInstallEvent341=e;window.metroInstalled344=false;window.dispatchEvent(new Event("metro-install-ready"));});window.addEventListener("appinstalled",function(){window.metroInstallEvent341=null;window.metroInstalled344=true;});if("serviceWorker" in navigator&&window.isSecureContext){navigator.serviceWorker.register("/sw.js",{updateViaCache:"none"}).catch(function(e){console.warn("MetroDrive service worker:",e);});}</script><meta name="theme-color" content="#142337"><meta name="application-name" content="MetroDrive Miami V2">
-<meta charset="utf-8"><meta name="google-site-verification" content="1uB1LUyDjWD87Qw0JIFkeWJQqprAeU4PSRIVg1GgJRI" /><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>MetroDrive Miami V2 — Miami Driving</title><meta name="description" content="Drive MetroDrive Miami V2 with the original city simulation and a Miami-inspired South Florida terrain map."><meta name="robots" content="index,follow"><link rel="canonical" href="https://taxicity-miami-v2.onrender.com/"><meta property="og:type" content="website"><meta property="og:title" content="MetroDrive Miami V2 — Miami Driving"><meta property="og:description" content="A separate playable MetroDrive city simulation with Miami-inspired coastal terrain, Biscayne Bay and Everglades wetlands."><meta property="og:url" content="https://taxicity-miami-v2.onrender.com/"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="MetroDrive Miami V2 — Miami Driving"><meta name="twitter:image" content="https://taxicity.onrender.com/metrodrive-icon-380.webp"><meta property="og:site_name" content="MetroDrive – City Simulator"><meta property="og:image" content="https://taxicity.onrender.com/metrodrive-icon-380.webp"><meta property="og:image:width" content="192"><meta property="og:image:height" content="192"><meta property="og:image:alt" content="MetroDrive yellow taxi and purple navigation route"><style>body{margin:0;overflow:hidden;font:16px Arial;background:#91c7eb}canvas{display:block}#hud{position:absolute;top:12px;right:12px;background:#142337e8;color:white;padding:16px;border-radius:12px;direction:ltr}button{padding:9px;background:#ffd34b;border:0;border-radius:6px;cursor:pointer}#map{position:absolute;bottom:12px;left:12px;border:2px solid white}#hint{position:absolute;top:12px;left:12px;background:#142337;color:white;padding:12px;border-radius:8px}#speed{display:none}#cluster{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);width:260px;color:white;font-family:Arial;z-index:10;text-align:center}#cluster button{background:#242932e8;color:#929ba6;border:3px solid #11151b;border-radius:15px;width:31%;font-size:24px;padding:5px}#cluster button.lit{color:#82ff9b}#dial{margin-top:5px;background:repeating-linear-gradient(135deg,#242932ed 0 12px,#292e37ed 12px 14px);border:4px solid #11151b;border-radius:25px;padding:12px}#digital{font-size:55px;font-weight:900;text-shadow:2px 3px #000}#gear{color:#fff;font-weight:bold}#cluster small{font-size:11px}</style>
+<link rel="manifest" href="/manifest.webmanifest?v=542"><script>window.metroInstallEvent341=null;window.metroInstalled344=false;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.metroInstallEvent341=e;window.metroInstalled344=false;window.dispatchEvent(new Event("metro-install-ready"));});window.addEventListener("appinstalled",function(){window.metroInstallEvent341=null;window.metroInstalled344=true;});if("serviceWorker" in navigator&&window.isSecureContext){navigator.serviceWorker.register("/sw.js",{updateViaCache:"none"}).catch(function(e){console.warn("MetroDrive service worker:",e);});}</script><meta name="theme-color" content="#142337"><meta name="application-name" content="MetroDrive Miami V2">
+<meta charset="utf-8"><meta name="google-site-verification" content="1uB1LUyDjWD87Qw0JIFkeWJQqprAeU4PSRIVg1GgJRI" /><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>MetroDrive Miami V2 — Miami Driving</title><meta name="description" content="Drive MetroDrive Miami V2 with the original driving systems and terrain from Miami-Dade County 2021 elevation data."><meta name="robots" content="index,follow"><link rel="canonical" href="https://taxicity-miami-v2.onrender.com/"><meta property="og:type" content="website"><meta property="og:title" content="MetroDrive Miami V2 — Miami Driving"><meta property="og:description" content="A separate playable MetroDrive city simulation with measured Miami-Dade ground elevations and county water boundaries."><meta property="og:url" content="https://taxicity-miami-v2.onrender.com/"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="MetroDrive Miami V2 — Miami Driving"><meta name="twitter:image" content="https://taxicity.onrender.com/metrodrive-icon-380.webp"><meta property="og:site_name" content="MetroDrive – City Simulator"><meta property="og:image" content="https://taxicity.onrender.com/metrodrive-icon-380.webp"><meta property="og:image:width" content="192"><meta property="og:image:height" content="192"><meta property="og:image:alt" content="MetroDrive yellow taxi and purple navigation route"><style>body{margin:0;overflow:hidden;font:16px Arial;background:#91c7eb}canvas{display:block}#hud{position:absolute;top:12px;right:12px;background:#142337e8;color:white;padding:16px;border-radius:12px;direction:ltr}button{padding:9px;background:#ffd34b;border:0;border-radius:6px;cursor:pointer}#map{position:absolute;bottom:12px;left:12px;border:2px solid white}#hint{position:absolute;top:12px;left:12px;background:#142337;color:white;padding:12px;border-radius:8px}#speed{display:none}#cluster{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);width:260px;color:white;font-family:Arial;z-index:10;text-align:center}#cluster button{background:#242932e8;color:#929ba6;border:3px solid #11151b;border-radius:15px;width:31%;font-size:24px;padding:5px}#cluster button.lit{color:#82ff9b}#dial{margin-top:5px;background:repeating-linear-gradient(135deg,#242932ed 0 12px,#292e37ed 12px 14px);border:4px solid #11151b;border-radius:25px;padding:12px}#digital{font-size:55px;font-weight:900;text-shadow:2px 3px #000}#gear{color:#fff;font-weight:bold}#cluster small{font-size:11px}</style>
 <link rel="icon" type="image/webp" sizes="192x192" href="/metrodrive-icon-380.webp"><link rel="icon" type="image/svg+xml" sizes="any" href="/metrodrive-icon-380.svg"><link rel="apple-touch-icon" sizes="192x192" href="/metrodrive-icon-380.webp">
 <style id="metroControlDesign285">
 :root{--md-ink:#122435;--md-panel:#1d3041;--md-button:#263d50;--md-border:#466075;--md-text:#eef5fa;--md-accent:#f2bf4a;--md-cool:#65b9e5;--md-positive:#24785e;--md-danger:#92494d}
@@ -3184,11 +3184,18 @@ const miamiTreeIslandsV2=[
 function miamiRiverDistanceV2(x,z){let best=Infinity;for(const r of miamiWaterPathsV2){for(let i=1;i<r.points.length;i++){let [ax,az]=r.points[i-1],[bx,bz]=r.points[i],dx=bx-ax,dz=bz-az,den=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/den));best=Math.min(best,Math.hypot(x-ax-dx*t,z-az-dz*t)-r.width/2);}}return best;}
 metroNature435={lakes:[],rivers:[],ranges:[],peaks:[],waterCells:new Map()};
 window.metroNature435={lakes:0,rivers:0,ranges:0,terrain:'Miami V2'};
+const miamiTerrainGridWidth536=921,miamiTerrainGridHeight536=821,miamiTerrainHeightMin536=-6,miamiTerrainHeightMax536=28;
+let miamiTerrainData536=null;
+function miamiGridCoords536(x,z){let gx=Math.max(0,Math.min(920,(x+4600)/10)),gz=Math.max(0,Math.min(820,(z+4100)/10)),x0=Math.min(919,Math.floor(gx)),z0=Math.min(819,Math.floor(gz));return{x0,x1:x0+1,z0,z1:z0+1,u:gx-x0,v:gz-z0};}
+function miamiSampleGap536(x,z){if(!miamiTerrainData536||x< -4600||x>4600||z< -4100||z>4100)return -127;let d=miamiTerrainData536.gap,q=miamiGridCoords536(x,z),a=d[q.z0*921+q.x0],b=d[q.z0*921+q.x1],c=d[q.z1*921+q.x0],f=d[q.z1*921+q.x1];return(a*(1-q.u)+b*q.u)*(1-q.v)+(c*(1-q.u)+f*q.u)*q.v;}
+function miamiSampleHeight536(x,z){if(!miamiTerrainData536)return NaN;let d=miamiTerrainData536,q=miamiGridCoords536(x,z),items=[[q.z0*921+q.x0,(1-q.u)*(1-q.v)],[q.z0*921+q.x1,q.u*(1-q.v)],[q.z1*921+q.x0,(1-q.u)*q.v],[q.z1*921+q.x1,q.u*q.v]],sum=0,total=0;for(const[k,w]of items)if(w>0&&d.gap[k]>=0){sum+=d.height[k]*w;total+=w;}if(total>.001)return sum/total;let best=-1,dist=Infinity;for(let j=Math.max(0,q.z0-2);j<=Math.min(820,q.z1+2);j++)for(let i=Math.max(0,q.x0-2);i<=Math.min(920,q.x1+2);i++){let k=j*921+i;if(d.gap[k]>=0){let r=(i-q.x0-q.u)**2+(j-q.z0-q.v)**2;if(r<dist){dist=r;best=k;}}}return best>=0?d.height[best]:NaN;}
+async function miamiLoadTerrain536(){if(miamiTerrainData536)return true;try{const response=await fetch(new URL('miami-dem-2021.png?v=542',document.baseURI),{cache:'force-cache'});if(!response.ok)throw new Error('DEM image unavailable: '+response.status);const bitmap=await createImageBitmap(await response.blob());if(bitmap.width!==921||bitmap.height!==821)throw new Error('Unexpected DEM grid dimensions');const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;const context=canvas.getContext('2d',{willReadFrequently:true});context.drawImage(bitmap,0,0);bitmap.close?.();const pixels=context.getImageData(0,0,canvas.width,canvas.height).data,height=new Float32Array(921*821),gap=new Float32Array(921*821);for(let i=0;i<height.length;i++){const k=i*4,value=pixels[k]*256+pixels[k+1],edge=pixels[k+2],distance=edge&127;height[i]=miamiTerrainHeightMin536+value/65535*(miamiTerrainHeightMax536-miamiTerrainHeightMin536);gap[i]=edge&128?distance:-Math.max(.1,distance);}miamiTerrainData536={height,gap};window.metroMiamiTerrain536={source:'Miami-Dade County and GPI Geospatial, 2021 5-ft hydro-enforced DEM',grid:[921,821],sampleSpacingGameMeters:10,extent:{west:-80.2866666667,east:-80.1266666667,south:25.705,north:25.835},heightMeters:[miamiTerrainHeightMin536,miamiTerrainHeightMax536]};console.info('Loaded measured Miami terrain',window.metroMiamiTerrain536);return true;}catch(error){console.warn('Measured Miami terrain could not be loaded; using fallback terrain',error);window.metroMiamiTerrain536={source:'fallback',error:String(error)};return false;}}
 metroJungle420=()=>false;
 metroEastRidge426=()=>0;
 metroBoundary427=(x,z)=>Math.min(4600-Math.abs(x),4100-Math.abs(z));
-metroRiverGap427=(x,z)=>miamiRiverDistanceV2(x,z);
+metroRiverGap427=(x,z)=>miamiTerrainData536?miamiSampleGap536(x,z):miamiRiverDistanceV2(x,z);
 metroRawWaterGap433=function(x,z){
+ if(miamiTerrainData536)return miamiSampleGap536(x,z);
  const mainland=polyGap(x,z,miamiMainlandV2),bay=-polyGap(x,z,miamiBiscayneBayV2);
  let land=Math.min(mainland,bay,-polyGap(x,z,miamiFloridaBayV2));
  for(const island of miamiIslandsV2)land=Math.max(land,polyGap(x,z,island));
@@ -3201,6 +3208,7 @@ metroCleanIslands465=async function(){
  window.metroIslandAudit465={mode:'Miami V2',retainedIslands:miamiIslandsV2.length,gridMeters:20};
 };
 function miamiLandHeightV2(x,z){
+ const measured=miamiSampleHeight536(x,z);if(Number.isFinite(measured))return measured;
  const ridgeLine=890+90*Math.sin(z*.00085)+36*Math.sin(z*.0024);
  const westLowland=.65+1.1*smooth((x+4400)/5700);
  const sandyFlatlands=1.35*smooth((z-350)/2300)*Math.exp(-(((x-70)/1850)**2));
@@ -3216,27 +3224,24 @@ coastalTerrain=function(x,z){
  const gap=waterGap(x,z);
  if(gap<=0)return -15+Math.max(0,1+gap/40)*3;
  const h=miamiLandHeightV2(x,z);
+ if(miamiTerrainData536&&Number.isFinite(h))return T.MathUtils.lerp(-1.9,h,smooth(gap/10));
  return T.MathUtils.lerp(-1.9,h,smooth(gap/22));
 };
 terrainMeshHeight=(x,z)=>coastalTerrain(x,z);
 metroTerrainTint432=function(x,z,h){
- const gap=waterGap(x,z);let color;
- if(gap<24&&x>850)color=new T.Color(0xcbbd91); // pale coastal sand
- else if(x<-2200&&z<-2100)color=new T.Color(0x49694d); // southern mangrove wetlands
- else if(x<-2700&&z>900)color=new T.Color(0x46684c); // Big Cypress Swamp
- else if(x<-1800)color=new T.Color(0x6d895d); // Everglades sawgrass plain
- else if(x>900&&x<1700&&z<-1500)color=new T.Color(0x3f644e); // southern mangroves
- else if(x>900&&x<1700)color=new T.Color(0x5c7556); // coastal marshes
- else if(Math.abs(x-(890+90*Math.sin(z*.00085)))<720)color=new T.Color(0x747966); // limestone rock ridge
- else if(z>1050&&x>-700)color=new T.Color(0x87906b); // sandy flatlands
- else color=new T.Color(0x788d60); // low coastal plain
- const mottle=.965+.025*Math.sin(x*.031+z*.017)+.018*Math.cos(z*.047-x*.029);
- const elevationShade=1+Math.max(-.08,Math.min(.08,(h-2)*.009));
+ const gap=waterGap(x,z),elevation=miamiSampleHeight536(x,z),ground=Number.isFinite(elevation)?elevation:h;let color;
+ if(gap<42&&ground<2.6)color=new T.Color(0xc7b98c); // measured tidal flats and sandy shore
+ else if(ground<.7)color=new T.Color(0x536d50); // low wet ground
+ else if(ground<2.3)color=new T.Color(0x72885b);
+ else if(ground<5.5)color=new T.Color(0x879565); // subtle limestone ridge and higher ground
+ else color=new T.Color(0xa29b73);
+ const mottle=.98+.018*Math.sin(x*.031+z*.017)+.014*Math.cos(z*.047-x*.029),elevationShade=1+Math.max(-.05,Math.min(.065,(ground-1)*.006));
  return color.multiplyScalar(mottle*elevationShade);
 };
 function miamiBuildRiverSurfaces535(){
  if(miamiBuildRiverSurfaces535.done)return;
  miamiBuildRiverSurfaces535.done=true;
+ if(miamiTerrainData536)return; // measured ground data supplies the real drainage and shorelines
  const material=new T.MeshStandardMaterial({color:0x58aab4,roughness:.33,metalness:.03,transparent:true,opacity:.96,depthWrite:false,side:T.DoubleSide});
  for(const channel of miamiWaterPathsV2){
   const positions=[],indices=[],pts=channel.points;
@@ -3306,10 +3311,11 @@ function miamiTerrainOnlyRender535(now){
 }
 
 // Cache only generated terrain data, keyed to the exact road and nature configuration.
-const metroTerrainCacheKey441=(()=>{let h=2166136261;let raw=JSON.stringify({revision:535,coast:coastalWorldActive,nodes:nodes.map(p=>[p.x,p.y,p.z]),edges:edges.map(e=>[e.a,e.b,e.w,!!e.bridge,!!e.high,!!e.ramp,!!e.skiTunnel,!!e.cloudRoad,e.widthProfiles,e.verticalGrade,e.level327,e.auxiliary,e.busBay?.t,e.taxiBay?.f,e.parkingBay?.t]),nature:metroNature435&&[metroNature435.lakes,metroNature435.peaks,metroNature435.rivers.map(r=>r.segments)],circles:[...terminalRoundabouts.values()].map(q=>[q.id,q.radius,q.outer])});for(let i=0;i<raw.length;i++){h^=raw.charCodeAt(i);h=Math.imul(h,16777619);}return 'terrain441:'+raw.length+':'+(h>>>0);})();
+const metroTerrainCacheKey441=(()=>{let h=2166136261;let raw=JSON.stringify({revision:542,coast:coastalWorldActive,nodes:nodes.map(p=>[p.x,p.y,p.z]),edges:edges.map(e=>[e.a,e.b,e.w,!!e.bridge,!!e.high,!!e.ramp,!!e.skiTunnel,!!e.cloudRoad,e.widthProfiles,e.verticalGrade,e.level327,e.auxiliary,e.busBay?.t,e.taxiBay?.f,e.parkingBay?.t]),nature:metroNature435&&[metroNature435.lakes,metroNature435.peaks,metroNature435.rivers.map(r=>r.segments)],circles:[...terminalRoundabouts.values()].map(q=>[q.id,q.radius,q.outer])});for(let i=0;i<raw.length;i++){h^=raw.charCodeAt(i);h=Math.imul(h,16777619);}return 'terrain441:'+raw.length+':'+(h>>>0);})();
 let metroTerrainDB441=null,metroTerrainCacheHit441=false;
 function metroTerrainRead441(){return new Promise(resolve=>{let settled=false,timer=setTimeout(()=>finish(false),350);function finish(hit){if(settled)return;settled=true;clearTimeout(timer);resolve(hit);}try{if(!window.indexedDB)return finish(false);let req=indexedDB.open('metro-world-cache',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('terrain'))req.result.createObjectStore('terrain');};req.onerror=()=>finish(false);req.onsuccess=()=>{metroTerrainDB441=req.result;if(settled)return;try{let get=metroTerrainDB441.transaction('terrain').objectStore('terrain').get(metroTerrainCacheKey441);get.onerror=()=>finish(false);get.onsuccess=()=>{if(settled)return;let v=get.result;if(v?.height?.length===metroHeightGrid433.length&&v?.shore?.length===metroShoreGrid433.length&&(!coastalWorldActive||v?.islandMask?.length===461*411)){metroHeightGrid433.set(v.height);metroShoreGrid433.set(v.shore);if(v.islandMask)metroIslandMask465=v.islandMask;metroTerrainCacheHit441=true;finish(true);}else finish(false);};}catch{finish(false);}};}catch{finish(false);}});}
 function metroTerrainWrite441(){if(!metroTerrainDB441||metroTerrainCacheHit441)return;try{let tx=metroTerrainDB441.transaction('terrain','readwrite'),store=tx.objectStore('terrain');store.clear();store.put({height:metroHeightGrid433,shore:metroShoreGrid433,islandMask:metroIslandMask465},metroTerrainCacheKey441);tx.onerror=()=>{};}catch{}}
+await miamiLoadTerrain536();
 await metroTerrainRead441();
  await metroCleanIslands465();
 function metroVertex433(i,j){i=Math.max(0,Math.min(920,i));j=Math.max(0,Math.min(820,j));let k=j*921+i,h=metroHeightGrid433[k];if(Number.isNaN(h)){h=terrainMeshHeight(i*10-4600,j*10-4100);metroHeightGrid433[k]=h;}return h;}
