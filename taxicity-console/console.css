@@ -1,401 +1,339 @@
-/* Taxi City console edition: television-first layout, with the existing account and game flows. */
+/* A clean-room, television-first console shell for the Taxi City games. */
 :root {
-  color-scheme: dark;
-  --console-bg: #080b13;
-  --console-ink: #f5f7fb;
-  --console-muted: #aeb9ca;
-  --console-blue: #49a6f7;
-  --console-line: rgba(233,241,255,.18);
-  --console-glass: rgba(14,22,37,.78);
-  --console-gutter: clamp(26px,5vw,92px);
+  color-scheme:dark;
+  --ps-bg:#070a12;
+  --ps-panel:#0c1220;
+  --ps-white:#f7f8fb;
+  --ps-muted:#b5c0cf;
+  --ps-blue:#1467c5;
+  --ps-focus:#fff;
+  --ps-gutter:clamp(24px,4.4vw,84px);
 }
 * { box-sizing:border-box; }
-html, body { width:100%; min-width:320px; min-height:100%; margin:0; background:var(--console-bg)!important; color:var(--console-ink)!important; }
-body { overflow:hidden; font-family:Arial,"Segoe UI",sans-serif; }
+html,body { width:100%; height:100%; min-width:320px; min-height:100%; margin:0; overflow:hidden; background:var(--ps-bg)!important; color:var(--ps-white)!important; font-family:Arial,"Segoe UI",sans-serif; }
+body { line-height:1.35; }
 [hidden] { display:none!important; }
-button, input { font:inherit; }
+button,input { font:inherit; }
 button { color:inherit; }
-:focus-visible { outline:3px solid #7bc1ff!important; outline-offset:4px; }
-.boot-screen { background:radial-gradient(ellipse at 50% 44%,#1d3248 0,#0c1523 53%,#05070d 100%)!important; }
-.boot-monogram { border:1px solid rgba(255,255,255,.45)!important; border-radius:50%!important; background:rgba(255,255,255,.08)!important; }
-.boot-wordmark { letter-spacing:.22em; }
-.boot-bottom { color:#d8e2ef!important; }
+:focus-visible { outline:3px solid #fff!important; outline-offset:4px; box-shadow:0 0 0 6px rgba(62,150,249,.65)!important; }
+a { color:inherit; }
+.boot-screen { z-index:100!important; background:radial-gradient(ellipse at center,#18334f 0,#0b1624 48%,#03050a 100%)!important; }
+.boot-monogram { border-radius:50%!important; border:1px solid rgba(255,255,255,.5)!important; background:rgba(255,255,255,.08)!important; }
+.boot-wordmark { letter-spacing:.2em; }
+.boot-bottom { color:#d7e0ec!important; }
+.auth-view { position:fixed!important; inset:0!important; z-index:90!important; overflow:auto!important; background:#070a12!important; }
+.auth-wallpaper { min-height:100svh!important; background:#070a12!important; }
+.auth-background { opacity:.2!important; filter:blur(8px) saturate(.65)!important; }
+.auth-wallpaper-tint { background:linear-gradient(270deg,rgba(4,7,13,.93),rgba(4,7,13,.72) 55%,rgba(4,7,13,.4))!important; }
+.auth-console-bar { min-height:80px!important; padding:17px var(--ps-gutter)!important; border-bottom:1px solid rgba(255,255,255,.12)!important; background:rgba(7,10,17,.7)!important; }
+.ps5-taxi-mark { display:grid!important; width:42px!important; height:42px!important; place-items:center!important; border-radius:50%!important; background:#1766ae!important; color:white!important; font-weight:800!important; }
+.auth-content { width:min(1280px,calc(100% - 2 * var(--ps-gutter)))!important; min-height:calc(100svh - 145px)!important; margin:22px auto!important; gap:clamp(35px,7vw,110px)!important; align-items:center!important; }
+.auth-showcase-copy h1 { font-size:clamp(40px,5vw,70px)!important; line-height:1.12!important; }
+.auth-showcase-copy h1 em { color:#88c2ff!important; }
+.auth-panel { width:min(440px,100%)!important; padding:34px!important; border:1px solid rgba(255,255,255,.18)!important; border-radius:9px!important; background:rgba(10,17,28,.97)!important; box-shadow:0 24px 80px rgba(0,0,0,.45)!important; }
+.auth-panel-kicker,.auth-existing-note,.privacy-note { color:#c3ccda!important; }
+.auth-panel-heading h2 { color:white!important; font-size:27px!important; }
+.auth-mode-switch { border:1px solid rgba(255,255,255,.18)!important; background:#090f19!important; }
+.auth-mode-tab { color:#e9edf3!important; }
+.auth-mode-tab.is-selected { background:#ebeff4!important; color:#111923!important; }
+.auth-panel input:not([type=checkbox]) { min-height:48px!important; border:1px solid rgba(255,255,255,.2)!important; border-radius:5px!important; background:#080e18!important; color:white!important; }
+.auth-panel input::placeholder { color:#b4bfce!important; }
+.auth-submit,.button-primary { min-height:48px!important; border-radius:5px!important; background:#edf1f6!important; color:#101721!important; }
 
-/* Login stays tied to the existing Taxi City account. */
-.auth-view { position:fixed; inset:0; z-index:20; overflow:auto; background:#080b13!important; }
-.auth-wallpaper { min-height:100svh!important; background:#080b13!important; }
-.auth-background { opacity:.16!important; filter:blur(7px) saturate(.65)!important; }
-.auth-wallpaper-tint { background:linear-gradient(270deg,rgba(5,8,14,.9),rgba(5,8,14,.66) 55%,rgba(5,8,14,.4))!important; }
-.auth-console-bar { min-height:82px!important; padding:18px var(--console-gutter)!important; border-bottom:1px solid var(--console-line)!important; background:rgba(7,10,17,.72)!important; }
-.ps5-taxi-mark { display:grid!important; width:44px!important; height:44px!important; place-items:center!important; border:1px solid rgba(255,255,255,.2)!important; border-radius:50%!important; background:#1b5793!important; color:#fff!important; font-weight:800!important; }
-.brand-copy strong { letter-spacing:.13em!important; }
-.brand-copy small { color:#b6c3d5!important; letter-spacing:.16em!important; }
-.auth-content { width:min(1340px,calc(100% - 2 * var(--console-gutter)))!important; min-height:calc(100svh - 150px)!important; margin:24px auto!important; gap:clamp(36px,8vw,130px)!important; align-items:center!important; }
-.auth-showcase { max-width:700px!important; }
-.auth-showcase-copy h1 { font-size:clamp(42px,5.4vw,76px)!important; line-height:1.08!important; letter-spacing:-.04em!important; }
-.auth-showcase-copy h1 em { color:#8ec5ff!important; }
-.auth-preview-row { gap:16px!important; }
-.auth-game-preview { border:1px solid rgba(255,255,255,.22)!important; border-radius:12px!important; background:rgba(15,23,37,.78)!important; }
-.auth-panel { width:min(460px,100%)!important; padding:38px!important; border:1px solid rgba(255,255,255,.2)!important; border-radius:16px!important; background:rgba(12,19,31,.96)!important; box-shadow:0 26px 90px rgba(0,0,0,.48)!important; backdrop-filter:blur(22px); }
-.auth-panel-kicker,.auth-existing-note,.privacy-note { color:#c0cad8!important; }
-.auth-panel-heading h2 { color:white!important; font-size:28px!important; }
-.auth-mode-switch { border:1px solid rgba(255,255,255,.18)!important; border-radius:8px!important; background:#0a111c!important; }
-.auth-mode-tab { color:#e9eef5!important; }
-.auth-mode-tab.is-selected { background:#e8edf4!important; color:#101722!important; }
-.auth-panel input:not([type=checkbox]) { min-height:48px!important; border:1px solid rgba(255,255,255,.22)!important; border-radius:6px!important; background:#0b121d!important; color:#fff!important; }
-.auth-panel input::placeholder { color:#aeb9ca!important; }
-.auth-submit,.button-primary { min-height:48px!important; border-radius:6px!important; background:#e9edf3!important; color:#101722!important; }
-.auth-console-footer { color:#c0cad8!important; border-color:rgba(255,255,255,.14)!important; }
-
-/* App frame and top-level system bar. */
-.app-shell { position:relative; width:100vw; height:100svh; min-height:100svh!important; overflow:hidden; background:#080b13!important; color:var(--console-ink)!important; }
-.app-shell:fullscreen { width:100vw; height:100svh; background:#080b13; }
-.console-topbar.ps5-console-topbar { position:relative!important; z-index:10; display:flex!important; width:100%; height:90px!important; align-items:center!important; gap:clamp(22px,3.2vw,55px)!important; padding:0 var(--console-gutter)!important; border:0!important; border-bottom:1px solid rgba(255,255,255,.12)!important; background:linear-gradient(180deg,rgba(13,18,29,.98),rgba(13,18,29,.8))!important; box-shadow:none!important; backdrop-filter:blur(18px); }
-.ps5-console-topbar .top-brand { display:flex; align-items:center; flex:0 0 auto; gap:11px; min-width:152px; color:white!important; text-decoration:none; }
-.ps5-console-topbar .brand-mark { width:40px!important; height:40px!important; }
-.ps5-console-topbar .brand-copy { display:flex; flex-direction:column; gap:3px; }
-.ps5-console-topbar .brand-copy strong { color:#fff!important; font-size:13px!important; letter-spacing:.14em!important; }
-.ps5-console-topbar .brand-copy small { color:#aeb9ca!important; font-size:9px!important; letter-spacing:.17em!important; }
-.ps5-home-tabs { display:flex!important; height:100%!important; flex:0 0 auto; align-items:stretch!important; gap:30px!important; }
-.ps5-home-tabs .nav-item { position:relative!important; display:flex!important; align-items:center!important; justify-content:center!important; min-width:74px; padding:0 3px!important; border:0!important; border-radius:0!important; background:transparent!important; color:#b7c0cf!important; font-size:15px!important; font-weight:500!important; }
-.ps5-home-tabs .nav-item svg,.ps5-home-tabs .nav-count { display:none!important; }
+/* Console system bar: Games/Media at left, search/settings/profile at right. */
+.app-shell { position:relative; width:100vw; height:100svh; overflow:hidden; background:var(--ps-bg)!important; color:var(--ps-white)!important; }
+.app-shell[hidden] { display:none!important; }
+.app-shell:fullscreen { width:100vw; height:100svh; background:var(--ps-bg); }
+.console-topbar.ps5-console-topbar { position:relative!important; z-index:20; display:flex!important; width:100%; height:82px!important; align-items:center!important; gap:clamp(24px,4vw,70px)!important; padding:0 var(--ps-gutter)!important; border:0!important; background:linear-gradient(180deg,rgba(10,14,23,.98),rgba(10,14,23,.78))!important; box-shadow:none!important; direction:ltr; }
+.ps5-home-tabs { display:flex!important; height:100%!important; flex:0 0 auto; align-items:stretch!important; gap:31px!important; }
+.ps5-home-tabs .nav-item { position:relative!important; display:flex!important; min-width:70px; align-items:center!important; justify-content:center!important; padding:0 3px!important; border:0!important; border-radius:0!important; background:transparent!important; color:#b5bfce!important; font-size:16px!important; font-weight:500!important; direction:rtl; cursor:pointer; }
 .ps5-home-tabs .nav-item.is-active { color:#fff!important; }
-.ps5-home-tabs .nav-item.is-active:after { position:absolute; right:0; bottom:19px; left:0; height:3px; border-radius:2px; background:#fff; content:""; }
-.ps5-search { display:flex!important; width:min(245px,19vw)!important; height:42px!important; align-items:center!important; gap:9px!important; margin-inline-start:auto!important; padding:0 13px!important; border:1px solid rgba(255,255,255,.2)!important; border-radius:24px!important; background:rgba(255,255,255,.065)!important; }
-.ps5-search svg { width:18px!important; height:18px!important; stroke:#d8e0ec!important; }
-.ps5-search input { min-width:0; color:white!important; }
-.ps5-search input::placeholder { color:#bdc8d8!important; }
-.ps5-search kbd { color:#bdc8d8!important; }
-.ps5-console-topbar .top-actions { display:flex!important; align-items:center!important; gap:10px!important; }
-.ps5-console-topbar .icon-button { display:grid!important; width:42px!important; height:42px!important; place-items:center!important; border:1px solid rgba(255,255,255,.16)!important; border-radius:50%!important; background:rgba(255,255,255,.055)!important; color:white!important; }
-.ps5-console-topbar .icon-button svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
-.ps5-console-topbar .icon-button[aria-pressed="true"] { border-color:#7bc1ff!important; background:rgba(69,160,245,.2)!important; }
-.ps5-console-topbar .account-chip { display:flex!important; align-items:center!important; gap:9px!important; min-height:45px; padding:4px 12px 4px 5px!important; border:1px solid rgba(255,255,255,.15)!important; border-radius:25px!important; background:rgba(255,255,255,.055)!important; color:white!important; font-size:13px!important; }
-.ps5-console-topbar .avatar { display:grid!important; width:34px!important; height:34px!important; place-items:center!important; border-radius:50%!important; background:#315f90!important; color:#fff!important; font-weight:700; }
-.ps5-console-topbar .account-chip>svg { width:15px; height:15px; stroke:currentColor; fill:none; }
-.main-content { position:relative; width:100%; height:calc(100svh - 90px); min-height:0!important; max-width:none!important; padding:0!important; overflow-x:hidden; overflow-y:auto; scrollbar-color:rgba(230,238,248,.35) transparent; }
+.ps5-home-tabs .nav-item.is-active:after { position:absolute; right:0; bottom:16px; left:0; height:3px; border-radius:3px; background:#fff; content:""; }
+.ps5-search { display:flex!important; width:200px!important; height:40px!important; align-items:center!important; gap:9px!important; margin-left:auto!important; padding:0 12px!important; border:1px solid rgba(255,255,255,.13)!important; border-radius:20px!important; background:rgba(255,255,255,.04)!important; direction:ltr; }
+.ps5-search svg { width:17px; height:17px; flex:0 0 17px; fill:none; stroke:#d9e0ea; stroke-width:1.7; }
+.ps5-search input { width:100%; min-width:0; border:0!important; outline:0!important; background:transparent!important; color:white!important; text-align:right; }
+.ps5-search input::placeholder { color:#bdc6d3!important; }
+.ps5-search kbd { display:none; }
+.top-actions { display:flex!important; align-items:center!important; gap:18px!important; direction:ltr; }
+.top-actions .icon-button { display:grid!important; width:38px!important; height:38px!important; place-items:center!important; border:0!important; border-radius:50%!important; background:transparent!important; color:white!important; cursor:pointer; }
+.top-actions .icon-button svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+.account-chip { display:flex!important; align-items:center!important; gap:9px!important; padding:0!important; border:0!important; background:transparent!important; color:white!important; cursor:pointer; }
+.account-chip .avatar { display:grid!important; width:33px!important; height:33px!important; place-items:center!important; border:1px solid rgba(255,255,255,.36); border-radius:50%!important; background:#3b6590!important; color:white!important; font-weight:700; }
+.account-chip #accountNameTop,.account-chip>svg { display:none!important; }
+.main-content { position:relative; width:100%; height:calc(100svh - 82px); max-width:none!important; min-height:0!important; padding:0!important; overflow:hidden; background:var(--ps-bg); }
 .app-shell[data-route="profile"] .main-content { height:100svh; }
 .page-view { display:none!important; }
 .page-view.is-visible { display:block!important; }
-.app-shell[data-route="store"] .main-content { height:100svh; padding:0!important; overflow:hidden; }
-.app-shell[data-route="store"] .console-topbar { display:none!important; }
-.no-results { position:fixed; z-index:30; right:50%; bottom:30px; transform:translateX(50%); padding:15px 24px; border:1px solid var(--console-line); border-radius:8px; background:#131d2d; color:white!important; }
+.nav-item:focus-visible,.ps5-game-tile:focus-visible,.ps5-app-tile:focus-visible { outline:3px solid white!important; outline-offset:4px; }
 
-/* Player selection: the first screen after the existing Taxi City account loads. */
-.profile-select-page { position:absolute; inset:0; display:none!important; overflow:hidden; padding:0 var(--console-gutter); background:#0a101c; }
+/* User picker: the account already authenticated in Taxi City is the selected console user. */
+.profile-select-page { position:absolute; inset:0; display:none!important; overflow:hidden; padding:0 var(--ps-gutter); background:#080d17; }
 .profile-select-page.is-visible { display:flex!important; flex-direction:column; justify-content:space-between; }
-.profile-select-page:before { position:absolute; inset:0; z-index:0; background:linear-gradient(0deg,rgba(6,9,15,.97),rgba(6,10,18,.68) 56%,rgba(7,11,19,.83)),url("/george-games/cover-miami.svg") center 42%/cover no-repeat; opacity:.43; content:""; }
-.profile-select-page:after { position:absolute; inset:0; z-index:0; background:radial-gradient(ellipse at 50% 40%,rgba(62,112,166,.3),transparent 45%); content:""; pointer-events:none; }
-.profile-select-top,.profile-select-footer { position:relative; z-index:1; display:flex; align-items:center; justify-content:space-between; min-height:88px; }
-.profile-select-brand { display:flex; align-items:center; gap:11px; }
-.profile-select-mark { display:grid; width:42px; height:42px; place-items:center; border:1px solid rgba(255,255,255,.5); border-radius:50%; background:rgba(255,255,255,.08); font-size:12px; font-weight:800; letter-spacing:-.06em; }
-.profile-select-brand>span:last-child { display:flex; flex-direction:column; gap:4px; }
-.profile-select-brand strong { font-size:12px; letter-spacing:.17em; }
-.profile-select-brand small { color:#aeb9ca; font-size:9px; letter-spacing:.17em; }
-.profile-select-clock { color:#eef2f7; font-size:14px; letter-spacing:.02em; }
-.profile-select-center { position:relative; z-index:1; display:flex; width:min(680px,100%); flex-direction:column; align-items:center; align-self:center; margin:auto; padding:28px 0 52px; text-align:center; }
-.profile-select-eyebrow { margin:0 0 18px; color:#b4c6db; font-size:11px; letter-spacing:.2em; }
-.profile-select-center h1 { margin:0; color:#fff; font-size:clamp(34px,4.2vw,58px); font-weight:500; letter-spacing:-.04em; }
-.profile-select-subtitle { margin:14px 0 34px; color:#c4cedb; font-size:16px; }
-.existing-profile-card { display:flex; width:min(440px,100%); min-height:120px; align-items:center; gap:21px; padding:18px 22px; border:2px solid rgba(230,241,255,.92); border-radius:11px; background:rgba(238,244,251,.1); color:white; text-align:right; box-shadow:0 12px 45px rgba(0,0,0,.3); cursor:pointer; transition:transform .18s ease,background .18s ease,border-color .18s ease; }
-.existing-profile-card:hover,.existing-profile-card:focus-visible { transform:scale(1.035); border-color:#fff!important; background:rgba(57,123,184,.28); }
-.existing-profile-avatar { display:grid; width:76px; height:76px; flex:0 0 76px; place-items:center; border:2px solid rgba(255,255,255,.7); border-radius:50%; background:linear-gradient(145deg,#497eae,#1e3c60); color:white; font-size:32px; font-weight:650; }
-.existing-profile-copy { display:flex; flex:1; flex-direction:column; gap:8px; min-width:0; }
-.existing-profile-copy strong { overflow:hidden; font-size:21px; text-overflow:ellipsis; white-space:nowrap; }
-.existing-profile-copy small { color:#c6d1df; font-size:13px; }
-.existing-profile-arrow { color:#e6effa; font-size:22px; }
-.profile-select-actions { display:flex; align-items:center; gap:13px; margin-top:25px; }
-.profile-continue-button,.profile-manage-button { display:inline-flex; min-height:48px; align-items:center; justify-content:center; gap:10px; padding:0 22px; border:1px solid rgba(255,255,255,.3); border-radius:6px; background:rgba(10,18,30,.78); color:#fff; font-size:14px; cursor:pointer; }
-.profile-continue-button { border-color:#f0f3f7; background:#eef1f5; color:#141a24; font-weight:650; }
-.profile-continue-button span { font-size:15px; }
-.profile-continue-button:hover { background:#fff; }
-.profile-manage-button:hover { background:rgba(255,255,255,.13); }
-.profile-select-footer { min-height:70px; gap:20px; color:#c0cad8; font-size:12px; }
-.profile-select-footer kbd { display:inline-grid; min-width:25px; height:25px; place-items:center; margin-inline-end:8px; border:1px solid rgba(255,255,255,.38); border-radius:4px; color:white; font:inherit; }
+.profile-select-page:before { position:absolute; inset:0; background:radial-gradient(ellipse at 52% 42%,rgba(39,94,151,.38),transparent 42%),radial-gradient(circle at 20% 30%,rgba(255,255,255,.22) 0 1px,transparent 1.8px),radial-gradient(circle at 71% 26%,rgba(255,255,255,.18) 0 1px,transparent 1.7px),radial-gradient(circle at 82% 67%,rgba(255,255,255,.16) 0 1px,transparent 1.8px),linear-gradient(180deg,#0d1420,#070a12 78%); background-size:auto,340px 260px,440px 300px,510px 370px,auto; content:""; }
+.profile-welcome { position:relative; z-index:1; display:flex; align-items:center; gap:10px; min-height:90px; color:#f7f8fb; font-size:14px; }
+.profile-welcome-dot { width:8px; height:8px; border-radius:50%; background:#6aa9ea; box-shadow:0 0 18px #398be0; }
+.profile-welcome time { margin-left:auto; color:#c3cdd9; font-size:13px; }
+.profile-picker { position:relative; z-index:1; display:flex; width:min(900px,100%); flex-direction:column; align-items:center; margin:auto; padding:20px 0 48px; text-align:center; }
+.profile-picker-label { margin:0 0 8px; color:#b8c6d6; font-size:12px; letter-spacing:.12em; }
+.profile-picker h1 { margin:0 0 54px; color:#fff; font-size:clamp(32px,4vw,52px); font-weight:400; letter-spacing:-.025em; }
+.profile-list { display:flex; min-height:185px; align-items:flex-start; justify-content:center; gap:40px; }
+.profile-choice { display:flex; width:180px; flex-direction:column; align-items:center; gap:16px; padding:13px 12px 14px; border:2px solid transparent; border-radius:5px; background:transparent; color:white; cursor:pointer; transition:background .17s ease,border-color .17s ease,transform .17s ease; }
+.profile-choice:hover,.profile-choice.is-selected,.profile-choice:focus-visible { border-color:rgba(255,255,255,.94); background:rgba(246,248,252,.08); }
+.profile-choice.is-selected { transform:translateY(-2px); }
+.profile-choice-avatar { display:grid; width:102px; height:102px; place-items:center; border:3px solid rgba(255,255,255,.9); border-radius:50%; background:radial-gradient(circle at 33% 25%,#84badc,#2c5277 62%,#17304c); box-shadow:0 8px 28px rgba(0,0,0,.38); color:white; font-size:39px; font-weight:500; }
+.profile-choice-name { max-width:100%; overflow:hidden; color:white; font-size:16px; text-overflow:ellipsis; white-space:nowrap; }
+.profile-confirm { display:inline-flex; min-height:39px; align-items:center; justify-content:center; gap:9px; margin-top:15px; padding:0 17px; border:1px solid rgba(255,255,255,.25); border-radius:3px; background:rgba(10,15,24,.78); color:#f4f6fa; font-size:13px; cursor:pointer; }
+.profile-confirm:hover { background:rgba(255,255,255,.13); }
+.pad-cross { display:inline-grid; width:20px; height:20px; place-items:center; border:1px solid rgba(255,255,255,.68); border-radius:50%; font-size:16px; line-height:1; }
+.console-hints { position:relative; z-index:2; display:flex; min-height:55px; align-items:center; justify-content:space-between; gap:20px; color:#bec8d5; font-size:11px; }
+.console-hints kbd { display:inline-grid; min-width:23px; height:22px; place-items:center; margin-inline-end:5px; padding:0 5px; border:1px solid rgba(255,255,255,.34); border-radius:3px; color:white; font:inherit; }
 
-/* Home: oversized game selection row and one clear focused game action. */
-.ps5-home-page { min-height:100%; background:#090d16; }
-.ps5-home { position:relative; display:flex; min-height:calc(100svh - 90px); flex-direction:column; padding:0 var(--console-gutter) 0; background:radial-gradient(ellipse at 74% 5%,rgba(45,89,136,.26),transparent 45%),#090d16; }
-.ps5-home-heading { position:absolute; z-index:3; top:17px; right:var(--console-gutter); left:var(--console-gutter); display:flex; align-items:center; justify-content:flex-end; margin:0; }
-.ps5-home-heading>div { display:none; }
-.ps5-store-shortcut { display:inline-flex; min-height:40px; align-items:center; gap:9px; padding:0 16px; border:1px solid rgba(255,255,255,.18); border-radius:5px; background:rgba(16,26,41,.74); color:white; font-size:13px; cursor:pointer; }
-.ps5-store-shortcut:hover,.ps5-widget:hover,.ps5-more-button:hover { background:rgba(255,255,255,.15); }
-.ps5-game-carousel { display:flex; min-height:0; flex:0 0 auto; gap:18px; align-items:flex-start; overflow-x:auto; padding:31px 2px 18px; scrollbar-width:none; }
+/* Games home: icon row first, selected-game artwork becomes the full background. */
+.ps5-home-page { width:100%; height:100%; background:#070a12; }
+.ps5-home { position:relative; display:flex; width:100%; height:100%; min-height:0; flex-direction:column; overflow:hidden; background:#070a12; }
+.ps5-game-carousel { position:relative; z-index:2; display:flex; height:clamp(190px,22vh,238px); flex:0 0 auto; align-items:flex-start; gap:13px; overflow-x:auto; padding:18px var(--ps-gutter) 14px; scrollbar-width:none; direction:ltr; }
 .ps5-game-carousel::-webkit-scrollbar { display:none; }
-.ps5-game-tile { position:relative; display:flex; width:clamp(128px,13vw,188px); flex:0 0 clamp(128px,13vw,188px); flex-direction:column; gap:9px; padding:5px 5px 9px; border:2px solid transparent; border-radius:3px; background:transparent; color:white; text-align:right; cursor:pointer; transition:transform .18s ease,border-color .18s ease,background .18s ease; }
-.ps5-game-tile img { display:block; width:100%; aspect-ratio:1; object-fit:cover; border:1px solid rgba(255,255,255,.2); border-radius:2px; background:#18283d; box-shadow:0 7px 24px rgba(0,0,0,.42); }
-.ps5-game-tile .ps5-tile-name { overflow:hidden; color:#fff; font-size:14px; font-weight:600; text-overflow:ellipsis; white-space:nowrap; }
-.ps5-game-tile small { color:#c2ccda; font-size:11px; }
-.ps5-game-tile.is-active { transform:translateY(-3px); border-color:rgba(240,247,255,.9); background:rgba(238,244,251,.09); }
-.ps5-game-tile.is-active img { border-color:#fff; box-shadow:0 0 0 1px rgba(255,255,255,.45),0 10px 30px rgba(0,0,0,.55); }
-.ps5-game-hub { position:relative; isolation:isolate; display:flex; min-height:0; flex:1 1 auto; align-items:center; overflow:hidden; margin:3px calc(-1 * var(--console-gutter)) 0; border:0; border-radius:0; background:#152844; box-shadow:none; }
-.ps5-hub-art { position:absolute; z-index:-2; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 44%; }
-.ps5-hub-shade { position:absolute; z-index:-1; inset:0; background:linear-gradient(270deg,rgba(5,8,14,.96) 0%,rgba(5,8,14,.89) 28%,rgba(5,8,14,.48) 59%,rgba(5,8,14,.04) 100%),linear-gradient(0deg,rgba(5,8,14,.44),transparent 50%); }
-.ps5-hub-content { width:min(610px,49%); padding:clamp(34px,5vw,82px); }
-.ps5-hub-kicker { display:flex; align-items:center; gap:9px; margin:0 0 14px; color:#d1dbe7; font-size:12px; letter-spacing:.15em; }
-.ps5-hub-kicker span:first-child { width:8px; height:8px; border-radius:50%; background:#85c6ff; box-shadow:0 0 14px #5ba9ef; }
-.ps5-hub-content h2 { margin:0 0 13px; color:#fff; font-size:clamp(38px,5vw,70px); line-height:1.02; font-weight:600; letter-spacing:-.04em; }
-.ps5-hub-description { max-width:490px; margin:0; color:#d6deea; font-size:16px; line-height:1.65; }
-.ps5-hub-actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:26px; }
-.ps5-play-button,.ps5-more-button { display:inline-flex; min-height:50px; align-items:center; justify-content:center; gap:10px; padding:0 24px; border:1px solid transparent; border-radius:5px; font-size:15px; font-weight:650; cursor:pointer; }
-.ps5-play-button { background:#eff2f6; color:#111823; }
-.ps5-play-button:hover { background:#fff; }
-.ps5-more-button { border-color:rgba(255,255,255,.44); background:rgba(10,18,30,.58); color:white; }
-.ps5-hub-status { display:flex; align-items:center; gap:9px; margin:20px 0 0; color:#d0d9e5; font-size:13px; }
-.ps5-hub-status i { width:8px; height:8px; border-radius:50%; background:#77d7a0; }
-.ps5-hub-platform { position:absolute; bottom:23px; left:var(--console-gutter); color:rgba(255,255,255,.72); font-size:11px; letter-spacing:.18em; }
-.ps5-widget-row { display:flex; flex:0 0 auto; gap:12px; padding:15px 0; }
-.ps5-widget { display:flex; min-height:65px; align-items:center; gap:12px; padding:8px 14px; border:1px solid rgba(255,255,255,.14); border-radius:5px; background:rgba(17,27,43,.88); color:white; text-align:right; cursor:pointer; }
-.ps5-widget-icon { display:grid; width:36px; height:36px; flex:0 0 36px; place-items:center; border-radius:50%; background:#203957; font-size:18px; }
-.ps5-widget-copy { display:flex; flex-direction:column; gap:3px; min-width:0; }
-.ps5-widget-copy small { color:#b7c3d2; font-size:10px; }
-.ps5-widget-copy strong { font-size:12px; }
-.ps5-widget-copy em { color:#abb8c8; font-size:10px; font-style:normal; }
-.ps5-widget-arrow { margin-inline-start:auto; }
-.ps5-widget-account { cursor:default; }
-.ps5-online-dot { display:inline-block; width:8px; height:8px; margin-inline-end:7px; border-radius:50%; background:#76d7a0; }
+.ps5-game-tile,.ps5-app-tile { position:relative; display:flex; width:clamp(118px,12.8vw,182px); flex:0 0 clamp(118px,12.8vw,182px); flex-direction:column; align-items:stretch; gap:7px; padding:5px; border:2px solid transparent; border-radius:2px; background:transparent; color:white; text-align:left; cursor:pointer; transition:transform .15s ease,border-color .15s ease,background .15s ease; }
+.ps5-game-tile img { display:block; width:100%; aspect-ratio:1; object-fit:cover; border:0; border-radius:1px; background:#142237; box-shadow:0 6px 20px rgba(0,0,0,.35); }
+.ps5-tile-name { display:block; overflow:hidden; padding:0 2px; color:#f5f6f8!important; font-size:12px; font-weight:500; text-overflow:ellipsis; white-space:nowrap; }
+.ps5-game-tile.is-active,.ps5-game-tile:hover,.ps5-app-tile:hover,.ps5-app-tile:focus-visible { transform:translateY(-2px); border-color:rgba(255,255,255,.95); background:rgba(255,255,255,.1); }
+.ps5-app-art { display:grid; width:100%; aspect-ratio:1; place-items:center; background:#12365c; }
+.ps5-app-art svg { width:48%; height:48%; fill:none; stroke:#fff; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+.ps5-store-art { background:linear-gradient(145deg,#1678d2,#0b4c9b); }
+.ps5-library-art { background:linear-gradient(145deg,#38455e,#17263c); }
+.ps5-game-hub { position:relative; isolation:isolate; display:flex; min-height:0; flex:1 1 auto; align-items:flex-end; overflow:hidden; background:#101a29; }
+.ps5-hub-art { position:absolute; z-index:-2; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 42%; }
+.ps5-hub-shade { position:absolute; z-index:-1; inset:0; background:linear-gradient(0deg,rgba(4,7,12,.94) 0%,rgba(4,7,12,.6) 24%,rgba(4,7,12,.05) 72%),linear-gradient(270deg,rgba(4,7,12,.58),transparent 68%); }
+.ps5-hub-content { width:min(680px,65%); padding:clamp(28px,5vw,78px) var(--ps-gutter) clamp(40px,6vh,78px); direction:rtl; text-align:right; }
+.ps5-hub-kicker { display:flex; align-items:center; gap:8px; margin:0 0 12px; color:#d1d9e3; font-size:12px; letter-spacing:.11em; }
+.ps5-hub-kicker span:first-child { width:7px; height:7px; border-radius:50%; background:#71b5fa; box-shadow:0 0 13px #4e9be9; }
+.ps5-hub-content h1 { margin:0 0 11px; color:white; font-size:clamp(36px,5.3vw,70px); line-height:1.05; font-weight:600; letter-spacing:-.035em; }
+.ps5-hub-description { max-width:480px; margin:0; color:#d7dfe9; font-size:15px; line-height:1.65; }
+.ps5-hub-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:22px; }
+.ps5-play-button,.ps5-more-button { display:inline-flex; min-height:43px; align-items:center; justify-content:center; gap:9px; padding:0 21px; border:1px solid transparent; border-radius:4px; font-size:14px; font-weight:600; cursor:pointer; }
+.ps5-play-button { background:#f0f2f5; color:#101721; }
+.ps5-play-button:hover { background:white; }
+.ps5-more-button { border-color:rgba(255,255,255,.46); background:rgba(11,17,27,.58); color:white; }
+.ps5-hub-status { display:flex; align-items:center; gap:8px; margin:15px 0 0; color:#cbd4df; font-size:12px; }
+.ps5-hub-status i { width:7px; height:7px; border-radius:50%; background:#77d6a0; }
+.ps5-hub-platform { position:absolute; bottom:22px; left:var(--ps-gutter); color:rgba(255,255,255,.7); font-size:10px; letter-spacing:.16em; }
+.home-hints { position:absolute; right:var(--ps-gutter); bottom:0; left:var(--ps-gutter); min-height:42px; justify-content:flex-start; }
 
-/* Library is an installed-games shelf, not a desktop card dashboard. */
-.library-page { min-height:100%; padding:52px var(--console-gutter) 70px; background:radial-gradient(ellipse at 20% 0,rgba(42,80,122,.24),transparent 42%),#090d16; }
-.library-page-header,.library-toolbar { display:flex; align-items:center; justify-content:space-between; gap:22px; }
-.library-page-header { margin-bottom:34px; }
-.library-page-header .eyebrow,.library-toolbar,.library-page-header>div>p { color:#bbc6d4!important; }
-.library-page-header h1 { margin:7px 0 8px; color:white; font-size:clamp(32px,4vw,50px); font-weight:500; }
-.library-page-header p { margin:0; }
-.library-counter { display:flex; align-items:center; gap:12px; color:#bdc8d7; }
-.library-counter strong { color:white; font-size:30px; font-weight:500; }
-.library-toolbar { min-height:58px; margin-bottom:18px; border-bottom:1px solid var(--console-line); }
-.filter-tab { padding:10px 0; border:0; background:transparent; color:white; font-size:15px; }
-.sort-label { color:#bdc8d7; }
-.game-grid.library-grid { display:grid!important; grid-template-columns:repeat(auto-fill,minmax(min(310px,100%),420px)); gap:22px; }
-.library-grid .game-card { overflow:hidden; border:1px solid rgba(255,255,255,.16)!important; border-radius:4px!important; background:rgba(17,27,43,.95)!important; color:white!important; box-shadow:0 12px 32px rgba(0,0,0,.26); }
-.game-art-button { position:relative; display:block; width:100%; overflow:hidden; border:0; background:#121f31; cursor:pointer; }
-.game-art-button img { display:block; width:100%; aspect-ratio:16/8; object-fit:cover; }
-.game-art-button .play-overlay { opacity:0; }
+/* Media, library, and profile menu use the same full-screen console shell. */
+.media-page { position:relative; width:100%; height:100%; padding:50px var(--ps-gutter); background:radial-gradient(ellipse at 50% 25%,#152840,#080c14 65%); }
+.media-empty { display:flex; height:75%; flex-direction:column; align-items:center; justify-content:center; color:#d4dce6; }
+.media-empty h1 { margin:0; color:white; font-size:43px; font-weight:400; }
+.media-empty>p:last-child { margin-top:22px; font-size:15px; }
+.media-empty-mark { display:grid; width:90px; height:90px; place-items:center; margin-top:34px; border:1px solid rgba(255,255,255,.22); border-radius:50%; background:rgba(255,255,255,.06); color:white; font-size:28px; }
+.console-section-label { color:#bcc7d6!important; font-size:10px; letter-spacing:.16em; }
+.library-page { width:100%; height:100%; overflow-y:auto; padding:48px var(--ps-gutter); background:radial-gradient(ellipse at 50% 0,rgba(35,70,110,.3),transparent 47%),#080c14; scrollbar-width:thin; scrollbar-color:rgba(255,255,255,.3) transparent; }
+.console-page-heading { display:flex; align-items:center; justify-content:space-between; gap:18px; margin-bottom:30px; }
+.console-page-heading h1 { margin:5px 0 0; color:white; font-size:clamp(30px,4vw,47px); font-weight:400; }
+.library-counter { display:flex; align-items:baseline; gap:8px; color:#b9c4d2; font-size:13px; }
+.library-counter strong { color:white; font-size:25px; font-weight:400; }
+.library-tabs { display:flex; align-items:center; justify-content:space-between; min-height:48px; margin-bottom:20px; border-bottom:1px solid rgba(255,255,255,.15); color:#b9c4d2; }
+.library-tab { height:48px; padding:0 3px; border:0; border-bottom:3px solid white; background:transparent; color:white; font-size:14px; }
+.game-grid.library-grid { display:grid!important; grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),340px)); gap:18px; }
+.game-card { overflow:hidden; border:1px solid rgba(255,255,255,.15)!important; border-radius:3px!important; background:#101826!important; color:white!important; }
+.game-art-button { position:relative; display:block; width:100%; overflow:hidden; padding:0; border:0; background:#132033; cursor:pointer; }
+.game-art-button img { display:block; width:100%; aspect-ratio:16/8.8; object-fit:cover; }
+.play-overlay { position:absolute; inset:0; display:grid; place-items:center; background:rgba(4,7,12,.45); color:white; opacity:0; transition:opacity .15s ease; }
 .game-art-button:hover .play-overlay,.game-art-button:focus-visible .play-overlay { opacity:1; }
-.art-label { position:absolute; bottom:12px; right:15px; color:white; font-size:12px; }
-.game-card-body { display:flex; align-items:center; justify-content:space-between; gap:15px; padding:18px!important; }
-.game-card-body h3 { margin:4px 0; color:white; font-size:20px; }
-.game-card-body p,.game-card-foot { color:#b8c3d2!important; }
-.game-type { color:#b6c7dc!important; font-size:12px; }
-.round-play { width:44px; height:44px; border:0; border-radius:50%; background:#e9edf3; color:#121923; cursor:pointer; }
-.game-card-foot { display:flex; justify-content:space-between; padding:0 18px 16px; font-size:12px; }
+.game-card-body { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:15px!important; }
+.game-card-body h3 { margin:4px 0; color:white; font-size:18px; }
+.game-card-body p,.game-card-foot { color:#c1cad6!important; }
+.game-type { color:#b8c5d5!important; font-size:11px; }
+.round-play { display:grid; width:39px; height:39px; flex:0 0 39px; place-items:center; border:0; border-radius:50%; background:#ebeff4; color:#111820; cursor:pointer; }
+.game-card-foot { display:flex; justify-content:space-between; gap:12px; padding:0 15px 14px; font-size:11px; }
+.status-dot,.live-dot { display:inline-block; width:7px; height:7px; border-radius:50%; background:#70d39b; }
 
-/* Store: horizontal console tabs; hide the desktop sidebar and let games fill the TV. */
-.ps4-store { width:100%; height:100svh; overflow:hidden; background:#090d16!important; color:#f5f7fb!important; }
-.ps4-store-masthead { display:flex; min-height:82px; align-items:center; justify-content:space-between; gap:22px; padding:0 var(--console-gutter); border:0!important; border-bottom:1px solid rgba(255,255,255,.15)!important; background:rgba(12,18,29,.97)!important; }
-.ps4-store-brand { display:flex; align-items:center; gap:12px; border:0; background:transparent; color:white; text-align:right; cursor:pointer; }
-.ps4-store-brand-mark { display:grid; width:40px; height:40px; place-items:center; border:1px solid rgba(255,255,255,.27); border-radius:50%; background:#1b5793!important; color:white; font-weight:800; }
-.ps4-store-brand-name { display:flex; flex-direction:column; gap:4px; }
-.ps4-store-brand-name strong { color:#fff!important; font-size:13px; letter-spacing:.13em; }
-.ps4-store-brand-name small { color:#bdc7d5!important; font-size:11px; }
-.ps4-store-account { display:flex; align-items:center; gap:13px; }
-.ps4-store-player { display:flex; align-items:center; gap:8px; color:#bcc7d5; font-size:12px; }
-.ps4-store-player>i,.ps4-store-network>i { width:7px; height:7px; border-radius:50%; background:#74d69d; box-shadow:0 0 10px rgba(116,214,157,.48); }
-.ps4-store-player strong { color:white; font-size:13px; }
-.ps4-search-control { display:flex; width:200px; min-height:39px; align-items:center; gap:8px; padding:0 11px; border:1px solid rgba(255,255,255,.18); border-radius:20px; background:rgba(255,255,255,.055); }
-.ps4-search-control svg { width:17px; height:17px; flex:0 0 17px; fill:none; stroke:#d5deea; stroke-width:1.7; }
-.ps4-search-control input { width:100%; min-width:0; border:0; outline:0; background:transparent; color:#fff; }
-.ps4-search-control input::placeholder { color:#b5c0ce; }
-.ps4-toolbar-button { display:flex; min-height:39px; align-items:center; gap:8px; padding:0 12px; border:1px solid rgba(255,255,255,.16); border-radius:4px; background:rgba(255,255,255,.055); color:white; cursor:pointer; }
-.ps4-toolbar-button svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.6; }
-.ps4-toolbar-button b { display:grid; min-width:20px; height:20px; place-items:center; border-radius:10px; background:#354b66; font-size:11px; }
-.ps4-account-avatar { display:grid; width:39px; height:39px; place-items:center; border:1px solid rgba(255,255,255,.4); border-radius:50%; background:#315f90; color:white; font-weight:700; cursor:pointer; }
-.ps4-store-tabs-wrap { display:flex; min-height:58px; align-items:center; justify-content:space-between; gap:15px; padding:0 var(--console-gutter); border:0!important; border-bottom:1px solid rgba(255,255,255,.1)!important; background:#0e1521!important; }
-.ps4-store-tabs { display:flex; height:58px; align-items:stretch; gap:26px; color:white!important; }
-.ps4-store-tab { position:relative; padding:0 2px; border:0; background:transparent; color:#b9c4d2!important; font-size:14px; cursor:pointer; }
+/* Store layout follows the console storefront: tabs, a wide featured game, then a horizontal catalogue. */
+.ps5-store-screen { position:absolute; inset:0; display:none!important; overflow:hidden; background:#080c14!important; color:white!important; }
+.ps5-store-screen.is-visible { display:flex!important; flex-direction:column; }
+.store-systembar { position:relative; z-index:2; display:flex; min-height:76px; flex:0 0 76px; align-items:center; gap:clamp(18px,3vw,45px); padding:0 var(--ps-gutter); background:#0b111b; direction:ltr; }
+.store-title-group { display:flex; align-items:center; gap:13px; color:white; }
+.store-title-group h1 { margin:0; font-size:18px; font-weight:500; direction:rtl; }
+.store-bag-icon { display:grid; width:38px; height:38px; place-items:center; border-radius:4px; background:#0868c8; }
+.store-bag-icon svg { width:22px; height:25px; fill:none; stroke:white; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.store-system-actions { display:flex; align-items:center; gap:15px; margin-left:auto; }
+.store-search { display:flex; width:195px; height:37px; align-items:center; gap:8px; padding:0 11px; border:1px solid rgba(255,255,255,.17); border-radius:20px; background:rgba(255,255,255,.045); }
+.store-search svg { width:17px; height:17px; flex:0 0 17px; fill:none; stroke:#d8e0e9; stroke-width:1.8; }
+.store-search input { width:100%; min-width:0; border:0; outline:0; background:transparent; color:white; text-align:right; }
+.store-search input::placeholder { color:#b9c4d2; }
+.store-cart-button,.store-avatar { display:grid; min-width:38px; height:38px; place-items:center; border:0; border-radius:50%; background:transparent; color:white; cursor:pointer; }
+.store-cart-button { position:relative; }
+.store-cart-button svg { width:20px; height:20px; fill:none; stroke:white; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+.store-cart-button b { position:absolute; top:-1px; right:-3px; display:grid; min-width:16px; height:16px; place-items:center; border-radius:10px; background:#236fc0; font-size:9px; }
+.store-avatar { border:1px solid rgba(255,255,255,.34); background:#3b6590; font-size:13px; }
+.store-player-name { display:none; }
+.store-tabs { display:flex; min-height:56px; flex:0 0 56px; align-items:stretch; gap:30px; padding:0 var(--ps-gutter); border-bottom:1px solid rgba(255,255,255,.11); background:#0b111b; direction:ltr; }
+.ps4-store-tab { position:relative; display:flex; min-width:54px; align-items:center; justify-content:center; padding:0 4px; border:0; background:transparent; color:#b8c2d0!important; font-size:14px; direction:rtl; cursor:pointer; }
 .ps4-store-tab.is-selected { color:white!important; }
 .ps4-store-tab.is-selected:after { position:absolute; right:0; bottom:0; left:0; height:3px; background:#fff; content:""; }
-.ps4-store-network { display:flex; align-items:center; gap:8px; color:#c4cfdd; font-size:10px; letter-spacing:.11em; }
-.ps4-store-workspace { display:block!important; height:calc(100svh - 140px); overflow:hidden; background:#090d16!important; color:inherit!important; }
-.ps4-store-sidebar { display:none!important; }
-.ps4-store-main { width:100%!important; height:100%; overflow-y:auto; background:transparent!important; scrollbar-color:rgba(220,231,245,.35) transparent; }
-.ps4-store-content { width:min(1650px,100%); margin:0 auto; padding:30px var(--console-gutter) 56px; }
-.ps4-store-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:22px; margin-bottom:18px; }
-.ps4-store-heading h1 { margin:7px 0 5px; color:white; font-size:clamp(30px,3.4vw,46px); font-weight:500; }
-.ps4-store-heading p { color:#bcc7d5; }
-.ps4-store-breadcrumb { display:flex; align-items:center; gap:9px; margin:0; color:#aeb9c8; font-size:12px; }
-.ps4-store-breadcrumb strong { color:#edf2f8; font-weight:500; }
-.ps4-result-count { color:#c3cedc; font-size:13px; }
-.ps4-feature-card { position:relative; isolation:isolate; display:flex; min-height:clamp(340px,38vh,500px); align-items:center; overflow:hidden; border:1px solid rgba(255,255,255,.17)!important; border-radius:3px!important; background:#152944; color:white; }
-.ps4-feature-card[hidden] { display:none!important; }
-.ps4-feature-art { position:absolute; z-index:-2; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 46%; }
-.ps4-feature-shade { position:absolute; z-index:-1; inset:0; background:linear-gradient(270deg,rgba(5,8,14,.97),rgba(5,8,14,.83) 33%,rgba(5,8,14,.25) 76%,rgba(5,8,14,.12)); }
-.ps4-feature-copy { width:min(660px,58%); padding:clamp(25px,4vw,58px); }
-.ps4-feature-eyebrow,.ps4-feature-series { color:#d2deec!important; font-size:11px; letter-spacing:.13em; }
-.ps4-feature-eyebrow span { display:inline-block; width:7px; height:7px; margin-inline-end:7px; border-radius:50%; background:#7cdaa0; }
-.ps4-feature-copy h2 { margin:10px 0; color:#fff; font-size:clamp(38px,4vw,60px); font-weight:600; }
-.ps4-feature-copy h2 strong { color:#fff; }
-.ps4-feature-description { max-width:490px; color:#d5dfeb!important; font-size:15px; line-height:1.65; }
-.ps4-feature-meta { display:flex; align-items:center; gap:10px; margin-top:15px; color:#d8e0e9; font-size:12px; }
-.ps4-feature-meta i { width:4px; height:4px; border-radius:50%; background:#aeb9c8; }
-.ps4-feature-actions { display:flex; flex-wrap:wrap; align-items:center; gap:11px; margin-top:21px; }
-.ps4-primary-action,.ps4-install-action,.ps4-secondary-action { display:inline-flex; min-height:46px; align-items:center; justify-content:center; gap:9px; padding:0 19px; border:1px solid transparent; border-radius:4px; font-size:14px; cursor:pointer; }
-.ps4-primary-action { background:#edf1f6; color:#111923; font-weight:650; }
-.ps4-primary-action:disabled { opacity:.55; cursor:not-allowed; }
-.ps4-install-action { border-color:rgba(255,255,255,.35); background:rgba(7,14,24,.66); color:white!important; text-decoration:none; }
-.ps4-secondary-action { border-color:rgba(255,255,255,.32); background:transparent; color:white; }
-.ps4-feature-status { display:flex; justify-content:space-between; gap:10px; margin-top:18px; color:#c3cedc!important; font-size:11px; }
-.ps4-feature-index { position:absolute; bottom:20px; left:22px; display:flex; align-items:center; gap:8px; color:white; }
-.ps4-feature-index b { font-size:13px; }
-.ps4-feature-index i { width:28px; height:2px; background:#fff; }
-.ps4-feature-index small { color:#d0dae7; font-size:9px; letter-spacing:.12em; }
-.ps4-store-listing { margin-top:30px; }
-.ps4-listing-heading { display:flex; align-items:center; justify-content:space-between; gap:15px; margin-bottom:16px; }
-.ps4-listing-heading h2 { margin:6px 0 0; color:#fff; font-size:21px; font-weight:500; }
-.ps4-listing-kicker { color:#bdc8d5!important; font-size:11px; letter-spacing:.1em; }
-.ps4-listing-sort { min-height:36px; padding:0 10px; border:1px solid rgba(255,255,255,.18); border-radius:4px; background:#101a29; color:white; cursor:pointer; }
-.ps4-game-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(205px,100%),1fr)); gap:17px; }
-.ps4-game-card { position:relative; overflow:hidden; border:1px solid rgba(255,255,255,.17)!important; border-radius:4px!important; background:#111b2a!important; color:white; }
+.store-scroll { flex:1 1 auto; overflow:auto; scrollbar-color:rgba(255,255,255,.27) transparent; }
+.store-content { width:100%; padding:25px var(--ps-gutter) 36px; }
+.store-section-heading { display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:13px; }
+.store-breadcrumb { display:flex; align-items:center; gap:8px; margin:0; color:#b5c0ce; font-size:11px; }
+.store-breadcrumb strong { color:white; font-weight:400; }
+.store-section-heading h2 { margin:5px 0 0; color:white; font-size:25px; font-weight:400; }
+#ps4StoreResultCount { color:#bdc7d4; font-size:12px; }
+.store-feature { position:relative; isolation:isolate; display:flex; min-height:clamp(285px,34vh,410px); align-items:flex-end; overflow:hidden; background:#122239; color:white; }
+.store-feature[hidden] { display:none!important; }
+.store-feature-art { position:absolute; z-index:-2; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 43%; }
+.store-feature-shade { position:absolute; z-index:-1; inset:0; background:linear-gradient(0deg,rgba(5,8,13,.88),rgba(5,8,13,.24) 55%,rgba(5,8,13,.03)),linear-gradient(270deg,rgba(5,8,13,.84),rgba(5,8,13,.26) 56%,transparent); }
+.store-feature-info { width:min(660px,58%); padding:clamp(22px,3vw,46px); text-align:right; }
+.store-kicker { margin:0 0 9px; color:#dae4ef; font-size:10px; letter-spacing:.12em; }
+.store-feature-info h2 { margin:0; color:white; font-size:clamp(31px,4vw,52px); font-weight:600; }
+.store-feature-description { max-width:450px; margin:8px 0 0; color:#d6dfe9; font-size:13px; line-height:1.6; }
+.store-feature-actions { display:flex; flex-wrap:wrap; align-items:center; gap:9px; margin-top:17px; }
+.store-primary,.store-secondary,.store-install { display:inline-flex; min-height:39px; align-items:center; justify-content:center; gap:7px; padding:0 16px; border:1px solid transparent; border-radius:3px; font-size:12px; text-decoration:none; cursor:pointer; }
+.store-primary { background:#eef1f5; color:#111720; font-weight:600; }
+.store-primary:hover { background:white; }
+.store-secondary,.store-install { border-color:rgba(255,255,255,.45); background:rgba(8,13,21,.54); color:white!important; }
+.store-listing { margin-top:24px; }
+.store-listing-heading { display:flex; align-items:center; justify-content:space-between; margin-bottom:11px; }
+.store-listing-heading h2 { margin:0; color:white; font-size:19px; font-weight:500; }
+.store-sort { min-height:32px; padding:0 11px; border:1px solid rgba(255,255,255,.17); border-radius:3px; background:#0c1420; color:#dce2eb; font-size:11px; cursor:pointer; }
+.store-game-row { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:13px; }
+.ps4-game-card { overflow:hidden; border:1px solid rgba(255,255,255,.13); background:#101824; color:white; }
 .ps4-game-card[hidden] { display:none!important; }
-.ps4-game-art { display:block; width:100%; aspect-ratio:1/1; object-fit:cover; }
-.ps4-game-card-body { padding:13px!important; }
-.ps4-game-card-body h3 { margin:4px 0; color:white; font-size:15px; }
-.ps4-game-card-body p,.ps4-game-card-meta { color:#b9c5d3!important; }
-.ps4-game-card-actions { display:flex; flex-wrap:wrap; gap:8px; padding:0 13px 13px; }
-.ps4-game-card-actions button,.ps4-game-card-actions a { min-height:37px; }
-.ps4-empty-state { padding:50px 20px; border:1px solid rgba(255,255,255,.14); text-align:center; }
-.ps4-empty-state h2 { color:white; font-size:25px; }
-.ps4-empty-state p { color:#bdc8d5; }
-.ps4-cart-overlay { position:fixed; z-index:40; inset:0; display:grid; place-items:center; padding:20px; background:rgba(0,0,0,.7); }
+.store-game-art { position:relative; display:block; width:100%; padding:0; overflow:hidden; border:0; background:#15243a; cursor:pointer; }
+.store-game-art img { display:block; width:100%; aspect-ratio:16/9; object-fit:cover; }
+.store-game-play { position:absolute; inset:0; display:grid; place-items:center; background:rgba(5,8,14,.4); color:white; font-size:24px; opacity:0; }
+.store-game-art:hover .store-game-play,.store-game-art:focus-visible .store-game-play { opacity:1; }
+.store-game-info { padding:10px 11px 4px; text-align:right; }
+.store-game-info>span { color:#b8c3d1; font-size:10px; }
+.store-game-info h3 { margin:4px 0; color:white; font-size:14px; font-weight:600; }
+.store-game-info p { margin:0 0 7px; color:#b7c2d0; font-size:11px; }
+.store-game-info strong { color:#e2e7ed; font-size:11px; font-weight:500; }
+.store-game-status { padding:7px 11px; color:#bcc7d5!important; font-size:10px!important; }
+.store-game-install { display:flex; min-height:34px; margin:0 10px 10px; border:1px solid rgba(255,255,255,.2); background:#151f2d; color:#fff!important; font-size:11px; }
+.store-empty { padding:50px 15px; text-align:center; }
+.store-empty h2 { color:white; font-size:24px; font-weight:400; }
+.store-empty p:last-child { color:#bdc7d4; }
+.store-hints { justify-content:flex-start; min-height:42px; }
+.ps4-cart-overlay { position:fixed!important; z-index:80!important; inset:0!important; display:grid!important; place-items:center!important; padding:20px; background:rgba(0,0,0,.72)!important; }
 .ps4-cart-overlay[hidden] { display:none!important; }
+.ps4-cart-dialog { position:relative; width:min(520px,100%); padding:30px; border:1px solid rgba(255,255,255,.2); background:#101824; color:white; }
+.ps4-cart-dialog h2 { color:white; font-size:28px; }
+.ps4-cart-close { position:absolute; top:12px; right:14px; border:0; background:transparent; color:white; font-size:26px; cursor:pointer; }
+.ps4-cart-empty { color:#c1cad6; }
+.ps4-cart-actions { display:flex; gap:9px; margin-top:20px; }
 
-/* Account/profile details and player screen. */
-.account-page { min-height:100%; padding:52px var(--console-gutter) 64px; background:radial-gradient(ellipse at 75% 0,rgba(43,82,125,.22),transparent 38%),#090d16; color:white!important; }
-.account-page-heading h1 { margin:8px 0; color:#fff; font-size:clamp(32px,4vw,48px); font-weight:500; }
-.account-page-heading p,.account-page .account-help,.account-page small,.account-page .eyebrow { color:#bcc7d5!important; }
-.account-profile-banner { position:relative; isolation:isolate; min-height:260px; overflow:hidden; margin-top:25px; border:1px solid rgba(255,255,255,.18); border-radius:4px; background:#14253b; }
-.account-banner-art { position:absolute; z-index:-2; inset:0; width:100%; height:100%; object-fit:cover; }
-.account-banner-shade { position:absolute; z-index:-1; inset:0; background:linear-gradient(270deg,rgba(5,8,14,.92),rgba(5,8,14,.52)); }
-.profile-card { position:absolute; right:30px; bottom:26px; left:30px; display:flex; align-items:center; gap:18px; }
-.profile-avatar { display:grid; width:70px; height:70px; flex:0 0 70px; place-items:center; border:2px solid rgba(255,255,255,.72); border-radius:50%; background:#315f90; color:white; font-size:28px; }
-.profile-copy { flex:1; }
-.profile-copy h2 { margin:6px 0; color:white; }
-.profile-copy p,.account-status { color:#d0dae6!important; }
-.account-section-heading { display:flex; align-items:center; justify-content:space-between; margin:30px 0 14px; }
-.account-section-heading h2 { color:white; }
-.account-section-heading>span { color:#bcc7d5; font-size:11px; }
-.account-info-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px; }
-.account-info-grid article { padding:19px; border:1px solid rgba(255,255,255,.14); border-radius:4px; background:#111b2a; }
-.account-info-grid article p,.account-info-grid article small { color:#bdc8d5!important; }
-.account-info-grid article strong { color:white; }
-.account-help { margin-top:18px; }
-.player-view { position:fixed!important; z-index:50; inset:0!important; display:flex!important; flex-direction:column; background:#05070c!important; color:white!important; }
+/* Profile menu is a console overlay, not a web account dashboard. */
+.account-page { position:absolute; z-index:30; inset:0; display:none!important; place-items:center; overflow:hidden; background:rgba(4,7,12,.55); backdrop-filter:blur(15px); }
+.account-page.is-visible { display:grid!important; }
+.account-backdrop { position:absolute; inset:0; background:radial-gradient(ellipse at 78% 22%,rgba(42,82,129,.28),transparent 40%); }
+.account-menu { position:relative; z-index:1; width:min(520px,calc(100% - 32px)); padding:29px; border:1px solid rgba(255,255,255,.18); background:rgba(15,22,33,.98); box-shadow:0 30px 100px rgba(0,0,0,.52); }
+.account-menu-heading { margin-bottom:21px; }
+.account-menu-heading h1 { margin:4px 0 0; color:white; font-size:25px; font-weight:500; }
+.account-user { display:flex; align-items:center; gap:14px; padding:15px 0 20px; border-bottom:1px solid rgba(255,255,255,.14); }
+.profile-avatar { display:grid; width:56px; height:56px; flex:0 0 56px; place-items:center; border:2px solid rgba(255,255,255,.75); border-radius:50%; background:radial-gradient(circle at 33% 25%,#84badc,#2c5277 62%,#17304c); color:white; font-size:23px; }
+.account-user-copy { display:flex; flex-direction:column; gap:4px; }
+.account-user-copy strong { color:white; font-size:17px; }
+.account-user-copy small { color:#bdc7d4; font-size:11px; }
+.account-option { display:flex; width:100%; min-height:52px; align-items:center; gap:13px; margin-top:5px; padding:0 10px; border:1px solid transparent; border-radius:2px; background:transparent; color:white; text-align:right; cursor:pointer; }
+.account-option:hover,.account-option:focus-visible { border-color:rgba(255,255,255,.8); background:rgba(255,255,255,.09); }
+.account-option-icon { display:grid; width:31px; height:31px; place-items:center; color:#dce7f4; font-size:19px; }
+.account-option>span:nth-child(2) { flex:1; }
+.account-option kbd { color:#aeb9c8; font:inherit; font-size:10px; }
+.account-signout { margin-top:12px; padding:9px 0; border:0; background:transparent; color:#c4ccd8; font-size:12px; cursor:pointer; }
+.account-hints { position:absolute; right:var(--ps-gutter); bottom:8px; left:var(--ps-gutter); justify-content:flex-start; }
+
+/* Game launches stay full-screen and preserve the existing authentication/session logic. */
+.player-view { position:fixed!important; z-index:70!important; inset:0!important; display:flex!important; flex-direction:column; background:#030508!important; color:white!important; }
 .player-view[hidden] { display:none!important; }
-.player-toolbar { display:flex; min-height:65px; align-items:center; gap:20px; padding:0 22px; background:#0c1420!important; color:white!important; }
-.player-toolbar>div { display:flex; flex:1; flex-direction:column; gap:3px; }
-.player-toolbar small { color:#bec9d7; }
-.player-toolbar .button-back { min-height:40px; border:1px solid rgba(255,255,255,.2); border-radius:4px; background:#141f2f; color:white!important; }
-.player-fullscreen { background:#182638!important; }
-.player-view iframe { width:100%; height:calc(100% - 65px); flex:1; border:0; background:#000; }
-.taxi2-release-notice { z-index:90!important; }
+.player-toolbar { display:flex; min-height:55px; align-items:center; gap:16px; padding:0 18px; background:#0c131f!important; color:white!important; }
+.player-toolbar>div { display:flex; flex:1; flex-direction:column; gap:2px; }
+.player-toolbar small { color:#b9c3d1; }
+.player-toolbar .button-back { min-height:37px; padding:0 12px; border:1px solid rgba(255,255,255,.16); border-radius:3px; background:#111d2e; color:white!important; }
+.player-toolbar .player-fullscreen { display:grid; width:38px; height:38px; place-items:center; border:1px solid rgba(255,255,255,.15); background:#132033; color:white; }
+.player-fullscreen svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.7; }
+.player-view iframe { width:100%; flex:1; border:0; background:black; }
+.no-results { position:fixed; z-index:60; right:50%; bottom:20px; transform:translateX(50%); padding:12px 22px; border:1px solid rgba(255,255,255,.2); background:#121b29; color:white!important; text-align:center; }
+.taxi2-release-notice { z-index:100!important; }
 
-/* Console-friendly sizes on smaller displays, while retaining controller focus treatment. */
+/* Compact spacing for tablets and phones; console focus order remains visible. */
 @media (max-width:900px) {
-  :root { --console-gutter:24px; }
-  .console-topbar.ps5-console-topbar { height:76px!important; gap:15px!important; }
-  .ps5-console-topbar .brand-copy { display:none!important; }
-  .ps5-home-tabs { gap:14px!important; }
-  .ps5-home-tabs .nav-item { min-width:55px; font-size:13px!important; }
-  .ps5-search { width:42px!important; padding:0 11px!important; overflow:hidden; }
-  .ps5-search:focus-within { position:absolute; z-index:8; right:var(--console-gutter); width:min(320px,45vw)!important; background:#111b2a!important; }
-  .ps5-search input { min-width:125px; }
-  .main-content { height:calc(100svh - 76px); }
-  .ps5-home { min-height:calc(100svh - 76px); }
-  .ps5-game-tile { width:clamp(105px,18vw,152px); flex-basis:clamp(105px,18vw,152px); }
-  .ps5-hub-content { width:min(600px,65%); }
-  .ps5-widget-account { display:none; }
-  .ps4-store-workspace { height:calc(100svh - 128px); }
-  .ps4-store-account .ps4-store-player { display:none; }
-  .ps4-search-control { width:155px; }
+  :root { --ps-gutter:22px; }
+  .console-topbar.ps5-console-topbar { height:70px!important; gap:17px!important; }
+  .ps5-home-tabs { gap:15px!important; }
+  .ps5-home-tabs .nav-item { min-width:54px; font-size:14px!important; }
+  .ps5-search { width:44px!important; padding:0 12px!important; overflow:hidden; }
+  .ps5-search:focus-within { position:absolute; right:145px; z-index:10; width:min(260px,45vw)!important; background:#121b29!important; }
+  .ps5-home { height:100%; }
+  .ps5-game-carousel { height:clamp(150px,21vh,190px); gap:9px; }
+  .ps5-game-tile,.ps5-app-tile { width:clamp(100px,17vw,145px); flex-basis:clamp(100px,17vw,145px); }
+  .ps5-hub-content { width:min(620px,74%); }
+  .store-content { padding-top:19px; }
+  .store-feature-info { width:67%; }
+  .store-game-row { grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); }
 }
 @media (max-width:620px) {
-  :root { --console-gutter:16px; }
-  .console-topbar.ps5-console-topbar { height:62px!important; gap:7px!important; padding:0 11px!important; }
-  .ps5-taxi-mark { width:34px!important; height:34px!important; }
-  .ps5-console-topbar .top-brand { min-width:34px; }
+  :root { --ps-gutter:13px; }
+  .console-topbar.ps5-console-topbar { height:58px!important; gap:8px!important; padding:0 10px!important; }
   .ps5-home-tabs { gap:8px!important; }
-  .ps5-home-tabs .nav-item { min-width:42px; font-size:11px!important; }
-  .ps5-home-tabs .nav-item.is-active:after { bottom:11px; }
-  .ps5-search { width:34px!important; height:34px!important; padding:0 8px!important; }
+  .ps5-home-tabs .nav-item { min-width:43px; font-size:11px!important; }
+  .ps5-home-tabs .nav-item.is-active:after { bottom:9px; height:2px; }
+  .ps5-search { width:33px!important; height:33px!important; padding:0 8px!important; }
   .ps5-search svg { min-width:17px; }
-  .ps5-console-topbar .top-actions { gap:5px!important; }
-  .ps5-console-topbar .icon-button { width:34px!important; height:34px!important; }
-  .ps5-console-topbar .account-chip { min-height:34px; padding:2px!important; }
-  .ps5-console-topbar .account-chip #accountNameTop,.ps5-console-topbar .account-chip>svg { display:none; }
-  .ps5-console-topbar .avatar { width:29px!important; height:29px!important; }
-  .main-content { height:calc(100svh - 62px); }
+  .top-actions { gap:6px!important; }
+  .top-actions .icon-button { width:31px!important; height:31px!important; }
+  .account-chip .avatar { width:29px!important; height:29px!important; }
+  .main-content { height:calc(100svh - 58px); }
   .app-shell[data-route="profile"] .main-content { height:100svh; }
-  .profile-select-top { min-height:66px; }
-  .profile-select-mark { width:34px; height:34px; }
-  .profile-select-clock { font-size:11px; }
-  .profile-select-center { padding:22px 0 42px; }
-  .profile-select-center h1 { font-size:34px; }
-  .profile-select-subtitle { max-width:330px; font-size:14px; line-height:1.55; }
-  .existing-profile-card { min-height:100px; gap:13px; padding:13px; }
-  .existing-profile-avatar { width:60px; height:60px; flex-basis:60px; font-size:25px; }
-  .existing-profile-copy strong { font-size:18px; }
-  .existing-profile-copy small { font-size:11px; }
-  .profile-select-actions { width:100%; flex-direction:column; }
-  .profile-continue-button,.profile-manage-button { width:100%; }
-  .profile-select-footer { min-height:62px; flex-direction:column; justify-content:center; gap:4px; font-size:10px; text-align:center; }
-  .ps5-home { min-height:calc(100svh - 62px); }
-  .ps5-home-heading { top:10px; }
-  .ps5-store-shortcut { min-height:34px; padding:0 11px; font-size:11px; }
-  .ps5-game-carousel { gap:7px; padding-top:56px; padding-bottom:8px; }
-  .ps5-game-tile { width:clamp(85px,24vw,112px); flex-basis:clamp(85px,24vw,112px); gap:5px; padding:3px 3px 6px; }
-  .ps5-game-tile .ps5-tile-name { font-size:11px; }
-  .ps5-game-tile small { font-size:9px; }
-  .ps5-game-hub { margin-top:0; }
-  .ps5-hub-art { object-position:62% center; }
-  .ps5-hub-shade { background:linear-gradient(0deg,rgba(5,8,14,.98),rgba(5,8,14,.78) 52%,rgba(5,8,14,.15)); }
-  .ps5-hub-content { width:100%; padding:22px 19px 32px; }
-  .ps5-hub-content h2 { font-size:39px; }
-  .ps5-hub-description { font-size:13px; }
-  .ps5-hub-platform { top:15px; bottom:auto; left:15px; font-size:8px; }
-  .ps5-widget-row { display:none; }
-  .library-page,.account-page { padding:30px var(--console-gutter) 45px; }
-  .library-page-header { align-items:flex-start; }
-  .library-counter { font-size:10px; }
-  .library-counter strong { font-size:21px; }
+  .profile-welcome { min-height:64px; font-size:12px; }
+  .profile-welcome time { font-size:10px; }
+  .profile-picker h1 { margin-bottom:35px; font-size:31px; }
+  .profile-list { min-height:155px; }
+  .profile-choice { width:145px; }
+  .profile-choice-avatar { width:84px; height:84px; font-size:32px; }
+  .profile-choice-name { font-size:14px; }
+  .profile-confirm { margin-top:0; }
+  .console-hints { min-height:45px; font-size:9px; }
+  .ps5-game-carousel { height:clamp(125px,20vh,158px); gap:5px; padding:10px var(--ps-gutter) 6px; }
+  .ps5-game-tile,.ps5-app-tile { width:clamp(74px,21vw,104px); flex-basis:clamp(74px,21vw,104px); gap:4px; padding:3px; }
+  .ps5-tile-name { font-size:9px; }
+  .ps5-game-hub { align-items:flex-end; }
+  .ps5-hub-art { object-position:58% center; }
+  .ps5-hub-shade { background:linear-gradient(0deg,rgba(4,7,12,.97),rgba(4,7,12,.65) 54%,rgba(4,7,12,.12)); }
+  .ps5-hub-content { width:100%; padding:25px 18px 44px; }
+  .ps5-hub-content h1 { font-size:37px; }
+  .ps5-hub-description { font-size:12px; }
+  .ps5-hub-platform { bottom:10px; left:13px; font-size:8px; }
+  .home-hints { display:none; }
+  .media-page,.library-page { padding:27px var(--ps-gutter); }
   .game-grid.library-grid { grid-template-columns:1fr; }
-  .ps4-store-masthead { min-height:64px; padding:0 12px; }
-  .ps4-store-brand-mark { width:32px; height:32px; }
-  .ps4-store-brand-name { display:none; }
-  .ps4-store-account { gap:6px; }
-  .ps4-search-control { width:34px; height:34px; overflow:hidden; padding:0 8px; }
-  .ps4-search-control:focus-within { position:absolute; z-index:4; left:12px; right:12px; width:auto; background:#111b2a; }
-  .ps4-search-control svg { flex:0 0 17px; }
-  .ps4-toolbar-button { width:36px; min-height:36px; justify-content:center; padding:0; }
-  .ps4-toolbar-button span { display:none; }
-  .ps4-toolbar-button b { display:none; }
-  .ps4-account-avatar { width:34px; height:34px; }
-  .ps4-store-tabs-wrap { min-height:48px; padding:0 12px; }
-  .ps4-store-tabs { height:48px; gap:17px; }
-  .ps4-store-tab { font-size:12px; }
-  .ps4-store-network { display:none; }
-  .ps4-store-workspace { height:calc(100svh - 112px); }
-  .ps4-store-content { padding:20px 14px 40px; }
-  .ps4-store-heading { margin-bottom:12px; }
-  .ps4-store-heading h1 { font-size:28px; }
-  .ps4-store-heading>div>p:last-child { font-size:12px; }
-  .ps4-feature-card { min-height:365px; align-items:flex-end; }
-  .ps4-feature-shade { background:linear-gradient(0deg,rgba(5,8,14,.98),rgba(5,8,14,.78) 55%,rgba(5,8,14,.12)); }
-  .ps4-feature-copy { width:100%; padding:22px; }
-  .ps4-feature-eyebrow,.ps4-feature-series { font-size:9px; }
-  .ps4-feature-description { font-size:13px; }
-  .ps4-feature-meta { flex-wrap:wrap; font-size:10px; }
-  .ps4-feature-actions { gap:7px; }
-  .ps4-primary-action,.ps4-install-action,.ps4-secondary-action { min-height:39px; padding:0 11px; font-size:11px; }
-  .ps4-feature-status { display:none; }
-  .ps4-game-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
-  .ps4-game-card-body { padding:9px!important; }
-  .ps4-game-card-body h3 { font-size:13px; }
-  .ps4-game-card-actions { padding:0 9px 9px; }
-  .profile-card { right:15px; bottom:16px; left:15px; flex-wrap:wrap; }
-  .profile-card .button { margin-inline-start:auto; }
-  .account-info-grid { grid-template-columns:1fr; }
-  .player-toolbar { min-height:55px; gap:9px; padding:0 10px; }
-  .player-toolbar .button-back { font-size:11px; }
-  .player-view iframe { height:calc(100% - 55px); }
+  .console-page-heading { margin-bottom:20px; }
+  .store-systembar { min-height:58px; flex-basis:58px; gap:8px; padding:0 11px; }
+  .store-title-group { gap:7px; }
+  .store-title-group h1 { font-size:13px; }
+  .store-bag-icon { width:30px; height:30px; }
+  .store-system-actions { gap:4px; }
+  .store-search { width:33px; height:33px; overflow:hidden; padding:0 8px; }
+  .store-search:focus-within { position:absolute; right:9px; z-index:5; width:min(230px,65vw); background:#111b29; }
+  .store-search svg { flex:0 0 17px; }
+  .store-cart-button,.store-avatar { width:32px; min-width:32px; height:32px; }
+  .store-tabs { min-height:46px; flex-basis:46px; gap:15px; padding:0 12px; }
+  .ps4-store-tab { min-width:42px; font-size:11px; }
+  .store-content { padding:15px 11px 28px; }
+  .store-section-heading h2 { font-size:21px; }
+  .store-feature { min-height:285px; align-items:flex-end; }
+  .store-feature-shade { background:linear-gradient(0deg,rgba(4,7,12,.97),rgba(4,7,12,.64) 56%,rgba(4,7,12,.1)); }
+  .store-feature-info { width:100%; padding:16px; }
+  .store-feature-info h2 { font-size:34px; }
+  .store-feature-description { font-size:11px; }
+  .store-feature-actions { gap:6px; margin-top:11px; }
+  .store-primary,.store-secondary,.store-install { min-height:34px; padding:0 10px; font-size:10px; }
+  .store-listing { margin-top:17px; }
+  .store-listing-heading h2 { font-size:16px; }
+  .store-game-row { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+  .store-game-info { padding:8px; }
+  .store-game-info h3 { font-size:12px; }
+  .store-game-info p,.store-game-info>span,.store-game-info strong { font-size:9px; }
+  .store-game-status { padding:5px 8px; font-size:8px!important; }
+  .store-game-install { min-height:28px; margin:0 7px 7px; font-size:9px; }
+  .store-hints { display:none; }
+  .account-menu { padding:20px; }
+  .account-menu-heading h1 { font-size:22px; }
 }
