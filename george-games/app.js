@@ -1,0 +1,402 @@
+const MAIN_ORIGIN = "https://taxicity.onrender.com";
+const MIAMI_ORIGIN = "https://taxicity-miami-v2.onrender.com";
+const SUPABASE_URL = "https://pzxupuryrjgbboldfrna.supabase.co";
+const SUPABASE_KEY = "sb_publishable_DfP264XeZ6SIO2zlyLZOVg_HtMk0a_h";
+const SUPABASE_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm";
+
+const $ = (selector) => document.querySelector(selector);
+const bootScreen = $("#bootScreen");
+const authView = $("#authView");
+const appShell = $("#appShell");
+const playerView = $("#playerView");
+const gameFrame = $("#gameFrame");
+const authStatus = $("#authStatus");
+const authForm = $("#authForm");
+const rememberInput = $("#rememberAccount");
+const usernameInput = $("#username");
+const passwordInput = $("#password");
+
+const games = {
+  city: {
+    id: "city",
+    name: "MetroDrive",
+    subtitle: "City Simulator",
+    url: MAIN_ORIGIN + "/",
+    origin: MAIN_ORIGIN,
+    userLabel: "המשחק הראשון"
+  },
+  miami: {
+    id: "miami",
+    name: "MetroDrive: Miami",
+    subtitle: "Miami V2",
+    url: MIAMI_ORIGIN + "/",
+    origin: MIAMI_ORIGIN,
+    userLabel: "המשחק השני"
+  }
+};
+
+let supabase = null;
+let activeSession = null;
+let activeGame = null;
+let createMode = false;
+let deferredInstallPrompt = null;
+
+const rememberedChoice = (() => {
+  try { return localStorage.getItem("taxi-remember") !== "no"; }
+  catch { return true; }
+})();
+rememberInput.checked = rememberedChoice;
+try {
+  if (rememberedChoice) usernameInput.value = localStorage.getItem("metro-last-nickname") || "";
+} catch {}
+
+const authStorage = {
+  getItem(key) {
+    try { return localStorage.getItem(key) || sessionStorage.getItem(key) || null; }
+    catch { return null; }
+  },
+  setItem(key, value) {
+    try {
+      if (rememberInput.checked) {
+        localStorage.setItem(key, value);
+        sessionStorage.removeItem(key);
+      } else {
+        sessionStorage.setItem(key, value);
+        localStorage.removeItem(key);
+      }
+    } catch {}
+  },
+  removeItem(key) {
+    try {
+      localStorage.removeItem(key);
+      sessionStorage.removeItem(key);
+    } catch {}
+  }
+};
+
+function finishIntro() {
+  if (!bootScreen || bootScreen.classList.contains("is-done")) return;
+  bootScreen.classList.add("is-done");
+  window.setTimeout(() => { bootScreen.hidden = true; }, 480);
+}
+window.setTimeout(finishIntro, 1900);
+$("#skipIntro").addEventListener("click", finishIntro);
+
+function setAuthStatus(message, success) {
+  authStatus.textContent = message || "";
+  authStatus.classList.toggle("is-success", !!success);
+}
+
+function showAuth(message) {
+  authView.hidden = false;
+  appShell.hidden = true;
+  playerView.hidden = true;
+  if (message) setAuthStatus(message, false);
+}
+
+function profileName(session) {
+  const metadata = session && session.user && session.user.user_metadata;
+  const saved = (() => {
+    try { return localStorage.getItem("metro-last-nickname") || ""; } catch { return ""; }
+  })();
+  return String(metadata && (metadata.nickname || metadata.username) || saved || "השחקן שלי");
+}
+
+function updateAccount(session) {
+  const name = profileName(session);
+  const initial = (name.trim().charAt(0) || "G").toUpperCase();
+  $("#accountNameTop").textContent = name;
+  $("#profileName").textContent = name;
+  $("#avatarSmall").textContent = initial;
+  $("#profileAvatar").textContent = initial;
+}
+
+function showHub(session) {
+  activeSession = session;
+  authView.hidden = true;
+  appShell.hidden = false;
+  playerView.hidden = true;
+  updateAccount(session);
+  renderRoute("home");
+  setAuthStatus("", false);
+  const wantedGame = new URLSearchParams(location.search).get("game");
+  if (wantedGame === "city" || wantedGame === "miami") launchGame(wantedGame);
+}
+
+function applySession(session) {
+  activeSession = session || null;
+  if (session) showHub(session);
+  else {
+    closeGame();
+    showAuth("");
+  }
+}
+
+async function initializeAuth() {
+  try {
+    const module = await import(SUPABASE_JS);
+    const createClient = module.createClient;
+    supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: {
+        storage: authStorage,
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: false
+      }
+    });
+    supabase.auth.onAuthStateChange((event, session) => {
+      if (session) {
+        activeSession = session;
+        updateAccount(session);
+        if (authView.hidden) return;
+        showHub(session);
+      } else if (event === "SIGNED_OUT") {
+        activeSession = null;
+        closeGame();
+        showAuth("");
+      }
+    });
+    const { data, error } = await supabase.auth.getSession();
+    if (error) throw error;
+    if (data.session) showHub(data.session);
+    else showAuth("");
+  } catch (error) {
+    console.error("George Games account service unavailable.", error);
+    showAuth("לא הצלחנו להתחבר לשירות החשבונות. בדוק את החיבור לאינטרנט ונסה שוב.");
+  }
+}
+
+function setCreateMode(nextMode) {
+  createMode = !!nextMode;
+  $("#authHeading").textContent = createMode ? "יוצרים חשבון George Games" : "מתחברים לחשבון שלך";
+  $("#authSubtitle").textContent = createMode
+    ? "נבדוק קודם אם חשבון Taxi שלך כבר קיים. אם כן, נכניס אותך אליו; אם לא, ניצור חשבון חדש."
+    : "השתמש באותו שם משתמש וסיסמה שכבר יש לך במשחק הראשון.";
+  $("#authSubmit").innerHTML = createMode
+    ? "יצירת חשבון וכניסה <span aria-hidden=\"true\">←</span>"
+    : "כניסה ל־George Games <span aria-hidden=\"true\">←</span>";
+  $("#createAccount").textContent = createMode ? "כבר יש לי חשבון — כניסה" : "יצירת חשבון חדש";
+  usernameInput.autocomplete = createMode ? "username" : "username";
+  passwordInput.autocomplete = createMode ? "new-password" : "current-password";
+  passwordInput.value = "";
+  setAuthStatus("", false);
+}
+
+function validCredentials() {
+  const username = usernameInput.value.trim();
+  const password = passwordInput.value;
+  if (!/^[a-zA-Z0-9_-]{3,20}$/.test(username)) {
+    setAuthStatus("שם המשתמש צריך להכיל 3–20 אותיות באנגלית, מספרים, קו או קו תחתון.", false);
+    usernameInput.focus();
+    return null;
+  }
+  if (password.length < 8 || password.length > 72) {
+    setAuthStatus("הסיסמה צריכה להכיל לפחות 8 תווים.", false);
+    passwordInput.focus();
+    return null;
+  }
+  return { username, password };
+}
+
+async function authenticate(register) {
+  if (!supabase) {
+    setAuthStatus("שירות החשבונות עדיין נטען. נסה שוב בעוד רגע.", false);
+    return;
+  }
+  const credentials = validCredentials();
+  if (!credentials) return;
+  const { username, password } = credentials;
+  const email = username.toLowerCase() + "@accounts.taxicity.invalid";
+  rememberInput.checked = !!rememberInput.checked;
+  try {
+    localStorage.setItem("taxi-remember", rememberInput.checked ? "yes" : "no");
+    if (!rememberInput.checked) localStorage.removeItem("metro-last-nickname");
+  } catch {}
+  const submit = $("#authSubmit");
+  submit.disabled = true;
+  $("#createAccount").disabled = true;
+  setAuthStatus(register ? "בודקים את חשבון Taxi שלך…" : "מתחברים לחשבון Taxi שלך…", false);
+  try {
+    // Try the shared Taxi login first so an existing game account is reused.
+    let result = await supabase.auth.signInWithPassword({ email, password });
+    let session = !result.error ? result.data.session : null;
+    if (!session) {
+      if (!register) {
+        if (result.error && ![400, 401].includes(Number(result.error.status))) throw new Error("service");
+        throw new Error("credentials");
+      }
+      if (result.error && ![400, 401].includes(Number(result.error.status))) throw new Error("service");
+      const registration = await supabase.functions.invoke("taxi-register", {
+        body: { username, password }
+      });
+      if (registration.error || !registration.data || !registration.data.ok) {
+        console.warn("George Games account registration failed.", registration.error || registration.data?.error);
+        throw new Error("registration");
+      }
+      result = await supabase.auth.signInWithPassword({ email, password });
+      if (result.error || !result.data.session) throw new Error("registration-login");
+      session = result.data.session;
+    }
+    try {
+      if (rememberInput.checked) localStorage.setItem("metro-last-nickname", username);
+      else localStorage.removeItem("metro-last-nickname");
+    } catch {}
+    passwordInput.value = "";
+    showHub(session);
+  } catch (error) {
+    console.error("George Games sign-in failed.", error);
+    if (error.message === "credentials") {
+      setAuthStatus("שם המשתמש או הסיסמה אינם נכונים. אם זה החשבון שלך במשחק Taxi, בדוק את הסיסמה המקורית ונסה שוב.", false);
+    } else if (error.message === "service") {
+      setAuthStatus("לא הצלחנו להתחבר לשירות החשבונות. בדוק את החיבור ונסה שוב בעוד רגע.", false);
+    } else if (error.message === "registration-login") {
+      setAuthStatus("החשבון נוצר, אבל הכניסה לא הושלמה. נסה להיכנס עם אותם פרטים.", false);
+    } else {
+      setAuthStatus("לא הצלחנו ליצור חשבון חדש. אם כבר יש לך חשבון Taxi, חזור לכניסה והשתמש בשם המשתמש והסיסמה הקיימים.", false);
+    }
+  } finally {
+    submit.disabled = false;
+    $("#createAccount").disabled = false;
+  }
+}
+
+authForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  authenticate(createMode);
+});
+$("#createAccount").addEventListener("click", () => setCreateMode(!createMode));
+rememberInput.addEventListener("change", () => {
+  try { localStorage.setItem("taxi-remember", rememberInput.checked ? "yes" : "no"); } catch {}
+});
+
+function renderRoute(route) {
+  const validRoutes = ["home", "library", "store", "account"];
+  const nextRoute = validRoutes.includes(route) ? route : "home";
+  document.querySelectorAll(".page-view").forEach((page) => {
+    page.classList.toggle("is-visible", page.dataset.page === nextRoute);
+  });
+  document.querySelectorAll(".nav-item").forEach((item) => {
+    item.classList.toggle("is-active", item.dataset.route === nextRoute);
+  });
+  $("#noResults").hidden = true;
+  const sidebar = $("#sidebar");
+  if (sidebar) sidebar.classList.remove("is-mobile-open");
+  const mobileMenu = $("#mobileMenu");
+  if (mobileMenu) mobileMenu.setAttribute("aria-expanded", "false");
+  $("#mainContent").scrollTop = 0;
+  if (location.hash !== "#" + nextRoute) history.replaceState(null, "", "#" + nextRoute);
+}
+
+function launchGame(id) {
+  const game = games[id];
+  if (!game || !activeSession) {
+    showAuth("התחבר עם החשבון הקיים שלך כדי להיכנס למשחקים.");
+    return;
+  }
+  activeGame = game;
+  $("#playerTitle").textContent = game.name;
+  $("#playerSubtitle").textContent = game.subtitle;
+  gameFrame.title = "משחק: " + game.name;
+  playerView.hidden = false;
+  document.querySelectorAll(".page-view").forEach((page) => page.classList.remove("is-visible"));
+  $("#noResults").hidden = true;
+  gameFrame.src = game.url;
+  try {
+    localStorage.setItem("george-games-last-played", id);
+    localStorage.setItem("george-games-last-played-at", String(Date.now()));
+  } catch {}
+  document.body.classList.add("is-playing");
+}
+
+function closeGame() {
+  if (!playerView) return;
+  playerView.hidden = true;
+  if (gameFrame && gameFrame.src !== "about:blank") gameFrame.src = "about:blank";
+  activeGame = null;
+  document.body.classList.remove("is-playing");
+}
+
+$("#backToHub").addEventListener("click", () => {
+  closeGame();
+  renderRoute("home");
+});
+$("#playerFullscreen").addEventListener("click", async () => {
+  try {
+    if (playerView.requestFullscreen) await playerView.requestFullscreen();
+    else if (gameFrame.requestFullscreen) await gameFrame.requestFullscreen();
+  } catch {}
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !playerView.hidden && document.fullscreenElement !== playerView) {
+    closeGame();
+    renderRoute("home");
+  }
+  if (event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey && !appShell.hidden && playerView.hidden) {
+    event.preventDefault();
+    $("#gameSearch").focus();
+  }
+});
+
+document.addEventListener("click", (event) => {
+  const launch = event.target.closest("[data-launch]");
+  if (launch) {
+    launchGame(launch.dataset.launch);
+    return;
+  }
+  const route = event.target.closest("[data-route]");
+  if (route) {
+    event.preventDefault();
+    closeGame();
+    renderRoute(route.dataset.route);
+  }
+});
+
+$("#accountChip").addEventListener("click", () => {
+  closeGame();
+  renderRoute("account");
+});
+$("#settingsButton").addEventListener("click", () => {
+  closeGame();
+  renderRoute("account");
+});
+$("#signOutButton").addEventListener("click", async () => {
+  if (!supabase) return;
+  closeGame();
+  const { error } = await supabase.auth.signOut({ scope: "local" });
+  if (error) setAuthStatus("לא הצלחנו לצאת מהחשבון. נסה שוב.", false);
+});
+$("#gameSearch").addEventListener("input", () => {
+  const query = $("#gameSearch").value.trim().toLowerCase();
+  const cards = [...document.querySelectorAll("[data-game-card]")];
+  let found = false;
+  cards.forEach((card) => {
+    const match = !query || (card.dataset.search + " " + card.textContent).toLowerCase().includes(query);
+    card.hidden = !match;
+    if (match && card.closest(".page-view.is-visible")) found = true;
+  });
+  $("#noResults").hidden = !query || found;
+});
+window.addEventListener("message", (event) => {
+  if (!activeGame || activeGame.id !== "miami" || event.origin !== MIAMI_ORIGIN || event.source !== gameFrame.contentWindow) return;
+  if (!event.data || event.data.type !== "george-games:auth-request" || !activeSession) return;
+  const session = {
+    access_token: activeSession.access_token,
+    refresh_token: activeSession.refresh_token
+  };
+  event.source.postMessage({ type: "george-games:auth-session", session }, MIAMI_ORIGIN);
+});
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  $("#installApp").hidden = false;
+});
+$("#installApp").addEventListener("click", async () => {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice.catch(() => null);
+  deferredInstallPrompt = null;
+  $("#installApp").hidden = true;
+});
+
+initializeAuth();
+
