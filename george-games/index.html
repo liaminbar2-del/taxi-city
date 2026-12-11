@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://pzxupuryrjgbboldfrna.supabase.co">
   <link rel="stylesheet" href="./app.css?v=5">
   <link rel="stylesheet" href="./ps5-home.css?v=3">
-  <link rel="stylesheet" href="./ps4-store.css?v=6">
+  <link rel="stylesheet" href="./ps4-store.css?v=7">
   <title>George Games — מרכז המשחקים שלך</title>
 </head>
 <body>
@@ -176,15 +176,14 @@
             </button>
             <div class="ps4-store-account">
               <span class="ps4-store-player"><i></i><span>מחובר בתור</span><strong id="storePlayerName">השחקן שלי</strong></span>
-              <button class="ps4-toolbar-button" type="button" data-store-search aria-expanded="false" aria-controls="storeSearchPanel" aria-label="חיפוש בחנות"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg><span>חיפוש</span></button>
+              <label class="ps4-search-control">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+                <input id="storeSearchInput" type="search" placeholder="חיפוש משחקים" aria-label="חיפוש משחקים בחנות">
+              </label>
               <button class="ps4-toolbar-button ps4-cart-button" type="button" data-store-cart aria-label="פתיחת סל הקניות"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6"></path><circle cx="10" cy="20" r="1.2"></circle><circle cx="18" cy="20" r="1.2"></circle></svg><span>סל הקניות</span><b id="storeCartCount">0</b></button>
               <button class="ps4-account-avatar" type="button" data-route="account" aria-label="פתיחת הפרופיל"><span id="storePlayerInitial">G</span></button>
             </div>
-            <div class="ps4-search-panel" id="storeSearchPanel" hidden>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
-              <input id="storeSearchInput" type="search" placeholder="חיפוש משחקים בחנות" aria-label="חיפוש משחקים בחנות">
-              <button type="button" data-store-search-close aria-label="סגירת החיפוש">×</button>
-            </div>
+            
           </header>
 
           <div class="ps4-store-tabs-wrap">
@@ -225,7 +224,7 @@
                 <div class="ps4-store-heading">
                   <div>
                     <p class="ps4-store-breadcrumb"><span>חנות משחקים</span><i>›</i><strong id="ps4StoreBreadcrumb">מה חם</strong></p>
-                    <h1 id="ps4StorePageTitle">מה חדש</h1>
+                    <h1 id="ps4StorePageTitle">מה חם</h1>
                     <p>העולמות החדשים של George Games מחכים לכם.</p>
                   </div>
                   <span class="ps4-result-count" id="ps4StoreResultCount">2 משחקים</span>
@@ -259,7 +258,7 @@
 
                 <section class="ps4-store-listing" id="ps4StoreListing" aria-labelledby="ps4StoreListingTitle">
                   <div class="ps4-listing-heading">
-                    <div><span class="ps4-listing-kicker">האוסף של George Games</span><h2 id="ps4StoreListingTitle">משחקים מומלצים</h2></div>
+                    <div><span class="ps4-listing-kicker">האוסף של George Games</span><h2 id="ps4StoreListingTitle">הכי חמים בחנות</h2></div>
                     <button class="ps4-listing-sort" type="button" data-store-sort aria-label="שינוי סדר המשחקים">מיון <strong id="ps4StoreSortLabel">מומלצים</strong><i>⌄</i></button>
                   </div>
                   <div class="ps4-game-grid" id="ps4GameGrid">
@@ -327,6 +326,6 @@
         <div class="no-results" id="noResults" hidden><span>⌕</span><strong>לא מצאנו משחק בשם הזה</strong><p>אפשר לנסות מילת חיפוש אחרת.</p></div>
       </main>
     </div>
-  <script type="module" src="./app.js?v=6"></script>
+  <script type="module" src="./app.js?v=7"></script>
 </body>
 </html>
