@@ -185,6 +185,10 @@ function showHub(session) {
   updateAccount(session);
   const wantedGame = new URLSearchParams(location.search).get("game");
   renderRoute(wantedGame === "city" || wantedGame === "miami" ? "home" : "profile");
+  requestAnimationFrame(() => {
+    const initialControl = appShell.dataset.route === "profile" ? $("#existingProfileCard") : document.querySelector(".ps5-game-tile.is-active");
+    initialControl?.focus();
+  });
   const homeAccountName = $("#homeAccountName");
   if (homeAccountName) homeAccountName.textContent = profileName(session);
   $("#storePlayerName").textContent = profileName(session);
@@ -346,7 +350,7 @@ rememberInput.addEventListener("change", () => {
 });
 
 function renderRoute(route) {
-  const validRoutes = ["profile", "home", "library", "store", "account"];
+  const validRoutes = ["profile", "home", "media", "library", "store", "account"];
   const nextRoute = validRoutes.includes(route) ? route : "profile";
   appShell.dataset.route = nextRoute;
   const consoleTopbar = $(".console-topbar");
@@ -434,16 +438,121 @@ if (systemClock) {
   updateSystemClock();
   window.setInterval(updateSystemClock, 30000);
 }
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && !playerView.hidden && document.fullscreenElement !== playerView) {
+function visibleConsoleControls() {
+  return [...document.querySelectorAll("#appShell:not([hidden]) .page-view.is-visible button:not([disabled]), #appShell:not([hidden]) .page-view.is-visible a[href], #appShell:not([hidden]) .page-view.is-visible input:not([disabled])")]
+    .filter((element) => element.getClientRects().length > 0 && getComputedStyle(element).visibility !== "hidden");
+}
+
+function moveConsoleFocus(dx, dy) {
+  const controls = visibleConsoleControls();
+  if (!controls.length) return;
+  const active = document.activeElement;
+  if (!controls.includes(active)) {
+    const preferred = appShell.dataset.route === "profile"
+      ? $("#existingProfileCard")
+      : appShell.dataset.route === "home"
+        ? document.querySelector(".ps5-game-tile.is-active")
+        : controls[0];
+    (preferred || controls[0]).focus();
+    if (preferred && preferred.matches("[data-focus-game]")) focusGame(preferred.dataset.focusGame);
+    return;
+  }
+  const current = active.getBoundingClientRect();
+  const cx = current.left + current.width / 2;
+  const cy = current.top + current.height / 2;
+  let best = null;
+  let bestScore = Infinity;
+  for (const candidate of controls) {
+    if (candidate === active) continue;
+    const box = candidate.getBoundingClientRect();
+    const vx = box.left + box.width / 2 - cx;
+    const vy = box.top + box.height / 2 - cy;
+    const forward = vx * dx + vy * dy;
+    if (forward <= 4) continue;
+    const side = Math.abs(vx * dy - vy * dx);
+    const score = forward + side * 1.35;
+    if (score < bestScore) { best = candidate; bestScore = score; }
+  }
+  if (best) {
+    best.focus({ preventScroll: false });
+    if (best.matches("[data-focus-game]")) focusGame(best.dataset.focusGame);
+  }
+}
+
+function returnToConsoleHome() {
+  if (!playerView.hidden) {
+    if (document.fullscreenElement === playerView) document.exitFullscreen().catch(() => {});
     closeGame();
     renderRoute("home");
+    return;
   }
-  if (event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey && !appShell.hidden && playerView.hidden) {
+  if (!appShell.hidden && appShell.dataset.route !== "home" && appShell.dataset.route !== "profile") {
+    renderRoute("home");
+  }
+}
+
+document.addEventListener("keydown", (event) => {
+  const typing = event.target.closest("input, textarea, [contenteditable='true']");
+  if (event.key === "Escape") {
+    if (!playerView.hidden && document.fullscreenElement !== playerView) {
+      closeGame();
+      renderRoute("home");
+    } else if (playerView.hidden) {
+      returnToConsoleHome();
+    }
+  }
+  if (typing || appShell.hidden || !playerView.hidden) return;
+  const directions = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+  if (directions[event.key]) {
+    event.preventDefault();
+    moveConsoleFocus(...directions[event.key]);
+  } else if (event.key === "Enter" && document.activeElement === document.body) {
+    moveConsoleFocus(1, 0);
+  } else if (event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey) {
     event.preventDefault();
     $("#gameSearch").focus();
   }
 });
+
+let lastGamepadNavigation = 0;
+let previousGamepadButtons = new Set();
+function pollConsoleGamepad() {
+  if (!appShell.hidden && playerView.hidden && navigator.getGamepads) {
+    const gamepad = [...navigator.getGamepads()].find(Boolean);
+    if (gamepad) {
+      const now = performance.now();
+      const axisX = gamepad.axes[0] || 0;
+      const axisY = gamepad.axes[1] || 0;
+      if (now - lastGamepadNavigation > 210) {
+        if (axisX < -0.55 || gamepad.buttons[14]?.pressed) {
+          moveConsoleFocus(-1, 0); lastGamepadNavigation = now;
+        } else if (axisX > 0.55 || gamepad.buttons[15]?.pressed) {
+          moveConsoleFocus(1, 0); lastGamepadNavigation = now;
+        } else if (axisY < -0.55 || gamepad.buttons[12]?.pressed) {
+          moveConsoleFocus(0, -1); lastGamepadNavigation = now;
+        } else if (axisY > 0.55 || gamepad.buttons[13]?.pressed) {
+          moveConsoleFocus(0, 1); lastGamepadNavigation = now;
+        }
+      }
+      const pressed = new Set(gamepad.buttons.map((button, index) => button.pressed ? index : -1).filter((index) => index >= 0));
+      const justPressed = (index) => pressed.has(index) && !previousGamepadButtons.has(index);
+      if (justPressed(0)) {
+        let active = document.activeElement;
+        if (active === document.body) {
+          active = appShell.dataset.route === "profile" ? $("#existingProfileCard") : document.querySelector(".ps5-game-tile.is-active");
+          active?.focus();
+        }
+        if (active && active !== document.body && typeof active.click === "function") active.click();
+      }
+      if (justPressed(1)) returnToConsoleHome();
+      previousGamepadButtons = pressed;
+    } else {
+      previousGamepadButtons = new Set();
+    }
+  }
+  window.setTimeout(pollConsoleGamepad, 100);
+}
+window.setTimeout(pollConsoleGamepad, 100);
 
 function focusGame(id) {
   const tile = document.querySelector('[data-focus-game="' + id + '"]');
@@ -486,6 +595,9 @@ document.addEventListener("click", (event) => {
   const route = event.target.closest("[data-route]");
   if (route) {
     event.preventDefault();
+    if (appShell.dataset.route === "profile" && route.dataset.route === "home" && appShell.requestFullscreen && !document.fullscreenElement) {
+      appShell.requestFullscreen().catch(() => {});
+    }
     closeGame();
     renderRoute(route.dataset.route);
   }
@@ -518,12 +630,12 @@ function setStoreFilter(filter) {
   const valid = ["featured", "trending", "popular", "deals", "for-you", "games", "free", "available", "coming", "addons"];
   page.dataset.storeFilter = valid.includes(filter) ? filter : "featured";
   const titles = {
-    featured: ["מה חם", "הכי חמים בחנות"],
+    featured: ["חדש", "חדש בחנות"],
     trending: ["במגמה", "משחקים שעולים עכשיו"],
     popular: ["פופולריים", "המשחקים הפופולריים"],
     deals: ["מבצעים", "מבצעים בחנות"],
     "for-you": ["בשבילך", "נבחר עבורך"],
-    games: ["משחקים", "כל המשחקים בחנות"],
+    games: ["משחקים", "כל המשחקים"],
     free: ["משחקים חינמיים", "משחקים שאפשר להוריד בחינם"],
     available: ["זמין עכשיו", "אפשר לשחק ולהתקין"],
     coming: ["בקרוב", "המשחק הבא"],
