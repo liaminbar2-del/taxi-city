@@ -1,0 +1,272 @@
+/* George Games — PS5-inspired dashboard skin */
+:root{
+  color-scheme:dark;
+  --ps-bg:#061321;
+  --ps-bg-2:#0a1c2d;
+  --ps-panel:#102438;
+  --ps-panel-2:#152e45;
+  --ps-line:#ffffff20;
+  --ps-text:#f5f9ff;
+  --ps-muted:#b5c8d9;
+  --ps-blue:#1688e8;
+  --ps-blue-bright:#54b5ff;
+  --ps-shadow:0 22px 58px #0008;
+}
+html,body{min-height:100%;background:var(--ps-bg);color:var(--ps-text)}
+body{background:radial-gradient(ellipse at 52% -16%,#1a4265 0,transparent 46%),linear-gradient(180deg,#081a2a 0%,#061321 72%,#04101b 100%)}
+button,input{font:inherit}
+button{color:inherit}
+[hidden]{display:none!important}
+
+/* PS5-style sign-in/profile screen */
+.auth-view{min-height:100vh;background:#061321;color:var(--ps-text)}
+.auth-wallpaper{min-height:100vh;isolation:isolate;background:linear-gradient(180deg,#071827a8,#061321f2 75%),radial-gradient(ellipse at 50% 16%,#1e4c70 0,#0a1b2a 52%,#061321 100%)}
+.auth-background{opacity:.22;filter:blur(1px) saturate(.48) hue-rotate(7deg);mix-blend-mode:screen}
+.auth-wallpaper-tint{background:linear-gradient(180deg,#071a2b45 0%,#071725a8 58%,#061321 100%)}
+.auth-console-bar{min-height:76px;padding:0 clamp(20px,5vw,74px);border-bottom:1px solid #ffffff1a;background:#0613214d;backdrop-filter:blur(18px)}
+.auth-brand .brand-mark{width:38px;height:38px;border-radius:50%;box-shadow:0 0 24px #1688e844}
+.auth-brand .brand-copy strong{font-size:12px;letter-spacing:.11em}
+.auth-brand .brand-copy small{color:#9bb5ca;font-size:8px;letter-spacing:.2em}
+.auth-system-state{color:#c8d9e9;font-size:11px}
+.auth-online-dot{background:#55c5ff;box-shadow:0 0 12px #55baff}
+.auth-content{display:flex;justify-content:center;align-items:center;width:min(100%,1180px);min-height:calc(100vh - 134px);padding:42px 24px;direction:ltr}
+.auth-showcase{display:none!important}
+.auth-panel{direction:rtl;width:min(460px,100%);padding:34px 36px 28px;border:1px solid #ffffff22;border-radius:16px;background:linear-gradient(145deg,#142b40ed,#0b1b2bef);box-shadow:var(--ps-shadow);backdrop-filter:blur(24px)}
+.auth-panel-heading{margin-bottom:22px}
+.auth-panel-kicker{color:#8fcaff;font-size:9px;letter-spacing:.16em}
+.auth-panel-kicker span{color:#7290a8}
+.auth-panel-heading h2{color:#fff;font-size:28px;letter-spacing:-.04em}
+.auth-subtitle{color:#b6c9da;font-size:12px;line-height:1.7}
+.auth-existing-note{padding:11px 13px;border:1px solid #2e77aa;border-radius:7px;background:#0b3554;color:#dff2ff;font-size:11px}
+.auth-mode-switch{gap:0;padding:0;border:0;border-bottom:1px solid #ffffff25;border-radius:0;background:transparent}
+.auth-mode-tab{position:relative;min-height:42px;border:0;border-radius:0;color:#a8bbcd;font-size:11px}
+.auth-mode-tab.is-selected{border:0;background:transparent;color:#fff;box-shadow:none}
+.auth-mode-tab.is-selected:after{position:absolute;right:18%;bottom:-1px;left:18%;height:3px;border-radius:4px;background:var(--ps-blue-bright);content:""}
+#authForm{gap:9px}
+#authForm>label:not(.remember-row){margin-top:7px;color:#e7f1fa;font-size:11px}
+#authForm input[type="text"],#authForm input[type="password"]{height:48px;padding:0 14px;border:1px solid #52708a;border-radius:6px;background:#071725;color:#fff;font-size:13px}
+#authForm input:focus{border-color:#62bcff;box-shadow:0 0 0 3px #1688e833;outline:none}
+#authForm input::placeholder{color:#8ba2b7}
+.remember-row{margin:5px 0 8px;color:#c3d2e0;font-size:11px}
+.remember-row input{accent-color:#1688e8}
+.auth-submit{min-height:48px;border:0;border-radius:6px;background:#0878d1;color:#fff;font-size:12px;font-weight:800;box-shadow:0 7px 20px #0076d038}
+.auth-submit:hover{background:#1688e8}
+.form-status{color:#ffabb4}
+.form-status.is-success{color:#8ce8b0}
+.privacy-note{color:#9ab0c4;font-size:9px}
+.auth-shortcut-note{border-top-color:#ffffff1a;color:#b5c8d9}
+.auth-shortcut{border-color:#5482a4;color:#d9f0ff}
+.auth-console-footer{border-top:1px solid #ffffff17;background:#06132180;color:#9bb1c5;font-size:8px}
+.auth-console-footer i,.auth-console-footer b{color:#71c2ff;background:#71c2ff}
+
+/* Home chrome */
+.app-shell{min-height:100vh;background:transparent;color:var(--ps-text)}
+.console-topbar{position:sticky;z-index:40;top:0;display:grid;grid-template-columns:auto minmax(240px,1fr) minmax(170px,260px) auto;grid-template-areas:none;align-items:center;gap:clamp(16px,2.5vw,36px);min-height:76px;padding:0 clamp(20px,4.5vw,72px);border-bottom:1px solid #ffffff17;background:#061321dc;backdrop-filter:blur(22px)}
+.top-brand,.console-nav,.top-search,.top-actions{grid-area:auto}
+.top-brand .brand-mark{width:36px;height:36px;border-radius:50%;box-shadow:0 0 20px #1688e82b}
+.top-brand .brand-copy strong{font-size:11px;letter-spacing:.1em}
+.top-brand .brand-copy small{display:none}
+.console-nav{display:flex;align-self:stretch;justify-self:start;align-items:stretch;gap:24px;min-height:unset}
+.console-nav .nav-item{position:relative;display:flex;min-width:unset;height:100%;align-items:center;justify-content:center;gap:8px;padding:0 3px;border:0;border-radius:0;background:transparent;color:#c0d0de;font-size:13px;font-weight:600}
+.console-nav .nav-item svg{display:none}
+.console-nav .nav-item:hover{color:#fff;background:transparent}
+.console-nav .nav-item.is-active{background:transparent;color:#fff;box-shadow:none}
+.console-nav .nav-item.is-active:after{position:absolute;right:0;bottom:0;left:0;height:3px;border-radius:3px;background:#4ab2ff;content:""}
+.nav-count{display:none}
+.top-search{height:36px;padding:0 11px;border:1px solid #ffffff29;border-radius:18px;background:#ffffff0c}
+.top-search:focus-within{border-color:#4baeff;background:#ffffff12;box-shadow:0 0 0 3px #1688e81f}
+.top-search svg{width:16px;height:16px;color:#bdd0df}
+.top-search input{color:#fff;font-size:11px}
+.top-search input::placeholder{color:#9db0c1}
+.top-search kbd{display:none}
+.top-actions{gap:9px}
+.icon-button{width:36px;height:36px;border:1px solid transparent;border-radius:50%;background:transparent;color:#d8e6f2}
+.icon-button:hover{border-color:#ffffff20;background:#ffffff12}
+.account-chip{min-height:38px;padding:4px 9px;border:1px solid transparent;border-radius:22px;background:transparent;color:#e7f2fc;font-size:11px}
+.account-chip:hover{border-color:#ffffff25;background:#ffffff0c}
+.avatar{border:2px solid #59baff;background:linear-gradient(145deg,#1688e8,#174e7e);color:white}
+.main-content{width:min(1510px,100%);min-height:calc(100vh - 76px);margin:0 auto;padding:30px clamp(20px,4.5vw,72px) 56px}
+.page-view{color:var(--ps-text)}
+.page-view:not(.is-visible){display:none}
+.eyebrow{color:#9ab4c9;font-size:9px;font-weight:800;letter-spacing:.15em}
+.live-dot,.status-dot,.hero-kicker-dot{background:#56b8ff;box-shadow:0 0 10px #1688e878}
+.home-welcome{display:flex;align-items:end;justify-content:space-between;gap:18px;margin:0 0 15px}
+.home-welcome h1{margin:0;color:#fff;font-size:clamp(24px,3vw,36px);font-weight:650;letter-spacing:-.045em}
+.home-welcome-sub{margin:6px 0 0;color:#a9bfd1;font-size:12px}
+.collection-badge{border:1px solid #ffffff1c;border-radius:7px;background:#ffffff0b;color:#c0d3e3;font-size:10px}
+.collection-badge strong{color:#fff}
+.collection-glyph{background:#0c5790;color:#e7f6ff}
+
+/* The game row behaves like the PS5 home carousel */
+#homePage{display:flex;flex-direction:column}
+#homePage .home-welcome{order:0}
+#homePage .console-section{order:1;margin:0 0 24px}
+#homePage .hero-home{order:2}
+#homePage .feature-strip{order:3}
+#homePage .console-section .section-heading{display:none}
+#homePage .game-grid{display:flex;align-items:stretch;gap:14px;overflow-x:auto;overflow-y:hidden;padding:7px 3px 13px;scroll-snap-type:x mandatory;scrollbar-color:#365974 transparent;scrollbar-width:thin}
+#homePage .game-card{position:relative;display:flex;flex:0 0 clamp(158px,15vw,214px);flex-direction:column;overflow:hidden;padding:0;border:1px solid #ffffff20;border-radius:9px;background:#0c1e2d;box-shadow:0 9px 23px #0003;scroll-snap-align:start;transition:transform .22s,border-color .22s,box-shadow .22s}
+#homePage .game-card:first-child{border-color:#57b9ff;box-shadow:0 0 0 2px #1688e85c,0 12px 30px #0006;transform:translateY(-2px)}
+#homePage .game-card:hover{border-color:#70c4ff;box-shadow:0 0 0 2px #1688e84c,0 15px 30px #0007;transform:translateY(-3px)}
+#homePage .game-art-button{position:relative;display:block;width:100%;aspect-ratio:.78;overflow:hidden;padding:0;border:0;border-radius:0;background:#0c2438}
+#homePage .game-art-button img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .35s,filter .25s}
+#homePage .game-card:hover .game-art-button img{transform:scale(1.045);filter:brightness(1.08)}
+#homePage .game-card-body,#homePage .game-card-foot,#homePage .game-card>.game-install-action{display:none!important}
+#homePage .art-label{right:10px;bottom:10px;left:10px;display:flex;align-items:center;gap:7px;color:#fff;font-size:11px;text-shadow:0 2px 8px #000}
+#homePage .art-label i{font-size:8px;color:#d4e8f8;font-style:normal;letter-spacing:.1em}
+#homePage .play-overlay{background:#06132180;opacity:0}
+#homePage .game-card:hover .play-overlay{opacity:1}
+#homePage .play-overlay>span{display:grid;width:42px;height:42px;place-items:center;border:1px solid #ffffffa8;border-radius:50%;background:#0b6fbbd9;color:#fff}
+
+/* Selected-game hub backdrop */
+.hero.hero-home{position:relative;isolation:isolate;display:flex;align-items:center;min-height:clamp(340px,39vw,490px);overflow:hidden;padding:clamp(24px,5vw,68px);border:1px solid #ffffff24;border-radius:12px;background:#102a40;box-shadow:var(--ps-shadow)}
+.hero-home .hero-art{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 45%;filter:saturate(.8) brightness(.86);transform:scale(1.01)}
+.hero-home .hero-shade{position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#04111bdf 0%,#061622bf 44%,#06162224 100%),linear-gradient(0deg,#04111b9c,transparent 75%)}
+.hero-home .hero-copy{position:relative;right:auto;width:min(620px,68%);max-width:620px}
+.hero-home .hero-copy h2{margin:6px 0 14px;color:#fff;font-size:clamp(45px,7vw,82px);line-height:.98;letter-spacing:-.065em;text-shadow:0 3px 28px #0008}
+.hero-home .hero-copy h2 em{color:#d8edff;font-size:.5em;font-style:normal;font-weight:500;letter-spacing:-.035em}
+.hero-home .hero-copy>p:not(.eyebrow){max-width:490px;color:#d0deea;font-size:13px;line-height:1.75}
+.hero-home .eyebrow{color:#d4e9fa}
+.hero-separator{color:#64bdff}
+.hero-actions{gap:10px;margin-top:23px}
+.button{min-height:42px;border-radius:6px;font-size:11px;font-weight:800}
+.button-primary{border:1px solid #1688e8;background:#0b7dd0;color:#fff;box-shadow:0 8px 20px #0077d23d}
+.button-primary:hover{border-color:#68c2ff;background:#1688e8}
+.button-glass{border:1px solid #ffffff52;background:#ffffff18;color:#fff}
+.button-glass:hover{background:#ffffff28}
+.hero-meta{color:#c0d0dd;font-size:10px}
+.meta-pill{border:1px solid #ffffff28;border-radius:4px;background:#06132170;color:#e8f6ff}
+.meta-pill i{background:#5dd89a}
+.hero-index,.hero-side-mark{display:none}
+.feature-strip{margin-top:20px;border:1px solid #ffffff19;border-radius:8px;background:#0d2030;color:#e7f1f8}
+.feature-strip p{color:#afc3d3}
+.feature-icon{border:1px solid #287db4;border-radius:50%;background:#0a3e66;color:#d7f0ff}
+.feature-check{color:#62c79a}
+
+/* Store, library and profile retain the same deep-blue system */
+.library-page-header,.store-headline{display:flex;align-items:end;justify-content:space-between;gap:24px;margin:8px 0 28px}
+.library-page-header h1,.store-headline h1,.account-page-heading h1{margin:0;color:#fff;font-size:clamp(30px,4vw,48px);font-weight:650;letter-spacing:-.05em}
+.library-page-header p:not(.eyebrow),.store-headline>div>p:not(.eyebrow),.account-page-heading>p:not(.eyebrow){color:#b1c4d3;font-size:12px}
+.library-counter,.store-membership{border:1px solid #ffffff1c;border-radius:8px;background:#ffffff0a;color:#b8cad9}
+.library-counter strong,.store-membership>b{color:#fff}
+.library-counter span,.store-membership small{color:#9db5c8}
+.library-toolbar{border-bottom:1px solid #ffffff20}
+.filter-tab{border:0;border-bottom:3px solid #54b5ff;border-radius:0;background:transparent;color:#fff}
+.filter-tab b{color:#aac0d1}
+.sort-label{color:#8fa7bb}
+.sort-label strong{color:#c1d4e4}
+.game-grid.library-grid,.store-game-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,260px));gap:18px}
+.library-grid .game-card,.store-game-card{overflow:hidden;border:1px solid #ffffff20;border-radius:9px;background:#0b1d2c;box-shadow:0 12px 28px #0004}
+.game-art-button,.store-game-art{border-radius:0}
+.library-grid .game-art-button{aspect-ratio:.78}
+.library-grid .game-card-body,.store-game-copy{padding:14px 15px 10px}
+.game-card h3,.store-game-copy h3{color:#fff;font-size:15px}
+.game-card p,.store-game-copy p,.game-type,.store-game-type{color:#9fb5c7}
+.game-card-foot{border-top:1px solid #ffffff16;color:#b1c5d6}
+.game-install-action{display:flex;align-items:center;justify-content:center;min-height:39px;margin:0 14px 14px;border:1px solid #287eb7;border-radius:5px;background:#0a3a5c;color:#e4f5ff;font-size:10px;font-weight:800;text-decoration:none}
+.game-install-action:hover{border-color:#55b8ff;background:#0b5d91}
+.store-spotlight{min-height:440px;border:1px solid #ffffff24;border-radius:10px;background:#10263a;box-shadow:var(--ps-shadow)}
+.store-spotlight-art{filter:saturate(.78) brightness(.87)}
+.store-spotlight-shade{background:linear-gradient(90deg,#04111be8 0%,#061622c7 45%,#06162214 100%),linear-gradient(0deg,#04111b9c,transparent 70%)}
+.store-spotlight-copy h2{color:#fff;font-size:clamp(42px,6vw,70px)}
+.store-spotlight-copy h2 em{color:#a9d9ff;font-style:normal}
+.store-kicker,.store-franchise{color:#d8ecfb}
+.store-spotlight-description{color:#c2d3e0}
+.store-tags span{border:1px solid #ffffff2c;border-radius:4px;background:#06132166;color:#e2eff8}
+.store-spotlight-index,.store-spotlight-watermark{display:none}
+.store-section-heading h2{color:#fff}
+.store-section-heading .eyebrow{color:#9ab4c9}
+.store-account-strip{border:1px solid #ffffff1c;border-radius:8px;background:#0d2030;color:#eaf5fd}
+.store-account-strip p{color:#adbfce}
+.store-account-icon{background:#0a5788;color:#dff3ff}
+.account-page-heading{margin-bottom:22px}
+.account-profile-banner{overflow:hidden;border:1px solid #ffffff24;border-radius:10px;background:#0d2338;box-shadow:var(--ps-shadow)}
+.account-banner-art{filter:saturate(.72) brightness(.6)}
+.account-banner-shade{background:linear-gradient(90deg,#04111be0,#06162280),linear-gradient(0deg,#04111bc2,transparent)}
+.account-banner-brand{color:#e7f4ff}
+.account-banner-brand .collection-glyph{border:1px solid #ffffff50}
+.profile-card{border:1px solid #ffffff33;border-radius:9px;background:#071725dd;backdrop-filter:blur(18px)}
+.profile-avatar{border:2px solid #57baff;background:linear-gradient(145deg,#1688e8,#14466e);color:#fff}
+.profile-copy h2{color:#fff}
+.profile-copy p,.profile-copy small{color:#bbccda}
+.account-profile-banner #signOutButton{border:1px solid #ffffff45;background:#ffffff14;color:#fff}
+.account-profile-banner #signOutButton:hover{background:#ffffff25}
+.account-info-grid article{border:1px solid #ffffff1c;border-radius:8px;background:#0c2031}
+.account-info-grid p,.account-info-grid small{color:#a9bdcd}
+.account-info-grid strong{color:#fff}
+.info-icon{border:1px solid #2e78a9;border-radius:50%;background:#0a3552;color:#d4efff}
+.account-help{color:#9eb4c6}
+.text-link{color:#7bc7ff}
+.text-link:hover{color:#c4e8ff}
+
+/* Game screen, focus rings and responsive layouts */
+.player-view{background:#050e17}
+.player-toolbar{border-bottom:1px solid #ffffff20;background:#071725;color:#fff}
+.player-toolbar small{color:#a8bccd}
+.button-back{border:1px solid #ffffff29;background:#ffffff0c;color:#eaf5ff}
+.player-fullscreen{color:#fff}
+.nav-item:focus-visible,.button:focus-visible,.icon-button:focus-visible,.account-chip:focus-visible,.game-art-button:focus-visible,.round-play:focus-visible,.auth-mode-tab:focus-visible,.auth-submit:focus-visible,.text-link:focus-visible{outline:3px solid #65beff;outline-offset:3px}
+.no-results{color:#fff}
+.no-results p{color:#a7bdcf}
+.taxi2-release-notice{border:1px solid #3e9fda;background:#0a2c45;color:#e8f7ff}
+@media(max-width:1000px){
+ .console-topbar{grid-template-columns:auto 1fr auto;gap:17px}
+ .top-search{display:none}
+ .main-content{padding-inline:24px}
+}
+@media(max-width:760px){
+ .console-topbar{grid-template-columns:1fr auto;grid-template-areas:"brand actions" "nav nav";gap:5px;padding:9px 16px 0;min-height:101px}
+ .top-brand{grid-area:brand}
+ .console-nav{grid-area:nav;justify-self:stretch;justify-content:flex-start;gap:25px;min-height:39px}
+ .console-nav .nav-item{flex:0 0 auto;min-width:unset;height:39px;padding:0 2px;font-size:11px}
+ .top-actions{grid-area:actions}
+ .top-actions .icon-button:first-child{display:none}
+ .account-chip{width:auto;min-width:38px;justify-content:center;padding:4px}
+ .account-chip>span:nth-child(2),.account-chip>svg{display:none}
+ .main-content{min-height:calc(100vh - 101px);padding:23px 16px 40px}
+ .home-welcome{align-items:center;margin-bottom:13px}
+ .home-welcome h1{font-size:25px}
+ .collection-badge{padding:6px 9px;font-size:9px}
+ #homePage .game-grid{gap:11px}
+ #homePage .game-card{flex-basis:clamp(144px,42vw,190px)}
+ #homePage .hero-home{min-height:400px;padding:26px 21px}
+ #homePage .hero-home .hero-copy{width:100%;max-width:510px}
+ #homePage .hero-home .hero-shade{background:linear-gradient(90deg,#04111be8,#061622aa 75%,#06162276),linear-gradient(0deg,#04111b9c,transparent 75%)}
+ .hero-home .hero-copy h2{font-size:clamp(47px,12vw,66px)}
+ .hero-home .hero-copy>p:not(.eyebrow){font-size:11px}
+ .library-page-header,.store-headline{align-items:flex-start}
+ .library-counter{padding:9px}
+ .store-membership{display:none}
+ .store-spotlight{min-height:420px}
+ .store-spotlight-copy{padding:27px 22px}
+ .store-game-grid,.game-grid.library-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .game-card-body,.store-game-copy{padding:11px}
+ .game-card h3,.store-game-copy h3{font-size:13px}
+ .game-card-foot{font-size:9px}
+ .account-profile-banner{min-height:270px}
+ .account-profile-banner .profile-card{right:12px;left:12px;bottom:12px;gap:10px;min-height:84px;padding:11px}
+ .profile-avatar{width:52px;height:52px;font-size:20px}
+ .profile-copy h2{font-size:17px}
+ .profile-copy p{font-size:8px}
+ .auth-console-bar{min-height:64px;padding:0 17px}
+ .auth-content{min-height:calc(100vh - 116px);padding:25px 15px}
+ .auth-panel{padding:26px 22px 22px}
+ .auth-console-footer{padding:12px 17px}
+}
+@media(max-width:430px){
+ .home-welcome h1{font-size:22px}
+ .home-welcome-sub{font-size:10px}
+ .collection-badge{max-width:108px}
+ #homePage .hero-home{min-height:390px}
+ .hero-actions{gap:7px}
+ .hero-actions .button{min-height:40px;padding-inline:12px;font-size:10px}
+ .hero-meta{gap:7px;font-size:9px}
+ .library-page-header h1,.account-page-heading h1{font-size:32px}
+ .game-grid.library-grid,.store-game-grid{grid-template-columns:1fr 1fr}
+ .account-profile-banner .profile-card{flex-wrap:wrap}
+ .auth-panel{padding:23px 18px}
+ .auth-console-footer>span:last-child{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
