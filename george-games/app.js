@@ -230,20 +230,25 @@ async function initializeAuth() {
 
 function setCreateMode(nextMode) {
   createMode = !!nextMode;
-  $("#authHeading").textContent = createMode ? "יוצרים חשבון George Games" : "מתחברים לחשבון שלך";
+  const loginTab = $("#authModeLogin");
+  const createTab = $("#createAccount");
+  loginTab.classList.toggle("is-selected", !createMode);
+  loginTab.setAttribute("aria-selected", String(!createMode));
+  createTab.classList.toggle("is-selected", createMode);
+  createTab.setAttribute("aria-selected", String(createMode));
+  $("#authExistingNote").hidden = createMode;
+  $("#authHeading").textContent = createMode ? "יוצרים פרופיל George Games" : "ברוך הבא בחזרה";
   $("#authSubtitle").textContent = createMode
-    ? "נבדוק קודם אם חשבון Taxi שלך כבר קיים. אם כן, נכניס אותך אליו; אם לא, ניצור חשבון חדש."
-    : "השתמש באותו שם משתמש וסיסמה שכבר יש לך במשחק הראשון.";
+    ? "נבדוק אם חשבון Taxi שלך כבר קיים. אם כן, נתחבר אליו; אם לא, ניצור עבורך פרופיל חדש."
+    : "התחבר עם פרטי החשבון שכבר יש לך במשחק Taxi City 1.";
   $("#authSubmit").innerHTML = createMode
-    ? "יצירת חשבון וכניסה <span aria-hidden=\"true\">←</span>"
+    ? "יצירת פרופיל וכניסה <span aria-hidden=\"true\">←</span>"
     : "כניסה ל־George Games <span aria-hidden=\"true\">←</span>";
-  $("#createAccount").textContent = createMode ? "כבר יש לי חשבון — כניסה" : "יצירת חשבון חדש";
-  usernameInput.autocomplete = createMode ? "username" : "username";
+  usernameInput.autocomplete = "username";
   passwordInput.autocomplete = createMode ? "new-password" : "current-password";
   passwordInput.value = "";
   setAuthStatus("", false);
 }
-
 function validCredentials() {
   const username = usernameInput.value.trim();
   const password = passwordInput.value;
@@ -326,7 +331,8 @@ authForm.addEventListener("submit", (event) => {
   event.preventDefault();
   authenticate(createMode);
 });
-$("#createAccount").addEventListener("click", () => setCreateMode(!createMode));
+$("#authModeLogin").addEventListener("click", () => setCreateMode(false));
+$("#createAccount").addEventListener("click", () => setCreateMode(true));
 rememberInput.addEventListener("change", () => {
   try { localStorage.setItem("taxi-remember", rememberInput.checked ? "yes" : "no"); } catch {}
 });
