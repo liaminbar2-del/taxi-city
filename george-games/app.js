@@ -442,7 +442,7 @@ $("#signOutButton").addEventListener("click", async () => {
 });
 function activeStoreFilterMatches(card, filter) {
   if (!card.closest("#storePage")) return true;
-  if (filter === "games" || filter === "featured") return true;
+  if (filter === "deals" || filter === "addons") return false;
   if (filter === "available") return card.dataset.storeGame === "city";
   if (filter === "coming") return card.dataset.storeGame === "miami" && !card.classList.contains("ps4-feature-card");
   return true;
@@ -450,17 +450,34 @@ function activeStoreFilterMatches(card, filter) {
 function setStoreFilter(filter) {
   const page = $("#storePage");
   if (!page) return;
-  const valid = ["featured", "games", "available", "coming"];
+  const valid = ["featured", "trending", "popular", "deals", "for-you", "games", "free", "available", "coming", "addons"];
   page.dataset.storeFilter = valid.includes(filter) ? filter : "featured";
   const titles = {
-    featured: ["מה חדש", "משחקים מומלצים"],
+    featured: ["מה חם", "הכי חמים בחנות"],
+    trending: ["במגמה", "משחקים שעולים עכשיו"],
+    popular: ["פופולריים", "המשחקים הפופולריים"],
+    deals: ["מבצעים", "מבצעים בחנות"],
+    "for-you": ["בשבילך", "נבחר עבורך"],
     games: ["משחקים", "כל המשחקים בחנות"],
+    free: ["משחקים חינמיים", "משחקים שאפשר להוריד בחינם"],
     available: ["זמין עכשיו", "אפשר לשחק ולהתקין"],
-    coming: ["בקרוב", "המשחק הבא"]
+    coming: ["בקרוב", "המשחק הבא"],
+    addons: ["תוספות", "תוספות למשחקים"]
+  };
+  const empty = {
+    deals: ["אין מבצעים כרגע", "כרגע אין מבצעים פעילים בחנות."],
+    addons: ["אין תוספות כרגע", "עדיין לא נוספו תוספות למשחקים."]
   };
   const selected = titles[page.dataset.storeFilter];
   $("#ps4StorePageTitle").textContent = selected[0];
   $("#ps4StoreListingTitle").textContent = selected[1];
+  const isEmptySection = Object.hasOwn(empty, page.dataset.storeFilter);
+  $("#ps4StoreListing").hidden = isEmptySection;
+  $("#ps4StoreEmptyState").hidden = !isEmptySection;
+  if (isEmptySection) {
+    $("#ps4StoreEmptyTitle").textContent = empty[page.dataset.storeFilter][0];
+    $("#ps4StoreEmptyCopy").textContent = empty[page.dataset.storeFilter][1];
+  }
   document.querySelectorAll("[data-store-filter]").forEach((button) => {
     const active = button.dataset.storeFilter === page.dataset.storeFilter;
     button.classList.toggle("is-selected", active);
@@ -468,7 +485,10 @@ function setStoreFilter(filter) {
     if (button.getAttribute("role") === "tab") button.setAttribute("aria-selected", String(active));
   });
   const feature = $("#ps4StoreFeature");
-  if (feature) feature.hidden = !["featured", "available"].includes(page.dataset.storeFilter);
+  const featureAllowed = ["featured", "available", "for-you"].includes(page.dataset.storeFilter);
+  if (feature) feature.hidden = !featureAllowed;
+  if (page.dataset.storeFilter === "trending") setStoreSort(true);
+  else if (page.dataset.storeFilter === "popular" || page.dataset.storeFilter === "featured" || page.dataset.storeFilter === "for-you") setStoreSort(false);
   $("#gameSearch").dispatchEvent(new Event("input"));
 }
 $("#gameSearch").addEventListener("input", () => {
@@ -485,7 +505,7 @@ $("#gameSearch").addEventListener("input", () => {
   const feature = $("#ps4StoreFeature");
   if (feature && query) {
     const featureMatches = ((feature.dataset.search || "") + " " + feature.textContent).toLowerCase().includes(query);
-    const featureAllowed = ["featured", "available"].includes(filter);
+    const featureAllowed = ["featured", "available", "for-you"].includes(filter);
     feature.hidden = !featureMatches || !featureAllowed;
     if (!feature.hidden && feature.closest(".page-view.is-visible")) found = true;
   }
@@ -496,10 +516,10 @@ $("#gameSearch").addEventListener("input", () => {
   $("#noResults").hidden = !query || found;
 });
 let storeNewestFirst = false;
-function toggleStoreSort() {
+function setStoreSort(newestFirst) {
   const grid = $("#ps4GameGrid");
   if (!grid) return;
-  storeNewestFirst = !storeNewestFirst;
+  storeNewestFirst = !!newestFirst;
   const cards = [...grid.querySelectorAll(".ps4-game-card")];
   cards.sort((a, b) => {
     const order = { city: 0, miami: 1 };
@@ -509,11 +529,21 @@ function toggleStoreSort() {
   }).forEach((card) => grid.append(card));
   $("#ps4StoreSortLabel").textContent = storeNewestFirst ? "חדשים תחילה" : "מומלצים";
 }
+function toggleStoreSort() { setStoreSort(!storeNewestFirst); }
 document.addEventListener("click", (event) => {
   const filter = event.target.closest("[data-store-filter]");
   if (filter) {
     event.preventDefault();
     setStoreFilter(filter.dataset.storeFilter);
+    return;
+  }
+  if (event.target.closest("[data-store-cart]")) {
+    event.preventDefault();
+    $("#ps4CartDialog").hidden = false;
+    return;
+  }
+  if (event.target.closest("[data-store-cart-close]") || event.target.id === "ps4CartDialog") {
+    $("#ps4CartDialog").hidden = true;
     return;
   }
   if (event.target.closest("[data-store-sort]")) {

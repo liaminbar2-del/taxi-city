@@ -197,3 +197,32 @@
 .app-shell[data-route="store"] #storePage{display:block!important}
 .app-shell[data-route="home"] #homePage{display:flex!important}
 .app-shell[data-route="home"] #storePage{display:none!important}
+
+/* Use the store as a full-screen console app, without the George Games dashboard stacked above it. */
+.app-shell[data-route="store"] .console-topbar{display:none!important}
+.app-shell[data-route="store"] .main-content{min-height:100vh}
+.ps4-store.is-visible{min-height:100vh}
+.ps4-store-workspace{min-height:calc(100vh - 67px)}
+.ps4-store-sidebar{min-height:calc(100vh - 67px)}
+.ps4-store-brand{padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
+.ps4-store-brand:focus-visible{outline:2px solid #e5f9ff;outline-offset:4px}
+.ps4-empty-state{display:flex;min-height:280px;flex-direction:column;align-items:center;justify-content:center;padding:34px;text-align:center}
+.ps4-empty-state[hidden]{display:none!important}
+.ps4-empty-icon{display:grid;width:58px;height:58px;place-items:center;margin-bottom:14px;border:1px solid #a6d9ff78;border-radius:50%;background:#073c78;color:white;font-size:15px;font-weight:800;box-shadow:0 0 24px #57bfff22}
+.ps4-empty-state h2{margin:4px 0;color:#fff;font-size:22px}
+.ps4-empty-state>p:last-child{color:#b7d4ee;font-size:11px}
+.ps4-cart-overlay{position:fixed;z-index:100;inset:0;display:grid;place-items:center;padding:20px;background:#001833c9;backdrop-filter:blur(5px)}
+.ps4-cart-overlay[hidden]{display:none!important}
+.ps4-cart-dialog{position:relative;width:min(430px,100%);padding:30px;border:1px solid #a9d8ff81;background:linear-gradient(145deg,#075ba8,#04346f);box-shadow:0 20px 70px #00152ed1;color:white}
+.ps4-cart-close{position:absolute;top:11px;left:12px;width:30px;height:30px;border:1px solid #c7e7ff45;background:#ffffff0b;color:white;font-size:20px;cursor:pointer}
+.ps4-cart-dialog h2{margin:4px 0 20px;font-size:26px}
+.ps4-cart-empty{display:flex;flex-direction:column;align-items:center;gap:9px;padding:21px 12px;border-block:1px solid #c7e7ff35;text-align:center}
+.ps4-cart-empty>span{display:grid;width:46px;height:46px;place-items:center;border:1px solid #c7e7ff7d;border-radius:50%;color:#d8f2ff;font-size:18px}
+.ps4-cart-empty strong{font-size:14px}
+.ps4-cart-empty p{max-width:310px;margin:0;color:#c5dff5;font-size:10px;line-height:1.7}
+.ps4-cart-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+@media(max-width:700px){
+ .ps4-store-workspace{min-height:calc(100vh - 59px)}
+ .ps4-store-sidebar{min-height:0}
+ .ps4-side-nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
