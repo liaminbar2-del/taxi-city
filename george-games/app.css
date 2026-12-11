@@ -281,3 +281,12 @@ button:focus-visible,a:focus-visible,input:focus-visible { outline:3px solid #d5
   .auth-form-wrap { width:100%; }
 }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition-duration:.01ms!important; animation-duration:.01ms!important; animation-iteration-count:1!important; } .boot-monogram span { transform:none!important; } .boot-wordmark { opacity:1; transform:none; } .boot-rule { height:75px; } }
+
+.game-install-action{grid-column:1/-1;display:flex;align-items:center;justify-content:center;min-height:40px;margin:0 12px 12px;padding:0 14px;border:1px solid #76519a;border-radius:10px;background:linear-gradient(110deg,#23182f,#17121f);color:#eadcff;font-size:12px;font-weight:800;text-align:center;transition:background .18s,border-color .18s,opacity .18s}
+.game-install-action:hover{border-color:#c38aff;background:#a968ff22}
+.game-install-action[aria-disabled="true"]{border-style:dashed;color:#c9b6dc;opacity:.8;cursor:default}
+.game-card{grid-template-rows:minmax(165px,1fr) 45px auto}
+.taxi2-release-notice{position:fixed;z-index:150;inset-inline:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:fit-content;max-width:min(560px,calc(100% - 32px));margin-inline:auto;padding:13px 17px;border:1px solid #b985e6;border-radius:13px;background:#1c1328f5;color:#f8efff;box-shadow:0 12px 38px #0009;font-size:13px;line-height:1.55;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .2s,transform .2s}
+.taxi2-release-notice.is-visible{opacity:1;transform:translateY(0)}
+.game-install-action:focus-visible{outline:3px solid #d5b3ff;outline-offset:3px}
+@media(max-width:760px){.game-install-action{margin:0 9px 9px;min-height:38px;font-size:11px}}

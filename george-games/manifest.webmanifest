@@ -1,13 +1,18 @@
 {
   "name": "George Games",
   "short_name": "George Games",
-  "description": "מרכז המשחקים George Games עם שני משחקי MetroDrive",
-  "start_url": "/george-games/",
-  "scope": "/george-games/",
+  "description": "מרכז המשחקים George Games — Taxi City 1 ו־Taxi City 2.",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#0b0912",
   "theme_color": "#0b0912",
   "icons": [
-    {"src": "./icon.svg?v=2", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+    {
+      "src": "./icon.svg?v=3",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
   ]
 }
