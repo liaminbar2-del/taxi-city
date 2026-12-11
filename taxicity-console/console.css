@@ -338,3 +338,146 @@ a { color:inherit; }
   .account-menu { padding:20px; }
   .account-menu-heading h1 { font-size:22px; }
 }
+
+
+/* Final PS5-inspired finish: PlayStation black, white and blue, with a particle-portal startup. */
+:root {
+  --ps-bg:#071321;
+  --ps-panel:#0b1d2d;
+  --ps-white:#f6f8fa;
+  --ps-muted:#b9c7d3;
+  --ps-blue:#0070cc;
+  --ps-focus:#fff;
+}
+html,body { background:#06111d!important; }
+.app-shell { background:#071321!important; }
+.auth-view { background:linear-gradient(145deg,#071321 4%,#0c2740 55%,#06111d)!important; }
+.auth-wallpaper { background:radial-gradient(ellipse at 26% 38%,rgba(0,112,204,.18),transparent 42%),linear-gradient(145deg,#081827,#071321 62%,#030810)!important; }
+.auth-background { opacity:.13!important; filter:blur(10px) saturate(.55) brightness(.72)!important; }
+.auth-wallpaper-tint { background:linear-gradient(90deg,rgba(3,10,18,.83),rgba(4,13,22,.7) 53%,rgba(5,14,22,.45))!important; }
+.auth-console-bar { border-bottom-color:rgba(206,230,247,.13)!important; background:rgba(4,13,22,.76)!important; }
+.auth-system-state,.auth-overline { color:#d3e6f5!important; }
+.auth-online-dot { background:#43a8f5!important; box-shadow:0 0 12px rgba(34,147,233,.8)!important; }
+.auth-overline-mark { border-color:rgba(90,174,232,.65)!important; background:rgba(0,112,204,.25)!important; color:#e7f5ff!important; }
+.auth-showcase h1 em { color:#63b5f5!important; }
+.auth-existing-note { border-inline-start-color:#1686d2!important; background:rgba(0,112,204,.1)!important; }
+.auth-panel { border-color:rgba(156,203,235,.22)!important; background:rgba(5,16,28,.97)!important; }
+.auth-panel input:not([type=checkbox]):focus { border-color:#53a9eb!important; box-shadow:0 0 0 3px rgba(0,112,204,.24)!important; }
+.auth-submit,.button-primary { background:#eaf4fc!important; color:#0a1722!important; }
+.privacy-note span { color:#64b8f5!important; }
+.auth-shortcut-note kbd { border-color:rgba(198,222,240,.3)!important; color:#e5f1fa!important; }
+
+/* Boot: a short blue light-field animation inspired by the PS5 initial setup portal. */
+.boot-screen {
+  background:radial-gradient(ellipse at 50% 47%,rgba(15,87,137,.52) 0,rgba(9,38,62,.82) 27%,#03070c 72%)!important;
+  color:#fff!important;
+}
+.boot-screen::before {
+  inset:0; width:auto; height:auto; aspect-ratio:auto; border:0; border-radius:0;
+  background:
+    radial-gradient(circle at 12% 29%,rgba(214,243,255,.85) 0 1px,transparent 1.8px),
+    radial-gradient(circle at 19% 68%,rgba(83,183,241,.72) 0 1.2px,transparent 2px),
+    radial-gradient(circle at 29% 38%,rgba(223,245,255,.75) 0 1px,transparent 1.8px),
+    radial-gradient(circle at 38% 75%,rgba(67,160,220,.7) 0 1.2px,transparent 2px),
+    radial-gradient(circle at 62% 23%,rgba(231,249,255,.75) 0 1px,transparent 1.8px),
+    radial-gradient(circle at 73% 62%,rgba(82,184,246,.75) 0 1.2px,transparent 2px),
+    radial-gradient(circle at 86% 36%,rgba(205,237,255,.75) 0 1px,transparent 1.8px),
+    radial-gradient(ellipse at 50% 49%,rgba(14,120,191,.18),transparent 42%);
+  background-size:100% 100%;
+  animation:psLightField 8s ease-in-out infinite alternate;
+}
+.boot-screen::after {
+  inset:auto; top:50%; left:50%; width:min(42vw,500px); height:auto; aspect-ratio:1;
+  border:1px solid rgba(130,204,246,.2); border-radius:50%;
+  background:radial-gradient(circle,rgba(0,112,204,.16),rgba(0,65,110,.06) 48%,transparent 70%);
+  box-shadow:inset 0 0 72px rgba(0,112,204,.14),0 0 90px rgba(0,112,204,.17);
+  transform:translate(-50%,-50%);
+  animation:psPortal 3.6s ease-in-out infinite alternate;
+}
+.boot-lockup { position:relative; z-index:1; flex-direction:column; gap:16px; }
+.boot-symbols { position:relative; display:block; width:188px; height:112px; }
+.boot-symbols span {
+  position:absolute; display:grid; width:36px; height:36px; place-items:center;
+  color:#f4fbff; font:300 30px/1 Arial,sans-serif; text-shadow:0 0 18px rgba(118,206,255,.8);
+  opacity:0; animation:psSymbolIn .72s cubic-bezier(.2,.8,.2,1) forwards;
+}
+.boot-symbols span:nth-child(1) { top:0; left:calc(50% - 18px); color:#dff4ff; animation-delay:.1s; }
+.boot-symbols span:nth-child(2) { top:38px; right:2px; color:#8ed4ff; animation-delay:.24s; }
+.boot-symbols span:nth-child(3) { bottom:0; left:calc(50% - 18px); color:#fff; animation-delay:.38s; }
+.boot-symbols span:nth-child(4) { top:38px; left:2px; color:#b6e7ff; animation-delay:.52s; }
+.boot-rule {
+  width:96px; height:1px; margin:0; border:0;
+  background:linear-gradient(90deg,transparent,rgba(200,237,255,.9),transparent);
+  animation:psRuleReveal .55s .64s ease-out both;
+}
+.boot-wordmark {
+  display:flex; align-items:baseline; gap:12px; opacity:0; transform:translateY(8px);
+  color:#f7fbff; font:650 clamp(15px,2.3vw,21px)/1 Arial,"Segoe UI",sans-serif;
+  letter-spacing:.25em; animation:wordReveal .65s .83s cubic-bezier(.16,1,.3,1) forwards;
+}
+.boot-wordmark span:last-child { color:#86cbf5; font-size:1em; letter-spacing:.25em; }
+.boot-bottom { color:#d2e5f2!important; letter-spacing:.03em; }
+.boot-pulse { background:#78c8f7!important; box-shadow:0 0 15px #2c9de4!important; }
+.boot-skip { opacity:0; pointer-events:none; border-color:rgba(205,231,248,.32)!important; background:rgba(5,18,30,.55)!important; color:#e8f5ff!important; }
+.boot-skip:focus-visible { opacity:1; pointer-events:auto; }
+
+/* System profile picker and hub use the console's blue ambient light instead of purple branding. */
+.profile-select-page { background:#061321!important; }
+.profile-select-page:before {
+  background:
+    radial-gradient(circle at 14% 22%,rgba(214,241,255,.28) 0 1px,transparent 1.7px),
+    radial-gradient(circle at 82% 28%,rgba(118,199,243,.28) 0 1px,transparent 1.8px),
+    radial-gradient(circle at 69% 73%,rgba(218,243,255,.2) 0 1px,transparent 1.7px),
+    radial-gradient(ellipse at 51% 40%,rgba(0,112,204,.33),transparent 48%),
+    linear-gradient(180deg,#102a40 0%,#091a2a 46%,#06111d 100%)!important;
+  background-size:100% 100%!important;
+  animation:psProfileGlow 8s ease-in-out infinite alternate;
+}
+.profile-welcome-dot { background:#48b3f4!important; box-shadow:0 0 17px rgba(61,172,238,.8)!important; }
+.profile-picker-label { color:#d0dfeb!important; }
+.profile-choice-avatar { background:radial-gradient(circle at 33% 25%,#b9e6ff,#377aa7 60%,#123c59)!important; }
+.profile-confirm { border-color:#0070cc!important; background:#087ac6!important; color:#fff!important; }
+.profile-confirm:hover { background:#168cdb!important; }
+.pad-cross { border-color:rgba(255,255,255,.9)!important; background:rgba(255,255,255,.08); }
+.ps5-console-topbar {
+  background:linear-gradient(180deg,rgba(5,14,23,.92),rgba(5,14,23,.52))!important;
+}
+.ps5-search {
+  width:42px!important; flex:0 0 42px; gap:0!important; padding:0 12px!important;
+  border-color:transparent!important; background:transparent!important; transition:width .18s ease,background .18s ease,border-color .18s ease;
+}
+.ps5-search input {
+  width:0!important; min-width:0!important; padding:0!important; opacity:0; pointer-events:none;
+  transition:width .18s ease,opacity .14s ease;
+}
+.ps5-search:focus-within,.ps5-search:hover {
+  width:220px!important; flex-basis:220px; gap:9px!important; border-color:rgba(205,231,248,.24)!important;
+  background:rgba(255,255,255,.05)!important;
+}
+.ps5-search:focus-within input,.ps5-search:hover input {
+  width:100%!important; min-width:0!important; padding:0!important; opacity:1; pointer-events:auto;
+}
+.ps5-home-page,.ps5-home { background:radial-gradient(ellipse at 49% 0,rgba(17,66,100,.72),transparent 52%),linear-gradient(155deg,#0d263a,#071321 72%)!important; }
+.ps5-game-hub { background:linear-gradient(145deg,#16496b,#081825)!important; }
+.ps5-store-screen { background:radial-gradient(ellipse at 50% 0,rgba(20,87,130,.28),transparent 52%),#071321!important; }
+.store-systembar { background:rgba(6,18,30,.96)!important; }
+.store-bag-icon { background:#087ac6!important; }
+.store-tabs { border-bottom-color:rgba(185,217,240,.16)!important; }
+.ps5-game-tile.is-active,.ps5-game-tile:focus-visible,.ps5-app-tile:focus-visible {
+  outline:2px solid #fff!important; outline-offset:2px; box-shadow:0 0 22px rgba(0,112,204,.35)!important;
+}
+.account-menu { border-color:rgba(162,210,239,.22)!important; background:rgba(7,20,33,.98)!important; }
+:focus-visible { outline-color:#fff!important; box-shadow:0 0 0 4px rgba(0,112,204,.45)!important; }
+@keyframes psLightField { from { opacity:.55; transform:scale(1); } to { opacity:1; transform:scale(1.025); } }
+@keyframes psPortal { from { opacity:.65; scale:.94; } to { opacity:1; scale:1.04; } }
+@keyframes psSymbolIn { from { opacity:0; transform:scale(.62) translateY(8px); } to { opacity:1; transform:scale(1) translateY(0); } }
+@keyframes psRuleReveal { from { width:0; opacity:0; } to { width:96px; opacity:1; } }
+@keyframes psProfileGlow { from { filter:brightness(.92); } to { filter:brightness(1.08); } }
+@media (max-width:640px) {
+  .ps5-search:focus-within,.ps5-search:hover { width:min(190px,38vw)!important; flex-basis:min(190px,38vw); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .boot-screen::before,.boot-screen::after,.boot-symbols span,.boot-rule,.boot-wordmark,.profile-select-page:before {
+    animation-duration:.01ms!important; animation-iteration-count:1!important;
+  }
+}
