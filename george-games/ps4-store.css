@@ -191,3 +191,9 @@
 #storePage.is-visible,#libraryPage.is-visible,#accountPage.is-visible{display:block!important}
 .ps4-store-masthead{direction:ltr}
 .ps4-store-masthead-tools{direction:rtl}
+
+/* The app route is the source of truth when switching between the old home and new store screens. */
+.app-shell[data-route="store"] #homePage{display:none!important}
+.app-shell[data-route="store"] #storePage{display:block!important}
+.app-shell[data-route="home"] #homePage{display:flex!important}
+.app-shell[data-route="home"] #storePage{display:none!important}
