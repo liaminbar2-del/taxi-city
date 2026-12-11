@@ -10,7 +10,7 @@
 html, body { min-height:100%; background:#07101b!important; color:var(--tc-ink); }
 body { background:radial-gradient(ellipse at 48% -25%,#263c5b 0%,#101e31 42%,#07101b 85%) fixed!important; }
 .boot-screen { background:radial-gradient(ellipse at 50% 35%,#233b58 0%,#0a1422 68%,#050a11 100%)!important; }
-.boot-monogram { border-radius:50%!important; border:1px solid rgba(255,255,255,.45)!important; background:rgba(255,255,255,.06)!important; }
+.boot-monogram { direction:ltr; border-radius:50%!important; border:1px solid rgba(255,255,255,.45)!important; background:rgba(255,255,255,.06)!important; }
 .boot-wordmark span:first-child { letter-spacing:.18em; }
 .auth-view { background:#07101b!important; }
 .auth-wallpaper { min-height:100svh!important; background:radial-gradient(ellipse at 18% 45%,rgba(46,89,135,.35),transparent 42%),#07101b!important; }
@@ -156,3 +156,6 @@ body { background:radial-gradient(ellipse at 48% -25%,#263c5b 0%,#101e31 42%,#07
   .auth-panel { width:100%!important; padding:24px 20px!important; }
   .auth-console-footer { display:none!important; }
 }
+
+.app-shell[data-route="store"] .main-content { padding:0!important; }
+.app-shell[data-route="store"] #storePage.is-visible { width:100%; min-height:calc(100svh - 80px); margin:0; border-radius:0; }
