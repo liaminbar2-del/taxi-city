@@ -290,3 +290,112 @@ button:focus-visible,a:focus-visible,input:focus-visible { outline:3px solid #d5
 .taxi2-release-notice.is-visible{opacity:1;transform:translateY(0)}
 .game-install-action:focus-visible{outline:3px solid #d5b3ff;outline-offset:3px}
 @media(max-width:760px){.game-install-action{margin:0 9px 9px;min-height:38px;font-size:11px}}
+
+
+/* George Games storefront: editorial console layout in the purple brand palette. */
+.store-page{max-width:1390px;margin-inline:auto;padding-top:clamp(28px,4vw,54px)}
+.store-headline{display:flex;align-items:end;justify-content:space-between;gap:28px;margin:0 0 27px}
+.store-headline .eyebrow{display:flex;align-items:center;gap:9px;margin:0 0 12px;color:#c8b6db;font:800 10px Manrope,Heebo,sans-serif;letter-spacing:.14em}
+.store-headline h1{margin:0;color:#faf7ff;font-size:clamp(32px,4vw,51px);font-weight:900;letter-spacing:-.055em;line-height:1.05}
+.store-headline h1 em{color:#c49aff;font-style:normal}
+.store-lede{margin:10px 0 0;color:#aaa2b5;font-size:13px;line-height:1.65}
+.store-membership{display:flex;align-items:center;gap:11px;min-width:252px;padding:12px 15px;border:1px solid #493956;border-radius:13px;background:linear-gradient(130deg,#21172c,#15111c);box-shadow:0 9px 30px #0002}
+.store-membership-mark{display:grid;place-items:center;width:38px;height:38px;border:1px solid #b77aff70;border-radius:11px;background:linear-gradient(145deg,#a968ff38,#652da624);color:#ead8ff;font:900 12px Manrope,sans-serif;letter-spacing:-1px}
+.store-membership>span:nth-child(2){display:grid;gap:3px}
+.store-membership strong{color:#f2eafa;font-size:11px}
+.store-membership small{color:#a59aaf;font-size:9px}
+.store-membership>b{margin-inline-start:auto;color:#cfb0f5;font:900 21px Manrope,sans-serif}
+.store-spotlight{position:relative;isolation:isolate;min-height:clamp(390px,39vw,510px);overflow:hidden;border:1px solid #624b77;border-radius:23px;background:#130e1c;box-shadow:0 22px 66px #0006}
+.store-spotlight[hidden],.store-game-card[hidden]{display:none!important}
+.store-spotlight-art{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 58%;transform:scale(1.015)}
+.store-spotlight-shade{position:absolute;z-index:-1;inset:0;background:linear-gradient(270deg,#100b18 0%,#100b18f0 22%,#100b18bd 42%,#100b1848 68%,#100b1810 100%),linear-gradient(0deg,#0b0814be 0%,transparent 43%);pointer-events:none}
+.store-spotlight-copy{position:relative;z-index:1;width:min(53%,630px);padding:clamp(34px,5.1vw,70px) clamp(28px,5vw,70px) 76px}
+.store-kicker{display:flex;align-items:center;gap:9px;margin:0 0 30px;color:#e6d8f7;font-size:11px;font-weight:800;letter-spacing:.04em}
+.store-kicker i{width:3px;height:3px;border-radius:50%;background:#a792b8}
+.store-live-dot{width:7px;height:7px;border-radius:50%;background:#b686ff;box-shadow:0 0 14px #bc83ff}
+.store-franchise{margin:0 0 8px;color:#d2b3f6;font:800 9px Manrope,Heebo,sans-serif;letter-spacing:.19em}
+.store-spotlight-copy h2{margin:0;color:#fff;font-size:clamp(52px,7.2vw,91px);font-weight:950;letter-spacing:-.075em;line-height:.93;text-shadow:0 4px 23px #05040b80}
+.store-spotlight-copy h2 em{color:#d5b2ff;font-style:normal}
+.store-spotlight-description{max-width:450px;margin:16px 0 0;color:#e0d9e8;font-size:14px;line-height:1.75}
+.store-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:18px}
+.store-tags span{padding:6px 10px;border:1px solid #ffffff29;border-radius:20px;background:#0807106e;color:#eee6f4;font-size:10px;font-weight:700;backdrop-filter:blur(8px)}
+.store-spotlight-actions{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin-top:22px}
+.store-spotlight-actions .button{min-height:43px;padding-inline:17px;font-size:12px}
+.store-spotlight .spotlight-install{display:inline-flex;align-items:center;justify-content:center;width:auto;min-height:43px;margin:0;padding:0 16px;border:1px solid #d7bdffad;border-radius:10px;background:#f7efff;color:#251432;font-size:12px;font-weight:850;text-decoration:none;transition:transform .18s,background .18s}
+.store-spotlight .spotlight-install:hover{transform:translateY(-1px);background:#fff}
+.store-spotlight .spotlight-install[aria-disabled="true"]{border-style:dashed;background:#271e32;color:#d4c7e3;opacity:.84}
+.store-spotlight-status{position:absolute;right:clamp(28px,5vw,70px);bottom:20px;left:clamp(28px,5vw,70px);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0;border:0;color:#ded4e9;font-size:9px}
+.store-spotlight-status>span:first-child{display:inline-flex;align-items:center;gap:8px}
+.store-spotlight-status>span:last-child{color:#bcaecb;font:800 8px Manrope,sans-serif;letter-spacing:.14em}
+.store-spotlight-index{position:absolute;z-index:1;left:27px;bottom:25px;display:grid;gap:2px;color:#fff;text-align:left;text-shadow:0 3px 12px #0008}
+.store-spotlight-index span{font:800 8px Manrope,sans-serif;letter-spacing:.17em}
+.store-spotlight-index strong{font:900 42px/.95 Manrope,sans-serif}
+.store-spotlight-index small{color:#d5b2ff;font:800 8px Manrope,sans-serif;letter-spacing:.16em}
+.store-spotlight-watermark{position:absolute;z-index:0;top:16px;left:25px;color:#fff1;font:950 clamp(74px,10vw,132px)/1 Manrope,sans-serif;letter-spacing:-.16em;transform:rotate(-9deg);pointer-events:none}
+.store-collection{margin-top:38px}
+.store-section-heading{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:16px}
+.store-section-heading .eyebrow{margin:0 0 5px;color:#a997b7;font-size:10px;font-weight:800;letter-spacing:.1em}
+.store-section-heading h2{margin:0;color:#f6f1fb;font-size:clamp(21px,2.6vw,29px);font-weight:900;letter-spacing:-.035em}
+.store-section-heading .text-link{padding:8px 0;font-size:11px}
+.store-game-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
+.store-game-card{display:flex;min-width:0;flex-direction:column;overflow:hidden;border:1px solid #382e43;border-radius:16px;background:linear-gradient(155deg,#1b1622,#121019);box-shadow:0 10px 30px #0002;transition:transform .2s,border-color .2s,box-shadow .2s}
+.store-game-card:hover{transform:translateY(-3px);border-color:#875db0;box-shadow:0 18px 38px #0005}
+.store-game-art{position:relative;display:block;width:100%;aspect-ratio:16/8.4;overflow:hidden;padding:0;border:0;border-radius:0;background:#171020;text-align:start}
+.store-game-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .45s cubic-bezier(.2,.8,.2,1),filter .25s}
+.store-game-art::after{position:absolute;inset:0;content:"";background:linear-gradient(0deg,#080710c9,transparent 60%),linear-gradient(90deg,#08071037,transparent 65%)}
+.store-game-art:hover img,.store-game-art:focus-visible img{transform:scale(1.045);filter:saturate(1.08)}
+.store-card-number{position:absolute;z-index:1;right:18px;bottom:15px;display:grid;gap:3px;color:#fff;font:900 28px/1 Manrope,sans-serif;text-shadow:0 3px 12px #0009}
+.store-card-number i{color:#eddcff;font:800 8px Manrope,sans-serif;letter-spacing:.17em;font-style:normal}
+.store-card-play{position:absolute;z-index:2;top:50%;left:50%;display:grid;place-items:center;width:45px;height:45px;padding-inline-start:3px;border:1px solid #ffffffa8;border-radius:50%;background:#a968ffe3;color:#fff;opacity:0;transform:translate(-50%,-44%);transition:opacity .18s,transform .18s}
+.store-game-art:hover .store-card-play,.store-game-art:focus-visible .store-card-play{opacity:1;transform:translate(-50%,-50%)}
+.store-game-copy{padding:16px 18px 12px}
+.store-game-type{display:block;margin-bottom:6px;color:#c49bea;font-size:10px;font-weight:800}
+.store-game-copy h3{margin:0;color:#f7f3fa;font-size:19px;font-weight:900;letter-spacing:-.025em}
+.store-game-copy h3 em{color:#d2b5ef;font-size:14px;font-style:normal}
+.store-game-copy p{margin:4px 0 0;color:#a79eae;font-size:10px}
+.store-game-status{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:37px;margin:0 17px;padding:0;border-top:1px solid #ffffff10;color:#aaa1b0;font-size:9px}
+.store-game-status>span:first-child{display:inline-flex;align-items:center;gap:7px}
+.store-game-card .game-install-action{display:flex;align-items:center;justify-content:center;min-height:42px;margin:0 13px 13px;padding:0 13px;border:1px solid #704f8b;border-radius:10px;background:linear-gradient(105deg,#2a1d37,#1a1422);color:#f1e6fb;font-size:11px;font-weight:850;text-align:center;text-decoration:none;transition:border-color .18s,background .18s}
+.store-game-card .game-install-action:hover{border-color:#c38aff;background:#a968ff25}
+.store-game-card .game-install-action[aria-disabled="true"]{border-style:dashed;color:#d5c6e3;opacity:.85}
+.store-account-strip{display:flex;align-items:center;gap:12px;margin-top:24px;padding:15px 17px;border:1px solid #403249;border-radius:13px;background:linear-gradient(100deg,#21172b,#15111b)}
+.store-account-icon{display:grid;place-items:center;width:34px;height:34px;flex:none;border:1px solid #ac75e965;border-radius:10px;background:#a968ff20;color:#dec4ff;font-size:15px}
+.store-account-strip>div{min-width:0}
+.store-account-strip strong{color:#eee5f7;font-size:11px}
+.store-account-strip p{margin:3px 0 0;color:#aaa0b3;font-size:10px}
+.store-account-strip>.text-link{margin-inline-start:auto;white-space:nowrap;font-size:10px}
+.store-spotlight button:focus-visible,.store-spotlight a:focus-visible,.store-game-card button:focus-visible,.store-game-card a:focus-visible{outline:3px solid #dfc2ff;outline-offset:3px}
+@media(max-width:850px){
+ .store-headline{align-items:flex-start}
+ .store-membership{min-width:215px}
+ .store-spotlight{min-height:430px}
+ .store-spotlight-copy{width:min(62%,610px)}
+}
+@media(max-width:650px){
+ .store-page{padding-top:24px}
+ .store-headline{display:block;margin-bottom:18px}
+ .store-headline h1{font-size:34px}
+ .store-membership{width:100%;margin-top:17px}
+ .store-spotlight{min-height:500px;border-radius:17px}
+ .store-spotlight-art{object-position:58% center}
+ .store-spotlight-shade{background:linear-gradient(270deg,#100b18f2 0%,#100b18db 36%,#100b1880 75%,#100b1850 100%),linear-gradient(0deg,#0b0814e6 0%,#0b081425 72%)}
+ .store-spotlight-copy{width:100%;padding:35px 23px 90px}
+ .store-kicker{margin-bottom:26px}
+ .store-spotlight-copy h2{font-size:58px}
+ .store-spotlight-description{font-size:12px}
+ .store-spotlight-actions{gap:8px}
+ .store-spotlight-actions .button,.store-spotlight .spotlight-install{min-height:41px;padding-inline:12px;font-size:10px}
+ .store-spotlight-status{right:23px;bottom:16px;left:23px}
+ .store-spotlight-status>span:last-child{font-size:7px}
+ .store-spotlight-index{left:16px;bottom:20px;opacity:.55}
+ .store-spotlight-index strong{font-size:30px}
+ .store-spotlight-watermark{top:auto;bottom:38px;left:16px;font-size:70px}
+ .store-collection{margin-top:30px}
+ .store-game-grid{grid-template-columns:1fr;gap:13px}
+ .store-game-art{aspect-ratio:16/8.5}
+ .store-account-strip{align-items:flex-start;flex-wrap:wrap}
+ .store-account-strip>.text-link{margin-inline-start:46px}
+}
+@media(prefers-reduced-motion:reduce){
+ .store-game-card,.store-game-art img,.store-card-play,.store-spotlight .spotlight-install{transition:none}
+}
