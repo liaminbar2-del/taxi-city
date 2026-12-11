@@ -89,19 +89,19 @@
         <section class="page-view is-visible" id="homePage" data-page="home">
           <div class="home-welcome"><div><p class="eyebrow"><span class="live-dot"></span> ברוך הבא ל־GEORGE GAMES</p><h1>המשחקים שלך. המקום שלך.</h1></div><span class="collection-badge"><span class="collection-glyph">GG</span> אוסף המשחקים שלך</span></div>
           <section class="hero hero-home" aria-label="המשחק המומלץ">
-            <img class="hero-art" src="./cover-miami.svg" alt="" aria-hidden="true">
+            <img class="hero-art" src="./cover-city.svg" alt="" aria-hidden="true">
             <div class="hero-shade"></div>
             <div class="hero-copy">
-              <p class="eyebrow"><span class="hero-kicker-dot"></span> המשחק הנבחר שלך <span class="hero-separator">·</span> TAXI 2</p>
-              <h2>Taxi City<br><em>2 · Miami</em></h2>
-              <p>גלה את מיאמי, שמור על ההתקדמות שלך והמשך לנסוע עם אותו חשבון Taxi.</p>
+              <p class="eyebrow"><span class="hero-kicker-dot"></span> המשחק הנבחר שלך <span class="hero-separator">·</span> TAXI 1</p>
+              <h2>Taxi City<br><em>1 · MetroDrive</em></h2>
+              <p>חזור למטרודרייב והמשך לשחק עם אותו חשבון Taxi וההתקדמות שלך.</p>
               <div class="hero-actions">
-                <button class="button button-primary" data-launch="miami"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"></path></svg> המשך לשחק</button>
+                <button class="button button-primary" data-launch="city"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"></path></svg> המשך לשחק</button>
                 <button class="button button-glass" data-route="library">פתיחת הספרייה</button>
               </div>
               <div class="hero-meta"><span class="meta-pill"><i></i> זמין עכשיו</span><span>החשבון והשמירות שלך נשמרים</span></div>
             </div>
-            <div class="hero-index"><span>GEORGE GAMES</span><strong>02</strong><small>MIAMI</small></div>
+            <div class="hero-index"><span>GEORGE GAMES</span><strong>01</strong><small>METRODRIVE</small></div>
             <div class="hero-side-mark" aria-hidden="true">GG</div>
           </section>
 
@@ -141,22 +141,64 @@
           </div>
         </section>
 
-        <section class="page-view" id="storePage" data-page="store">
-          <div class="page-title"><div><p class="eyebrow">GEORGE GAMES STORE</p><h1>חנות המשחקים</h1><p>האוסף שלך במקום אחד. Taxi City 1 זמין עכשיו. Taxi City 2 ייפתח ב־1 בינואר 2027.</p></div><span class="store-mark">GG<span>+</span></span></div>
-          <div class="store-banner"><div><p class="eyebrow">האוסף של George Games</p><h2>העיר הבאה מחכה לך.</h2><p>בחר משחק ועבור ישר אל הכביש.</p></div><div class="banner-orbit" aria-hidden="true"><span>GG</span></div></div>
-          <div class="section-heading compact"><div><p class="eyebrow">באוסף שלך</p><h2>משחקים זמינים</h2></div></div>
-          <div class="game-grid library-grid">
-            <article class="game-card" data-game-card data-search="metrodrive city simulator city taxi game 1">
-              <button class="game-art-button" data-launch="city" aria-label="פתיחת Taxi City 1 City Simulator"><img src="./cover-city.svg" alt=""><span class="play-overlay"><span>▶</span></span><span class="art-label">01 <i>METRODRIVE</i></span></button>
-              <div class="game-card-body"><div><span class="game-type">חינם · משחק נהיגה</span><h3>Taxi City 1</h3><p>City Simulator</p></div><button class="round-play" data-launch="city" aria-label="לשחק ב־Taxi City 1">▶</button></div>
-              <div class="game-card-foot"><span><i class="status-dot"></i> בספרייה שלך</span><span>פתח משחק</span></div>
-            </article>
-            <article class="game-card" data-game-card data-search="metrodrive miami miami city simulator game 2">
-              <button class="game-art-button art-miami" data-launch="miami" aria-label="פתיחת Taxi City 2"><img src="./cover-miami.svg" alt=""><span class="play-overlay"><span>▶</span></span><span class="art-label">02 <i>MIAMI TERRAIN</i></span></button>
-              <div class="game-card-body"><div><span class="game-type">חינם · משחק נהיגה</span><h3>Taxi City 2 · Miami</h3><p>Miami V2</p></div><button class="round-play" data-launch="miami" aria-label="לשחק ב־Taxi City 2">▶</button></div>
-              <div class="game-card-foot"><span><i class="status-dot"></i> בספרייה שלך</span><span>פתח משחק</span></div>
-            </article>
+        <section class="page-view store-page" id="storePage" data-page="store">
+          <div class="store-headline">
+            <div>
+              <p class="eyebrow"><span class="live-dot"></span> GEORGE GAMES · STORE</p>
+              <h1>כל המשחקים שלך.<br><em>עולם אחד חדש.</em></h1>
+              <p class="store-lede">מצא את המשחק שלך, התקן אותו, וחזור בדיוק למקום שבו עצרת.</p>
+            </div>
+            <div class="store-membership"><span class="store-membership-mark">GG</span><span><strong>אוסף המשחקים שלך</strong><small>חשבון אחד · כל ההתקדמות שלך</small></span><b>02</b></div>
           </div>
+
+          <article class="store-spotlight" data-game-card data-search="metrodrive city simulator city taxi game 1">
+            <img class="store-spotlight-art" src="./cover-city.svg" alt="" aria-hidden="true">
+            <div class="store-spotlight-shade"></div>
+            <div class="store-spotlight-copy">
+              <p class="store-kicker"><span class="store-live-dot"></span> זמין עכשיו <i></i> המשחק הנבחר</p>
+              <p class="store-franchise">METRODRIVE · CITY SIMULATOR</p>
+              <h2>Taxi City <em>1</em></h2>
+              <p class="store-spotlight-description">העיר מחכה. חזור למטרודרייב, קח את ההגה והמשך עם החשבון והשמירה שלך מהמשחק הראשון.</p>
+              <div class="store-tags"><span>משחק נהיגה</span><span>חינם</span><span>התקנה מיידית</span></div>
+              <div class="store-spotlight-actions">
+                <button class="button button-primary" data-launch="city"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"></path></svg> שחק עכשיו</button>
+                <a class="game-install-action spotlight-install" data-game-install="city" target="_blank" rel="noopener">↓ התקן את Taxi City 1</a>
+                <button class="button button-glass" data-route="library">לפרטים בספרייה</button>
+              </div>
+              <div class="store-spotlight-status game-card-foot"><span><i class="status-dot"></i> מוכן להתקנה ולמשחק</span><span>GEORGE GAMES ORIGINALS</span></div>
+            </div>
+            <div class="store-spotlight-index"><span>GEORGE GAMES</span><strong>01</strong><small>METRODRIVE</small></div>
+            <div class="store-spotlight-watermark" aria-hidden="true">GG</div>
+          </article>
+
+          <section class="store-collection" aria-labelledby="storeCollectionTitle">
+            <div class="store-section-heading">
+              <div><p class="eyebrow">האוסף שלך</p><h2 id="storeCollectionTitle">משחקים שאספת</h2></div>
+              <button class="text-link" data-route="library">לכל הספרייה <span>←</span></button>
+            </div>
+            <div class="store-game-grid">
+              <article class="store-game-card" data-game-card data-search="metrodrive city simulator city taxi game 1">
+                <button class="store-game-art" data-launch="city" aria-label="פתיחת Taxi City 1">
+                  <img src="./cover-city.svg" alt="">
+                  <span class="store-card-number">01 <i>METRODRIVE</i></span>
+                  <span class="store-card-play">▶</span>
+                </button>
+                <div class="store-game-copy"><span class="store-game-type">משחק נהיגה · עיר</span><h3>Taxi City 1</h3><p>MetroDrive · City Simulator</p></div>
+                <div class="game-card-foot store-game-status"><span><i class="status-dot"></i> זמין עכשיו</span><span>באוסף שלך</span></div>
+              </article>
+              <article class="store-game-card store-game-card-locked" data-game-card data-search="metrodrive miami miami city simulator game 2">
+                <button class="store-game-art art-miami" data-launch="miami" aria-label="פתיחת Taxi City 2">
+                  <img src="./cover-miami.svg" alt="">
+                  <span class="store-card-number">02 <i>MIAMI</i></span>
+                  <span class="store-card-play">▶</span>
+                </button>
+                <div class="store-game-copy"><span class="store-game-type">משחק נהיגה · מיאמי</span><h3>Taxi City 2 <em>· Miami</em></h3><p>MetroDrive · Miami V2</p></div>
+                <div class="game-card-foot store-game-status"><span><i class="status-dot"></i> השקה ב־1 בינואר 2027</span><span>בקרוב</span></div>
+              </article>
+            </div>
+          </section>
+
+          <div class="store-account-strip"><span class="store-account-icon">✓</span><div><strong>חשבון אחד לשני המשחקים</strong><p>התקדמות Taxi City שלך נשארת מחוברת לחשבון הקיים.</p></div><button class="text-link" data-route="account">לחשבון שלי <span>←</span></button></div>
         </section>
 
         <section class="page-view" id="accountPage" data-page="account">
