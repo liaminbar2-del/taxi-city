@@ -44,6 +44,7 @@ a { color:inherit; }
 .app-shell { position:relative; width:100vw; height:100svh; overflow:hidden; background:var(--ps-bg)!important; color:var(--ps-white)!important; }
 .app-shell[hidden] { display:none!important; }
 .app-shell:fullscreen { width:100vw; height:100svh; background:var(--ps-bg); }
+.console-topbar.ps5-console-topbar[hidden] { display:none!important; }
 .console-topbar.ps5-console-topbar { position:relative!important; z-index:20; display:flex!important; width:100%; height:82px!important; align-items:center!important; gap:clamp(24px,4vw,70px)!important; padding:0 var(--ps-gutter)!important; border:0!important; background:linear-gradient(180deg,rgba(10,14,23,.98),rgba(10,14,23,.78))!important; box-shadow:none!important; direction:ltr; }
 .ps5-home-tabs { display:flex!important; height:100%!important; flex:0 0 auto; align-items:stretch!important; gap:31px!important; }
 .ps5-home-tabs .nav-item { position:relative!important; display:flex!important; min-width:70px; align-items:center!important; justify-content:center!important; padding:0 3px!important; border:0!important; border-radius:0!important; background:transparent!important; color:#b5bfce!important; font-size:16px!important; font-weight:500!important; direction:rtl; cursor:pointer; }
