@@ -9,7 +9,7 @@
   <link rel="icon" href="./icon.svg?v=3" type="image/svg+xml">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://pzxupuryrjgbboldfrna.supabase.co">
-  <link rel="stylesheet" href="./app.css?v=4">
+  <link rel="stylesheet" href="./app.css?v=5">
   <title>George Games — מרכז המשחקים שלך</title>
 </head>
 <body>
@@ -24,54 +24,75 @@
   </div>
 
   <main class="auth-view" id="authView" hidden>
-    <section class="auth-art">
-      <a class="brand brand-large" href="./" aria-label="George Games">
-        <span class="brand-mark"><img src="./icon.svg" alt=""></span>
-        <span class="brand-copy"><strong>GEORGE GAMES</strong><small>כל העולמות שלך. בית אחד.</small></span>
-      </a>
-      <div class="auth-art-copy">
-        <p class="eyebrow"><span class="live-dot"></span> חשבון אחד · שני משחקים</p>
-        <h1>ההרפתקה שלך<br><em>ממשיכה מכאן.</em></h1>
-        <p>התחבר עם החשבון שכבר יצרת ב־Taxi City 1. השמירות וההתקדמות שלך נשארות משויכות אליו.</p>
+    <div class="auth-wallpaper">
+      <img class="auth-background" src="./cover-miami.svg" alt="" aria-hidden="true">
+      <div class="auth-wallpaper-tint"></div>
+      <header class="auth-console-bar">
+        <a class="brand auth-brand" href="./" aria-label="George Games">
+          <span class="brand-mark"><img src="./icon.svg" alt=""></span>
+          <span class="brand-copy"><strong>GEORGE GAMES</strong><small>YOUR GAME WORLD</small></span>
+        </a>
+        <div class="auth-system-state"><span class="auth-online-dot"></span> חשבון המשחק שלך</div>
+      </header>
+      <div class="auth-content">
+        <section class="auth-showcase" aria-label="ברוכים הבאים ל־George Games">
+          <div class="auth-showcase-copy">
+            <p class="auth-overline"><span class="auth-overline-mark">GG</span> GEORGE GAMES NETWORK</p>
+            <h1>המשחקים שלך.<br><em>במרכז אחד.</em></h1>
+            <p>התחבר עם החשבון הקיים שלך מ־Taxi City 1. השמירות וההתקדמות ממשיכות איתך בין המשחקים.</p>
+          </div>
+          <div class="auth-preview-row" aria-label="המשחקים באוסף">
+            <div class="auth-game-preview is-current">
+              <img src="./cover-city.svg" alt="">
+              <span class="auth-preview-number">01</span>
+              <span class="auth-preview-copy"><strong>Taxi City 1</strong><small>METRODRIVE · זמין עכשיו</small></span>
+            </div>
+            <div class="auth-game-preview">
+              <img src="./cover-miami.svg" alt="">
+              <span class="auth-preview-number">02</span>
+              <span class="auth-preview-copy"><strong>Taxi City 2</strong><small>MIAMI · בקרוב</small></span>
+            </div>
+          </div>
+          <div class="auth-showcase-footer"><span>כל העולמות שלך. חשבון אחד.</span><span>01 <i></i> 02</span></div>
+        </section>
+        <section class="auth-panel" aria-label="כניסה או יצירת חשבון">
+          <div class="auth-panel-heading">
+            <p class="auth-panel-kicker">GEORGE ID <span>·</span> ACCOUNT</p>
+            <h2 id="authHeading">ברוך הבא בחזרה</h2>
+            <p class="auth-subtitle" id="authSubtitle">התחבר עם פרטי החשבון שכבר יש לך במשחק Taxi City 1.</p>
+          </div>
+          <p class="auth-existing-note" id="authExistingNote">יש לך חשבון Taxi קיים? התחבר כאן עם אותו שם משתמש וסיסמה.</p>
+          <div class="auth-mode-switch" role="tablist" aria-label="בחירת פעולה">
+            <button class="auth-mode-tab is-selected" id="authModeLogin" type="button" role="tab" aria-selected="true" aria-controls="authForm">כניסה</button>
+            <button class="auth-mode-tab" id="createAccount" type="button" role="tab" aria-selected="false" aria-controls="authForm">יצירת פרופיל</button>
+          </div>
+          <form id="authForm" novalidate>
+            <label for="username">שם משתמש</label>
+            <input id="username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="20" required placeholder="3–20 תווים באנגלית">
+            <label for="password">סיסמה</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" minlength="8" maxlength="72" required placeholder="לפחות 8 תווים">
+            <label class="remember-row"><input id="rememberAccount" type="checkbox" checked><span>זכור אותי במכשיר הזה</span></label>
+            <button class="button button-primary button-wide auth-submit" id="authSubmit" type="submit">כניסה ל־George Games <span aria-hidden="true">←</span></button>
+            <p class="form-status" id="authStatus" role="status" aria-live="polite"></p>
+          </form>
+          <p class="privacy-note"><span aria-hidden="true">◆</span> פרטי הכניסה נבדקים מול שירות החשבונות המאובטח.</p>
+          <div class="auth-shortcut-note"><span class="auth-shortcut">GG</span><span>מתחברים פעם אחת. ממשיכים לשחק.</span></div>
+        </section>
       </div>
-      <div class="auth-arc arc-one"></div><div class="auth-arc arc-two"></div>
-      <div class="auth-art-footer"><span>METRODRIVE COLLECTION</span><span>01 — 02</span></div>
-    </section>
-    <section class="auth-panel">
-      <div class="auth-mobile-brand brand">
-        <span class="brand-mark"><img src="./icon.svg" alt=""></span>
-        <span class="brand-copy"><strong>GEORGE GAMES</strong><small>כל העולמות שלך. בית אחד.</small></span>
-      </div>
-      <div class="auth-form-wrap">
-        <p class="eyebrow">ברוכים הבאים חזרה</p>
-        <h2 id="authHeading">מתחברים לחשבון שלך</h2>
-        <p class="auth-subtitle" id="authSubtitle">השתמש באותו שם משתמש וסיסמה שכבר יש לך במשחק הראשון.</p>
-        <p class="auth-existing-note">יש לך חשבון Taxi מהמשחק הראשון? התחבר כאן עם אותו שם משתמש וסיסמה — אין צורך ליצור חשבון נוסף.</p>
-        <form id="authForm" novalidate>
-          <label for="username">שם משתמש</label>
-          <input id="username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="20" required placeholder="3–20 תווים באנגלית">
-          <label for="password">סיסמה</label>
-          <input id="password" name="password" type="password" autocomplete="current-password" minlength="8" maxlength="72" required placeholder="לפחות 8 תווים">
-          <label class="remember-row"><input id="rememberAccount" type="checkbox" checked><span>לזכור אותי במכשיר הזה</span></label>
-          <button class="button button-primary button-wide" id="authSubmit" type="submit">כניסה ל־George Games <span aria-hidden="true">←</span></button>
-          <button class="button button-quiet button-wide" id="createAccount" type="button">יצירת חשבון חדש</button>
-          <p class="form-status" id="authStatus" role="status" aria-live="polite"></p>
-        </form>
-        <p class="privacy-note"><span aria-hidden="true">◆</span> הסיסמה נשלחת ישירות לשירות החשבונות המאובטח. George Games לא שומרת אותה.</p>
-      </div>
-    </section>
+      <footer class="auth-console-footer"><span>GEORGE GAMES <i></i> PLAYER NETWORK</span><span>PLAY <b>·</b> EXPLORE <b>·</b> COLLECT</span></footer>
+    </div>
   </main>
 
       <div class="app-shell" id="appShell" hidden>
       <header class="console-topbar">
         <a class="brand top-brand" href="#home" data-route="home" aria-label="George Games — בית">
           <span class="brand-mark"><img src="./icon.svg" alt=""></span>
-          <span class="brand-copy"><strong>GEORGE GAMES</strong><small>GAME LIBRARY</small></span>
+          <span class="brand-copy"><strong>GEORGE GAMES</strong><small>PLAYER NETWORK</small></span>
         </a>
         <nav class="console-nav" aria-label="ניווט ראשי">
           <button class="nav-item is-active" data-route="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h7v7H4zM13 5.5h7v7h-7zM4 14.5h7v5H4zM13 14.5h7v5h-7z"></path></svg><span>בית</span></button>
           <button class="nav-item" data-route="store"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l-1 12H5L4 8Z"></path><path d="M8 9V6a4 4 0 0 1 8 0v3"></path></svg><span>חנות</span></button>
-          <button class="nav-item" data-route="library"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M8 4v16m4-12h5m-5 4h5"></path></svg><span>הספרייה שלי</span><b class="nav-count">2</b></button>
+          <button class="nav-item" data-route="library"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M8 4v16m4-12h5m-5 4h5"></path></svg><span>המשחקים שלי</span><b class="nav-count">2</b></button>
         </nav>
         <div class="top-search">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
@@ -81,52 +102,56 @@
         <div class="top-actions">
           <button class="icon-button" id="installApp" type="button" aria-label="התקנת האפליקציה" title="התקנת האפליקציה" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3"></path></svg></button>
           <button class="icon-button" id="settingsButton" type="button" aria-label="חשבון והגדרות" title="חשבון והגדרות"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"></path><path d="m19.4 13.5 1.3 1-1.3 2.3-1.6-.5a7.7 7.7 0 0 1-1.7 1l-.3 1.7h-2.7l-.4-1.7a7.7 7.7 0 0 1-1.7-1l-1.6.5-1.3-2.3 1.3-1a7 7 0 0 1 0-2l-1.3-1 1.3-2.3 1.6.5a7.7 7.7 0 0 1 1.7-1l.4-1.7h2.7l.3 1.7a7.7 7.7 0 0 1 1.7 1l1.6-.5 1.3 2.3-1.3 1a7 7 0 0 1 0 2Z" transform="translate(-1.2 -1.6)"></path></svg></button>
-          <button class="account-chip" id="accountChip" type="button" aria-label="פתיחת החשבון"><span class="avatar" id="avatarSmall">G</span><span id="accountNameTop">החשבון שלי</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg></button>
+          <button class="account-chip" id="accountChip" type="button" aria-label="פתיחת הפרופיל"><span class="avatar" id="avatarSmall">G</span><span id="accountNameTop">הפרופיל שלי</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg></button>
         </div>
       </header>
 
       <main class="main-content" id="mainContent">
         <section class="page-view is-visible" id="homePage" data-page="home">
-          <div class="home-welcome"><div><p class="eyebrow"><span class="live-dot"></span> ברוך הבא ל־GEORGE GAMES</p><h1>המשחקים שלך. המקום שלך.</h1></div><span class="collection-badge"><span class="collection-glyph">GG</span> אוסף המשחקים שלך</span></div>
+          <div class="home-welcome">
+            <div><p class="eyebrow"><span class="live-dot"></span> GEORGE GAMES · הבית שלך</p><h1>ברוכים הבאים ל־George Games</h1><p class="home-welcome-sub">המשחקים שלך מחכים לך.</p></div>
+            <span class="collection-badge"><span class="collection-glyph">GG</span> <span>האוסף שלך<strong>02 משחקים</strong></span></span>
+          </div>
           <section class="hero hero-home" aria-label="המשחק המומלץ">
             <img class="hero-art" src="./cover-city.svg" alt="" aria-hidden="true">
             <div class="hero-shade"></div>
             <div class="hero-copy">
-              <p class="eyebrow"><span class="hero-kicker-dot"></span> המשחק הנבחר שלך <span class="hero-separator">·</span> TAXI 1</p>
+              <p class="eyebrow"><span class="hero-kicker-dot"></span> מומלץ עבורך <span class="hero-separator">·</span> TAXI CITY 1</p>
               <h2>Taxi City<br><em>1 · MetroDrive</em></h2>
               <p>חזור למטרודרייב והמשך לשחק עם אותו חשבון Taxi וההתקדמות שלך.</p>
               <div class="hero-actions">
-                <button class="button button-primary" data-launch="city"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"></path></svg> המשך לשחק</button>
-                <button class="button button-glass" data-route="library">פתיחת הספרייה</button>
+                <button class="button button-primary" data-launch="city"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"></path></svg> שחק עכשיו</button>
+                <button class="button button-glass" data-route="store">לפתיחת החנות</button>
               </div>
               <div class="hero-meta"><span class="meta-pill"><i></i> זמין עכשיו</span><span>החשבון והשמירות שלך נשמרים</span></div>
             </div>
             <div class="hero-index"><span>GEORGE GAMES</span><strong>01</strong><small>METRODRIVE</small></div>
             <div class="hero-side-mark" aria-hidden="true">GG</div>
           </section>
-
           <section class="console-section">
-            <div class="section-heading"><div><p class="eyebrow">המשך לשחק</p><h2>המשחקים האחרונים שלך</h2></div><button class="text-link" data-route="library">לספרייה שלי <span>←</span></button></div>
+            <div class="section-heading"><div><p class="eyebrow">האוסף שלך</p><h2>המשחקים שלך</h2></div><button class="text-link" data-route="library">לכל המשחקים <span>←</span></button></div>
             <div class="game-grid" id="homeGameGrid">
               <article class="game-card" data-game-card data-search="metrodrive city simulator city taxi game 1">
                 <button class="game-art-button" data-launch="city" aria-label="פתיחת Taxi City 1 City Simulator"><img src="./cover-city.svg" alt=""><span class="play-overlay"><span>▶</span></span><span class="art-label">01 <i>METRODRIVE</i></span></button>
-                <div class="game-card-body"><div><span class="game-type">משחק נהיגה · עיר</span><h3>Taxi City 1</h3><p>Taxi City 1</p></div><button class="round-play" data-launch="city" aria-label="לשחק ב־Taxi City 1">▶</button></div>
-                <div class="game-card-foot"><span><i class="status-dot"></i> מוכן למשחק</span><span>המשחק הראשון</span></div>
+                <div class="game-card-body"><div><span class="game-type">משחק נהיגה · עיר</span><h3>Taxi City 1</h3><p>MetroDrive · City Simulator</p></div><button class="round-play" data-launch="city" aria-label="לשחק ב־Taxi City 1">▶</button></div>
+                <div class="game-card-foot"><span><i class="status-dot"></i> זמין עכשיו</span><span>המשחק הראשון</span></div>
               </article>
               <article class="game-card" data-game-card data-search="metrodrive miami miami city simulator game 2">
-                <button class="game-art-button art-miami" data-launch="miami" aria-label="פתיחת Taxi City 2"><img src="./cover-miami.svg" alt=""><span class="play-overlay"><span>▶</span></span><span class="art-label">02 <i>MIAMI TERRAIN</i></span></button>
-                <div class="game-card-body"><div><span class="game-type">משחק נהיגה · מיאמי</span><h3>Taxi City 2 · Miami</h3><p>Taxi City 2</p></div><button class="round-play" data-launch="miami" aria-label="לשחק ב־Taxi City 2">▶</button></div>
-                <div class="game-card-foot"><span><i class="status-dot"></i> מוכן למשחק</span><span>המשחק השני</span></div>
+                <button class="game-art-button art-miami" data-launch="miami" aria-label="פתיחת Taxi City 2"><img src="./cover-miami.svg" alt=""><span class="play-overlay"><span>▶</span></span><span class="art-label">02 <i>MIAMI</i></span></button>
+                <div class="game-card-body"><div><span class="game-type">משחק נהיגה · מיאמי</span><h3>Taxi City 2 · Miami</h3><p>Miami V2</p></div><button class="round-play" data-launch="miami" aria-label="לשחק ב־Taxi City 2">▶</button></div>
+                <div class="game-card-foot"><span><i class="status-dot"></i> יוצא ב־1 בינואר 2027</span><span>המשחק השני</span></div>
               </article>
             </div>
           </section>
-
-          <div class="feature-strip"><span class="feature-icon">GG</span><div><strong>חשבון אחד. שני משחקי Taxi City.</strong><p>התחבר עם החשבון שכבר יצרת במשחק הראשון והשתמש באותה שמירה.</p></div><span class="feature-check">✓</span></div>
+          <div class="feature-strip"><span class="feature-icon">GG</span><div><strong>חשבון אחד. שני משחקי Taxi City.</strong><p>התקדמות המשחקים מחוברת לחשבון Taxi שלך.</p></div><span class="feature-check">✓</span></div>
         </section>
 
-        <section class="page-view" id="libraryPage" data-page="library">
-          <div class="page-title"><div><p class="eyebrow">האוסף שלך</p><h1>הספרייה שלי</h1><p>כל המשחקים שלך, מוכנים לדרך.</p></div><span class="library-count">02 <small>משחקים</small></span></div>
-          <div class="library-toolbar"><div class="filter-tabs"><button class="filter-tab is-selected">כל המשחקים <b>2</b></button><button class="filter-tab" disabled>מותקנים</button><button class="filter-tab" disabled>מועדפים</button></div><span class="sort-label">מוצגים לפי <strong>המשחקים שלך</strong></span></div>
+        <section class="page-view library-page" id="libraryPage" data-page="library">
+          <div class="library-page-header">
+            <div><p class="eyebrow"><span class="live-dot"></span> GEORGE GAMES · COLLECTION</p><h1>המשחקים שלך</h1><p>כל המשחקים שלך במקום אחד.</p></div>
+            <div class="library-counter"><strong>02</strong><span>משחקים באוסף</span></div>
+          </div>
+          <div class="library-toolbar"><div class="filter-tabs"><button class="filter-tab is-selected" aria-current="true">כל המשחקים <b>2</b></button></div><span class="sort-label">GEORGE ID <strong>· האוסף שלך</strong></span></div>
           <div class="game-grid library-grid">
             <article class="game-card" data-game-card data-search="metrodrive city simulator city taxi game 1">
               <button class="game-art-button" data-launch="city" aria-label="פתיחת Taxi City 1 City Simulator"><img src="./cover-city.svg" alt=""><span class="play-overlay"><span>▶</span></span><span class="art-label">01 <i>METRODRIVE</i></span></button>
@@ -134,7 +159,7 @@
               <div class="game-card-foot"><span><i class="status-dot"></i> בספרייה שלך</span><span>פתח משחק</span></div>
             </article>
             <article class="game-card" data-game-card data-search="metrodrive miami miami city simulator game 2">
-              <button class="game-art-button art-miami" data-launch="miami" aria-label="פתיחת Taxi City 2"><img src="./cover-miami.svg" alt=""><span class="play-overlay"><span>▶</span></span><span class="art-label">02 <i>MIAMI TERRAIN</i></span></button>
+              <button class="game-art-button art-miami" data-launch="miami" aria-label="פתיחת Taxi City 2"><img src="./cover-miami.svg" alt=""><span class="play-overlay"><span>▶</span></span><span class="art-label">02 <i>MIAMI</i></span></button>
               <div class="game-card-body"><div><span class="game-type">משחק נהיגה · מיאמי</span><h3>Taxi City 2 · Miami</h3><p>Miami V2</p></div><button class="round-play" data-launch="miami" aria-label="לשחק ב־Taxi City 2">▶</button></div>
               <div class="game-card-foot"><span><i class="status-dot"></i> בספרייה שלך</span><span>פתח משחק</span></div>
             </article>
@@ -201,14 +226,24 @@
           <div class="store-account-strip"><span class="store-account-icon">✓</span><div><strong>חשבון אחד לשני המשחקים</strong><p>התקדמות Taxi City שלך נשארת מחוברת לחשבון הקיים.</p></div><button class="text-link" data-route="account">לחשבון שלי <span>←</span></button></div>
         </section>
 
-        <section class="page-view" id="accountPage" data-page="account">
-          <div class="page-title"><div><p class="eyebrow">GEORGE ID</p><h1>החשבון שלך</h1><p>אותו חשבון Taxi שמחבר בין שני המשחקים.</p></div></div>
-          <div class="profile-card">
-            <div class="profile-avatar" id="profileAvatar">G</div><div class="profile-copy"><span class="account-status"><i class="live-dot"></i> מחובר לחשבון המשחק</span><h2 id="profileName">השחקן שלי</h2><p>Taxi City 1 · שמירה בענן פעילה</p></div>
-            <button class="button button-outline" id="signOutButton">יציאה מהחשבון</button>
+        <section class="page-view account-page" id="accountPage" data-page="account">
+          <div class="account-page-heading"><p class="eyebrow"><span class="live-dot"></span> GEORGE ID · PROFILE</p><h1>הפרופיל שלך</h1><p>החשבון שמחבר בין המשחקים והשמירות שלך.</p></div>
+          <div class="account-profile-banner">
+            <img class="account-banner-art" src="./cover-miami.svg" alt="" aria-hidden="true">
+            <div class="account-banner-shade"></div>
+            <div class="account-banner-brand"><span class="collection-glyph">GG</span><span>GEORGE GAMES<br><small>PLAYER PROFILE</small></span></div>
+            <div class="profile-card">
+              <div class="profile-avatar" id="profileAvatar">G</div>
+              <div class="profile-copy"><span class="account-status"><i class="live-dot"></i> מחובר לחשבון המשחק</span><h2 id="profileName">השחקן שלי</h2><p>Taxi City 1 · השמירה שלך מחוברת</p></div>
+              <button class="button button-outline" id="signOutButton">יציאה מהחשבון <span aria-hidden="true">↗</span></button>
+            </div>
           </div>
-          <div class="account-info-grid"><article><span class="info-icon">01</span><p>המשחק הראשון</p><strong>Taxi City 1</strong><small>משתמש באותו חשבון ובאותה שמירה</small></article><article><span class="info-icon">02</span><p>המשחק השני</p><strong>Taxi City 2 · Miami</strong><small>החשבון שלך מועבר בכניסה מאובטחת</small></article></div>
-          <p class="account-help">אם כבר יש לך חשבון Taxi, בחר "כניסה" במסך ההתחברות. אין צורך ליצור חשבון חדש.</p>
+          <div class="account-section-heading"><div><p class="eyebrow">ההתקדמות שלך</p><h2>המשחקים בחשבון</h2></div><span>GEORGE ID · CONNECTED</span></div>
+          <div class="account-info-grid">
+            <article><span class="info-icon">01</span><p>המשחק הראשון</p><strong>Taxi City 1</strong><small>החשבון והשמירה שלך ממשיכים איתך</small></article>
+            <article><span class="info-icon">02</span><p>המשחק השני</p><strong>Taxi City 2 · Miami</strong><small>ההשקה תיפתח ב־1 בינואר 2027</small></article>
+          </div>
+          <p class="account-help">זה אותו חשבון Taxi שכבר יצרת במשחק הראשון. אין צורך ליצור חשבון חדש כדי לשחק.</p>
         </section>
 
         <section class="player-view" id="playerView" hidden>
@@ -218,6 +253,6 @@
         <div class="no-results" id="noResults" hidden><span>⌕</span><strong>לא מצאנו משחק בשם הזה</strong><p>אפשר לנסות מילת חיפוש אחרת.</p></div>
       </main>
     </div>
-  <script type="module" src="./app.js?v=3"></script>
+  <script type="module" src="./app.js?v=4"></script>
 </body>
 </html>
