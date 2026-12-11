@@ -136,13 +136,19 @@ const authStorage = {
   }
 };
 
-function finishIntro() {
+let introMinimumElapsed = false;
+let consoleReady = false;
+function finishIntro(force = false) {
   if (!bootScreen || bootScreen.classList.contains("is-done")) return;
+  if (!force && !(introMinimumElapsed && consoleReady)) return;
   bootScreen.classList.add("is-done");
   window.setTimeout(() => { bootScreen.hidden = true; }, 480);
 }
-window.setTimeout(finishIntro, 1900);
-$("#skipIntro").addEventListener("click", finishIntro);
+window.setTimeout(() => {
+  introMinimumElapsed = true;
+  finishIntro();
+}, 1700);
+$("#skipIntro").addEventListener("click", () => finishIntro(true));
 
 function setAuthStatus(message, success) {
   authStatus.textContent = message || "";
@@ -154,6 +160,8 @@ function showAuth(message) {
   appShell.hidden = true;
   playerView.hidden = true;
   if (message) setAuthStatus(message, false);
+  consoleReady = true;
+  finishIntro();
 }
 
 function profileName(session) {
@@ -183,6 +191,8 @@ function showHub(session) {
   appShell.hidden = false;
   playerView.hidden = true;
   updateAccount(session);
+  consoleReady = true;
+  finishIntro();
   const wantedGame = new URLSearchParams(location.search).get("game");
   renderRoute(wantedGame === "city" || wantedGame === "miami" ? "home" : "profile");
   requestAnimationFrame(() => {
