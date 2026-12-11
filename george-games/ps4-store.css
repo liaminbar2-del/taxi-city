@@ -53,11 +53,11 @@
 #storePage .ps4-cart-button b{display:grid;min-width:18px;height:18px;place-items:center;border-radius:50%;background:#e8f6ff;color:#07539a;font-size:9px}
 #storePage .ps4-account-avatar{display:grid;width:34px;height:34px;place-items:center;padding:0;border:1px solid #d0edff9c;border-radius:50%;background:#084584;color:white;font-weight:800;cursor:pointer}
 #storePage .ps4-account-avatar:hover{box-shadow:0 0 0 3px #b8e6ff43}
-#storePage .ps4-search-panel{position:absolute;z-index:20;top:calc(100% - 1px);right:clamp(22px,4.4vw,66px);display:flex;width:min(430px,calc(100vw - 32px));align-items:center;gap:10px;padding:11px 13px;border:1px solid #b8e1ff88;background:#084b91;box-shadow:0 12px 28px #00285891}
-#storePage .ps4-search-panel[hidden]{display:none!important}
-#storePage .ps4-search-panel input{width:100%;min-width:0;padding:8px 3px;border:0;border-bottom:1px solid #b9e2ff58;background:transparent;color:#fff;direction:rtl}
-#storePage .ps4-search-panel input::placeholder{color:#c5ddf0}
-#storePage .ps4-search-panel button{width:30px;height:30px;border:0;background:transparent;color:#d8edfb;font-size:23px;cursor:pointer}
+#storePage .ps4-search-control{display:flex;width:clamp(145px,17vw,220px);min-height:38px;align-items:center;gap:8px;padding:0 10px;border:1px solid #b9ddfa38;border-radius:2px;background:#0649853d;color:#eaf6ff}
+#storePage .ps4-search-control:focus-within{border-color:#caefff;background:#063f7d}
+#storePage .ps4-search-control svg{width:17px;height:17px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6}
+#storePage .ps4-search-control input{width:100%;min-width:0;padding:7px 0;border:0;outline:0;background:transparent;color:#fff;font-size:10px;direction:rtl}
+#storePage .ps4-search-control input::placeholder{color:#c1d9ec}
 #storePage .ps4-store-tabs-wrap{display:flex;min-height:51px;align-items:stretch;justify-content:space-between;padding:0 clamp(22px,4.4vw,66px);border-bottom:1px solid #b6ddff31;background:#064b96c9}
 #storePage .ps4-store-tabs{display:flex;align-items:stretch;gap:31px}
 #storePage .ps4-store-tab{position:relative;min-width:54px;padding:0 2px;border:0;background:transparent;color:#c8dff2;font-size:12px;cursor:pointer}
@@ -185,6 +185,8 @@
  #storePage .ps4-store-brand-mark{width:34px;height:34px;font-size:10px}
  #storePage .ps4-store-brand-name{font-size:10px}
  #storePage .ps4-store-account{gap:4px}
+ #storePage .ps4-search-control{width:120px;min-height:34px;padding:0 7px}
+ #storePage .ps4-search-control input{font-size:9px}
  #storePage .ps4-store-player{display:none}
  #storePage .ps4-toolbar-button{gap:5px;padding:5px 7px;font-size:9px}
  #storePage .ps4-store-tabs-wrap{min-height:42px;padding:0 14px}
@@ -221,6 +223,8 @@
 }
 @media(max-width:430px){
  #storePage .ps4-store-account{gap:0}
+ #storePage .ps4-search-control{width:104px}
+ #storePage .ps4-cart-button>span{display:none}
  #storePage .ps4-toolbar-button span{font-size:8px}
  #storePage .ps4-toolbar-button svg{width:14px;height:14px}
  #storePage .ps4-store-tabs{gap:6px}
