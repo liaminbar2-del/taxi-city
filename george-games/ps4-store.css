@@ -185,3 +185,9 @@
  .ps4-listing-sort{font-size:8px}
  .ps4-store-bottom-bar button{font-size:7px}
 }
+/* Keep the active route exclusive: legacy #homePage display rules must not leak into the store. */
+.page-view:not(.is-visible){display:none!important}
+#homePage.is-visible{display:flex!important}
+#storePage.is-visible,#libraryPage.is-visible,#accountPage.is-visible{display:block!important}
+.ps4-store-masthead{direction:ltr}
+.ps4-store-masthead-tools{direction:rtl}
