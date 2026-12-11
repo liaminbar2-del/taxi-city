@@ -1,4 +1,14 @@
 /* George Games Store — fresh PS4-era storefront shell. */
+/* Keep the store route isolated from the older dashboard's page display rules. */
+.page-view:not(.is-visible){display:none!important}
+#homePage.is-visible{display:flex!important}
+#storePage.is-visible,#libraryPage.is-visible,#accountPage.is-visible{display:block!important}
+#appShell[data-route="store"] #homePage,
+#appShell[data-route="store"] #libraryPage,
+#appShell[data-route="store"] #accountPage{display:none!important}
+#appShell[data-route="store"] #storePage.is-visible{display:block!important}
+#appShell[data-route="store"] .console-topbar[hidden]{display:none!important}
+
 :root{
   --gg-store-blue:#0871c9;
   --gg-store-blue-bright:#168de0;
