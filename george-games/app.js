@@ -180,6 +180,7 @@ function showHub(session) {
   playerView.hidden = true;
   updateAccount(session);
   renderRoute("home");
+  $("#storePlayerName").textContent = profileName(session);
   setAuthStatus("", false);
   const wantedGame = new URLSearchParams(location.search).get("game");
   if (wantedGame === "city" || wantedGame === "miami") launchGame(wantedGame);
@@ -340,6 +341,7 @@ rememberInput.addEventListener("change", () => {
 function renderRoute(route) {
   const validRoutes = ["home", "library", "store", "account"];
   const nextRoute = validRoutes.includes(route) ? route : "home";
+  appShell.dataset.route = nextRoute;
   document.querySelectorAll(".page-view").forEach((page) => {
     page.classList.toggle("is-visible", page.dataset.page === nextRoute);
   });
@@ -352,6 +354,7 @@ function renderRoute(route) {
   const mobileMenu = $("#mobileMenu");
   if (mobileMenu) mobileMenu.setAttribute("aria-expanded", "false");
   $("#mainContent").scrollTop = 0;
+  $("#gameSearch").dispatchEvent(new Event("input"));
   if (location.hash !== "#" + nextRoute) history.replaceState(null, "", "#" + nextRoute);
 }
 
@@ -437,16 +440,92 @@ $("#signOutButton").addEventListener("click", async () => {
   const { error } = await supabase.auth.signOut({ scope: "local" });
   if (error) setAuthStatus("לא הצלחנו לצאת מהחשבון. נסה שוב.", false);
 });
+function activeStoreFilterMatches(card, filter) {
+  if (!card.closest("#storePage")) return true;
+  if (filter === "games" || filter === "featured") return true;
+  if (filter === "available") return card.dataset.storeGame === "city";
+  if (filter === "coming") return card.dataset.storeGame === "miami" && !card.classList.contains("ps4-feature-card");
+  return true;
+}
+function setStoreFilter(filter) {
+  const page = $("#storePage");
+  if (!page) return;
+  const valid = ["featured", "games", "available", "coming"];
+  page.dataset.storeFilter = valid.includes(filter) ? filter : "featured";
+  const titles = {
+    featured: ["מה חדש", "משחקים מומלצים"],
+    games: ["משחקים", "כל המשחקים בחנות"],
+    available: ["זמין עכשיו", "אפשר לשחק ולהתקין"],
+    coming: ["בקרוב", "המשחק הבא"]
+  };
+  const selected = titles[page.dataset.storeFilter];
+  $("#ps4StorePageTitle").textContent = selected[0];
+  $("#ps4StoreListingTitle").textContent = selected[1];
+  document.querySelectorAll("[data-store-filter]").forEach((button) => {
+    const active = button.dataset.storeFilter === page.dataset.storeFilter;
+    button.classList.toggle("is-selected", active);
+    button.setAttribute("aria-pressed", String(active));
+    if (button.getAttribute("role") === "tab") button.setAttribute("aria-selected", String(active));
+  });
+  const feature = $("#ps4StoreFeature");
+  if (feature) feature.hidden = !["featured", "available"].includes(page.dataset.storeFilter);
+  $("#gameSearch").dispatchEvent(new Event("input"));
+}
 $("#gameSearch").addEventListener("input", () => {
   const query = $("#gameSearch").value.trim().toLowerCase();
+  const filter = $("#storePage").dataset.storeFilter || "featured";
   const cards = [...document.querySelectorAll("[data-game-card]")];
   let found = false;
   cards.forEach((card) => {
-    const match = !query || (card.dataset.search + " " + card.textContent).toLowerCase().includes(query);
-    card.hidden = !match;
-    if (match && card.closest(".page-view.is-visible")) found = true;
+    const match = !query || ((card.dataset.search || "") + " " + card.textContent).toLowerCase().includes(query);
+    const filterMatch = activeStoreFilterMatches(card, filter);
+    card.hidden = !match || !filterMatch;
+    if (!card.hidden && card.closest(".page-view.is-visible")) found = true;
   });
+  const feature = $("#ps4StoreFeature");
+  if (feature && query) {
+    const featureMatches = ((feature.dataset.search || "") + " " + feature.textContent).toLowerCase().includes(query);
+    const featureAllowed = ["featured", "available"].includes(filter);
+    feature.hidden = !featureMatches || !featureAllowed;
+    if (!feature.hidden && feature.closest(".page-view.is-visible")) found = true;
+  }
+  if (appShell.dataset.route === "store") {
+    const count = [...document.querySelectorAll("#storePage .ps4-game-card")].filter((card) => !card.hidden).length;
+    $("#ps4StoreResultCount").textContent = count === 1 ? "1 משחק" : count + " משחקים";
+  }
   $("#noResults").hidden = !query || found;
+});
+let storeNewestFirst = false;
+function toggleStoreSort() {
+  const grid = $("#ps4GameGrid");
+  if (!grid) return;
+  storeNewestFirst = !storeNewestFirst;
+  const cards = [...grid.querySelectorAll(".ps4-game-card")];
+  cards.sort((a, b) => {
+    const order = { city: 0, miami: 1 };
+    return storeNewestFirst
+      ? order[b.dataset.storeGame] - order[a.dataset.storeGame]
+      : order[a.dataset.storeGame] - order[b.dataset.storeGame];
+  }).forEach((card) => grid.append(card));
+  $("#ps4StoreSortLabel").textContent = storeNewestFirst ? "חדשים תחילה" : "מומלצים";
+}
+document.addEventListener("click", (event) => {
+  const filter = event.target.closest("[data-store-filter]");
+  if (filter) {
+    event.preventDefault();
+    setStoreFilter(filter.dataset.storeFilter);
+    return;
+  }
+  if (event.target.closest("[data-store-sort]")) {
+    event.preventDefault();
+    toggleStoreSort();
+    return;
+  }
+  if (event.target.closest("[data-store-search]")) {
+    event.preventDefault();
+    $("#gameSearch").focus();
+    return;
+  }
 });
 window.addEventListener("message", (event) => {
   if (!activeGame || activeGame.id !== "miami" || event.origin !== MIAMI_ORIGIN || event.source !== gameFrame.contentWindow) return;
