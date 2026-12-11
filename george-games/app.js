@@ -562,25 +562,6 @@ document.addEventListener("click", (event) => {
     toggleStoreSort();
     return;
   }
-  if (event.target.closest("[data-store-search]")) {
-    event.preventDefault();
-    const panel = $("#storeSearchPanel");
-    const trigger = event.target.closest("[data-store-search]");
-    panel.hidden = !panel.hidden;
-    trigger.setAttribute("aria-expanded", String(!panel.hidden));
-    if (!panel.hidden) {
-      $("#storeSearchInput").value = $("#gameSearch").value;
-      $("#storeSearchInput").focus();
-    }
-    return;
-  }
-  if (event.target.closest("[data-store-search-close]")) {
-    $("#storeSearchPanel").hidden = true;
-    $("[data-store-search]").setAttribute("aria-expanded", "false");
-    $("#gameSearch").value = "";
-    $("#gameSearch").dispatchEvent(new Event("input"));
-    return;
-  }
 });
 window.addEventListener("message", (event) => {
   if (!activeGame || activeGame.id !== "miami" || event.origin !== MIAMI_ORIGIN || event.source !== gameFrame.contentWindow) return;
