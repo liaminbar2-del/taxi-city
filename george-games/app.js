@@ -483,7 +483,7 @@ function setStoreFilter(filter) {
     $("#ps4StoreEmptyTitle").textContent = empty[page.dataset.storeFilter][0];
     $("#ps4StoreEmptyCopy").textContent = empty[page.dataset.storeFilter][1];
   }
-  document.querySelectorAll("[data-store-filter]").forEach((button) => {
+  document.querySelectorAll(".ps4-side-link[data-store-filter], .ps4-store-tab[data-store-filter]").forEach((button) => {
     const active = button.dataset.storeFilter === page.dataset.storeFilter;
     button.classList.toggle("is-selected", active);
     button.setAttribute("aria-pressed", String(active));
@@ -542,7 +542,7 @@ function setStoreSort(newestFirst) {
 }
 function toggleStoreSort() { setStoreSort(!storeNewestFirst); }
 document.addEventListener("click", (event) => {
-  const filter = event.target.closest("[data-store-filter]");
+  const filter = event.target.closest(".ps4-side-link[data-store-filter], .ps4-store-tab[data-store-filter]");
   if (filter) {
     event.preventDefault();
     setStoreFilter(filter.dataset.storeFilter);
