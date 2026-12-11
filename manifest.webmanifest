@@ -1,9 +1,9 @@
 {
   "id": "/",
-  "name": "MetroDrive Miami V2",
-  "short_name": "MetroDrive Miami",
-  "description": "Drive MetroDrive Miami V2 with the original city simulation and terrain from Miami-Dade's 2021 elevation data.",
-  "start_url": "/?app=1&v=542",
+  "name": "Taxi City 2 — Miami",
+  "short_name": "Taxi City 2",
+  "description": "משחק הנהיגה השני של Taxi City, במיאמי.",
+  "start_url": "/?app=1&v=543",
   "scope": "/",
   "display": "standalone",
   "background_color": "#142337",
