@@ -181,6 +181,7 @@ function showHub(session) {
   updateAccount(session);
   renderRoute("home");
   $("#storePlayerName").textContent = profileName(session);
+  $("#storePlayerInitial").textContent = profileName(session).slice(0, 1).toUpperCase();
   setAuthStatus("", false);
   const wantedGame = new URLSearchParams(location.search).get("game");
   if (wantedGame === "city" || wantedGame === "miami") launchGame(wantedGame);
@@ -342,6 +343,8 @@ function renderRoute(route) {
   const validRoutes = ["home", "library", "store", "account"];
   const nextRoute = validRoutes.includes(route) ? route : "home";
   appShell.dataset.route = nextRoute;
+  const consoleTopbar = $(".console-topbar");
+  if (consoleTopbar) consoleTopbar.hidden = nextRoute === "store";
   document.querySelectorAll(".page-view").forEach((page) => {
     page.classList.toggle("is-visible", page.dataset.page === nextRoute);
   });
@@ -470,6 +473,8 @@ function setStoreFilter(filter) {
   };
   const selected = titles[page.dataset.storeFilter];
   $("#ps4StorePageTitle").textContent = selected[0];
+  const breadcrumb = $("#ps4StoreBreadcrumb");
+  if (breadcrumb) breadcrumb.textContent = selected[0];
   $("#ps4StoreListingTitle").textContent = selected[1];
   const isEmptySection = Object.hasOwn(empty, page.dataset.storeFilter);
   $("#ps4StoreListing").hidden = isEmptySection;
@@ -491,7 +496,13 @@ function setStoreFilter(filter) {
   else if (page.dataset.storeFilter === "popular" || page.dataset.storeFilter === "featured" || page.dataset.storeFilter === "for-you") setStoreSort(false);
   $("#gameSearch").dispatchEvent(new Event("input"));
 }
+$("#storeSearchInput")?.addEventListener("input", () => {
+  $("#gameSearch").value = $("#storeSearchInput").value;
+  $("#gameSearch").dispatchEvent(new Event("input"));
+});
 $("#gameSearch").addEventListener("input", () => {
+  const storeInput = $("#storeSearchInput");
+  if (storeInput && document.activeElement !== storeInput) storeInput.value = $("#gameSearch").value;
   const query = $("#gameSearch").value.trim().toLowerCase();
   const filter = $("#storePage").dataset.storeFilter || "featured";
   const cards = [...document.querySelectorAll("[data-game-card]")];
@@ -553,7 +564,21 @@ document.addEventListener("click", (event) => {
   }
   if (event.target.closest("[data-store-search]")) {
     event.preventDefault();
-    $("#gameSearch").focus();
+    const panel = $("#storeSearchPanel");
+    const trigger = event.target.closest("[data-store-search]");
+    panel.hidden = !panel.hidden;
+    trigger.setAttribute("aria-expanded", String(!panel.hidden));
+    if (!panel.hidden) {
+      $("#storeSearchInput").value = $("#gameSearch").value;
+      $("#storeSearchInput").focus();
+    }
+    return;
+  }
+  if (event.target.closest("[data-store-search-close]")) {
+    $("#storeSearchPanel").hidden = true;
+    $("[data-store-search]").setAttribute("aria-expanded", "false");
+    $("#gameSearch").value = "";
+    $("#gameSearch").dispatchEvent(new Event("input"));
     return;
   }
 });
