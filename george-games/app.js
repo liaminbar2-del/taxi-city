@@ -171,6 +171,10 @@ function updateAccount(session) {
   $("#profileName").textContent = name;
   $("#avatarSmall").textContent = initial;
   $("#profileAvatar").textContent = initial;
+  const profileSelectName = $("#profileSelectName");
+  const profileSelectAvatar = $("#profileSelectAvatar");
+  if (profileSelectName) profileSelectName.textContent = name;
+  if (profileSelectAvatar) profileSelectAvatar.textContent = initial;
 }
 
 function showHub(session) {
@@ -179,14 +183,13 @@ function showHub(session) {
   appShell.hidden = false;
   playerView.hidden = true;
   updateAccount(session);
-  const routeFromHash = ["home", "library", "store", "account"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
-  renderRoute(routeFromHash);
+  const wantedGame = new URLSearchParams(location.search).get("game");
+  renderRoute(wantedGame === "city" || wantedGame === "miami" ? "home" : "profile");
   const homeAccountName = $("#homeAccountName");
   if (homeAccountName) homeAccountName.textContent = profileName(session);
   $("#storePlayerName").textContent = profileName(session);
   $("#storePlayerInitial").textContent = profileName(session).slice(0, 1).toUpperCase();
   setAuthStatus("", false);
-  const wantedGame = new URLSearchParams(location.search).get("game");
   if (wantedGame === "city" || wantedGame === "miami") launchGame(wantedGame);
 }
 
@@ -343,11 +346,11 @@ rememberInput.addEventListener("change", () => {
 });
 
 function renderRoute(route) {
-  const validRoutes = ["home", "library", "store", "account"];
-  const nextRoute = validRoutes.includes(route) ? route : "home";
+  const validRoutes = ["profile", "home", "library", "store", "account"];
+  const nextRoute = validRoutes.includes(route) ? route : "profile";
   appShell.dataset.route = nextRoute;
   const consoleTopbar = $(".console-topbar");
-  if (consoleTopbar) consoleTopbar.hidden = nextRoute === "store";
+  if (consoleTopbar) consoleTopbar.hidden = nextRoute === "store" || nextRoute === "profile";
   document.querySelectorAll(".page-view").forEach((page) => {
     page.classList.toggle("is-visible", page.dataset.page === nextRoute);
   });
@@ -407,6 +410,30 @@ $("#playerFullscreen").addEventListener("click", async () => {
     else if (gameFrame.requestFullscreen) await gameFrame.requestFullscreen();
   } catch {}
 });
+$("#appFullscreen").addEventListener("click", async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else if (appShell.requestFullscreen) await appShell.requestFullscreen();
+  } catch {}
+});
+document.addEventListener("fullscreenchange", () => {
+  const button = $("#appFullscreen");
+  if (!button) return;
+  const isFullscreen = document.fullscreenElement === appShell;
+  button.setAttribute("aria-pressed", String(isFullscreen));
+  button.title = isFullscreen ? "יציאה ממסך מלא" : "פתיחה במסך מלא";
+  button.setAttribute("aria-label", button.title);
+});
+const systemClock = $("#systemClock");
+if (systemClock) {
+  const updateSystemClock = () => {
+    systemClock.textContent = new Intl.DateTimeFormat("he-IL", {
+      weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit"
+    }).format(new Date());
+  };
+  updateSystemClock();
+  window.setInterval(updateSystemClock, 30000);
+}
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && !playerView.hidden && document.fullscreenElement !== playerView) {
     closeGame();
