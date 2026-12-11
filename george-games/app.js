@@ -354,6 +354,7 @@ function renderRoute(route) {
   const mobileMenu = $("#mobileMenu");
   if (mobileMenu) mobileMenu.setAttribute("aria-expanded", "false");
   $("#mainContent").scrollTop = 0;
+  $("#gameSearch").dispatchEvent(new Event("input"));
   if (location.hash !== "#" + nextRoute) history.replaceState(null, "", "#" + nextRoute);
 }
 
@@ -488,13 +489,36 @@ $("#gameSearch").addEventListener("input", () => {
     feature.hidden = !featureMatches || !featureAllowed;
     if (!feature.hidden && feature.closest(".page-view.is-visible")) found = true;
   }
+  if (appShell.dataset.route === "store") {
+    const count = [...document.querySelectorAll("#storePage .ps4-game-card")].filter((card) => !card.hidden).length;
+    $("#ps4StoreResultCount").textContent = count === 1 ? "1 משחק" : count + " משחקים";
+  }
   $("#noResults").hidden = !query || found;
 });
+let storeNewestFirst = false;
+function toggleStoreSort() {
+  const grid = $("#ps4GameGrid");
+  if (!grid) return;
+  storeNewestFirst = !storeNewestFirst;
+  const cards = [...grid.querySelectorAll(".ps4-game-card")];
+  cards.sort((a, b) => {
+    const order = { city: 0, miami: 1 };
+    return storeNewestFirst
+      ? order[b.dataset.storeGame] - order[a.dataset.storeGame]
+      : order[a.dataset.storeGame] - order[b.dataset.storeGame];
+  }).forEach((card) => grid.append(card));
+  $("#ps4StoreSortLabel").textContent = storeNewestFirst ? "חדשים תחילה" : "מומלצים";
+}
 document.addEventListener("click", (event) => {
   const filter = event.target.closest("[data-store-filter]");
   if (filter) {
     event.preventDefault();
     setStoreFilter(filter.dataset.storeFilter);
+    return;
+  }
+  if (event.target.closest("[data-store-sort]")) {
+    event.preventDefault();
+    toggleStoreSort();
     return;
   }
   if (event.target.closest("[data-store-search]")) {
