@@ -185,6 +185,10 @@ function showHub(session) {
   updateAccount(session);
   const wantedGame = new URLSearchParams(location.search).get("game");
   renderRoute(wantedGame === "city" || wantedGame === "miami" ? "home" : "profile");
+  requestAnimationFrame(() => {
+    const initialControl = appShell.dataset.route === "profile" ? $("#existingProfileCard") : document.querySelector(".ps5-game-tile.is-active");
+    initialControl?.focus();
+  });
   const homeAccountName = $("#homeAccountName");
   if (homeAccountName) homeAccountName.textContent = profileName(session);
   $("#storePlayerName").textContent = profileName(session);
@@ -533,7 +537,11 @@ function pollConsoleGamepad() {
       const pressed = new Set(gamepad.buttons.map((button, index) => button.pressed ? index : -1).filter((index) => index >= 0));
       const justPressed = (index) => pressed.has(index) && !previousGamepadButtons.has(index);
       if (justPressed(0)) {
-        const active = document.activeElement;
+        let active = document.activeElement;
+        if (active === document.body) {
+          active = appShell.dataset.route === "profile" ? $("#existingProfileCard") : document.querySelector(".ps5-game-tile.is-active");
+          active?.focus();
+        }
         if (active && active !== document.body && typeof active.click === "function") active.click();
       }
       if (justPressed(1)) returnToConsoleHome();
