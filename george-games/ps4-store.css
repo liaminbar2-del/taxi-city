@@ -1,228 +1,238 @@
-/* Rebuilt George Games store: a close layout study of the classic PS4 Store. */
-:root{--ps4-blue:#006fca;--ps4-deep:#003b86;--ps4-ink:#062b60;--ps4-light:#eaf6ff;--ps4-muted:#afc8e2;--ps4-line:#9bd1ff32;--ps4-cyan:#57c8ff}
-.app-shell[data-route="store"] .console-topbar{background:#075ba8;border-color:#75bfff52;box-shadow:0 4px 22px #001d4a70}
-.app-shell[data-route="store"] .console-nav .nav-item{color:#d7ecff}
-.app-shell[data-route="store"] .console-nav .nav-item.is-active{color:#fff}
-.app-shell[data-route="store"] .console-nav .nav-item.is-active:after{background:#c4efff}
-.app-shell[data-route="store"] .top-search{border-color:#c5e8ff55;background:#003d806f}
-.app-shell[data-route="store"] .top-search input::placeholder{color:#c3d9ee}
-.app-shell[data-route="store"] .account-chip{color:#fff}
-.app-shell[data-route="store"] .main-content{width:100%;max-width:none;min-height:calc(100vh - 76px);padding:0;background:#06448e}
-.ps4-store,.ps4-store *{box-sizing:border-box}
-.ps4-store.is-visible{display:block;min-height:calc(100vh - 76px);overflow:hidden;background:radial-gradient(ellipse at 73% 7%,#1682d84d,transparent 35%),linear-gradient(145deg,#0755a5 0%,#06468f 45%,#053571 100%);color:#fff}
-.ps4-store-masthead{display:flex;min-height:67px;align-items:center;justify-content:space-between;gap:20px;padding:0 clamp(19px,4.4vw,68px);border-bottom:1px solid #b4ddff2e;background:linear-gradient(90deg,#003d82a8,#0768bbba);box-shadow:0 5px 18px #002c6355}
-.ps4-store-brand{display:flex;align-items:center;gap:11px;direction:ltr;color:#fff}
-.ps4-store-brand-mark{position:relative;display:grid;width:35px;height:35px;place-items:center;overflow:hidden;border:1px solid #d7f1ff92;border-radius:50%;background:#eaf8ff;color:#0860ab;font-size:19px;font-weight:900;letter-spacing:-.12em;box-shadow:0 0 17px #72cbff45}
-.ps4-store-brand-mark i{margin-left:-2px;color:#0b8fd8;font-size:15px;font-style:normal}
-.ps4-store-brand-name{display:flex;flex-direction:column;gap:1px;font-size:11px;letter-spacing:.12em}
-.ps4-store-brand-name small{color:#b9d9f5;font-size:8px;letter-spacing:.25em}
-.ps4-store-masthead-tools{display:flex;align-items:center;gap:21px}
-.ps4-store-player{display:flex;align-items:center;gap:8px;color:#d4e9fc;font-size:10px}
-.ps4-store-player>i{width:7px;height:7px;border-radius:50%;background:#78efbb;box-shadow:0 0 10px #70ffbc}
-.ps4-store-player strong{color:white;font-size:11px}
-.ps4-toolbar-button{position:relative;display:flex;align-items:center;gap:7px;min-height:34px;padding:5px 10px;border:1px solid transparent;border-radius:4px;background:transparent;color:#eaf6ff;font-size:10px;cursor:pointer}
-.ps4-toolbar-button:hover{border-color:#ffffff52;background:#ffffff12}
-.ps4-toolbar-button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6}
-.ps4-toolbar-button b{display:grid;min-width:17px;height:17px;place-items:center;border-radius:50%;background:#eaf6ff;color:#0756a0;font-size:9px}
-.ps4-store-workspace{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:calc(100vh - 143px);direction:ltr}
-.ps4-store-sidebar{position:relative;display:flex;flex-direction:column;min-height:calc(100vh - 143px);padding:25px 13px 18px 15px;border-right:1px solid #b1d8ff25;background:linear-gradient(180deg,#003e83a8,#03377395);direction:rtl}
-.ps4-sidebar-label{display:flex;flex-direction:column;gap:5px;margin:0 8px 18px;padding:0 0 16px;border-bottom:1px solid #d4ebff20}
-.ps4-sidebar-label span{color:#fff;font-size:15px;font-weight:700}
-.ps4-sidebar-label b{color:#94c9f4;font-size:8px;letter-spacing:.17em}
-.ps4-side-nav{display:flex;flex-direction:column;gap:4px}
-.ps4-side-link{display:flex;width:100%;min-height:40px;align-items:center;gap:11px;padding:0 10px;border:1px solid transparent;border-radius:3px;background:transparent;color:#d6eaff;text-align:right;font-size:11px;cursor:pointer;transition:background .16s,border-color .16s}
-.ps4-side-link svg{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:#bde2ff;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.55}
-.ps4-side-link>span{flex:1}
-.ps4-side-link>i{color:#a9c9e7;font-size:17px;font-style:normal}
-.ps4-side-link:hover{border-color:#ffffff25;background:#ffffff0d;color:#fff}
-.ps4-side-link.is-selected{border-color:#69bdff57;background:linear-gradient(90deg,#168ad2b8,#1479c57a);color:#fff;box-shadow:inset 3px 0 #a8e4ff}
-.ps4-side-link.is-selected svg{stroke:#fff}
-.ps4-side-link.is-selected>i{color:#fff}
-.ps4-side-divider{height:1px;margin:9px 8px;background:#d7ebff20}
-.ps4-side-section-title{margin:1px 9px 7px;color:#91b5d7;font-size:9px}
-.ps4-library-link{margin-top:1px}
-.ps4-sidebar-foot{display:flex;align-items:center;gap:8px;margin:auto 8px 0;padding-top:17px;border-top:1px solid #d4ebff20;color:#9dc4e5;font-size:9px}
-.ps4-status-light{width:6px;height:6px;border-radius:50%;background:#71e2aa;box-shadow:0 0 8px #71e2aa}
-.ps4-store-main{min-width:0;direction:rtl}
-.ps4-store-tabs{display:flex;min-height:47px;align-items:stretch;gap:27px;padding:0 clamp(20px,3.4vw,52px);border-bottom:1px solid #b2dcff23;background:#074a93a6}
-.ps4-store-tab{position:relative;min-width:55px;padding:0 2px;border:0;background:transparent;color:#c1d9f0;font-size:11px;cursor:pointer}
-.ps4-store-tab:hover{color:#fff}
-.ps4-store-tab.is-selected{color:#fff;font-weight:800}
-.ps4-store-tab.is-selected:after{position:absolute;right:0;bottom:0;left:0;height:3px;background:#b9e9ff;content:""}
-.ps4-store-content{max-width:1430px;margin:0 auto;padding:25px clamp(20px,3.4vw,52px) 34px}
-.ps4-store-heading{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:16px}
-.ps4-store-breadcrumb{display:flex;align-items:center;gap:8px;margin:0 0 7px;color:#a7c8e8;font-size:9px}
-.ps4-store-breadcrumb i{color:#73bbf1;font-size:14px;font-style:normal}
-.ps4-store-breadcrumb strong{color:#e8f6ff;font-weight:600}
-.ps4-store-heading h1{margin:0;color:white;font-size:clamp(25px,3vw,37px);font-weight:600;letter-spacing:-.045em}
-.ps4-store-heading>div>p:last-child{margin:5px 0 0;color:#b5d0ea;font-size:10px}
-.ps4-result-count{margin-bottom:5px;padding:6px 10px;border:1px solid #a8d7ff35;border-radius:3px;background:#0a5aaa61;color:#cbe5fc;font-size:9px}
-.ps4-feature-card{position:relative;isolation:isolate;display:flex;min-height:clamp(240px,27vw,330px);align-items:center;overflow:hidden;border:1px solid #c4e5ff67;border-radius:2px;background:#0866ac;box-shadow:0 12px 30px #00245155}
-.ps4-feature-card[hidden],.ps4-game-card[hidden]{display:none!important}
-.ps4-feature-art{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 43%;filter:saturate(.88) brightness(.9)}
-.ps4-feature-shade{position:absolute;z-index:-1;inset:0;background:linear-gradient(270deg,#031b38f2 0%,#052a51df 32%,#06376776 62%,#072c4a16 100%),linear-gradient(0deg,#0420439c,transparent 75%)}
-.ps4-feature-copy{width:min(690px,75%);padding:clamp(22px,3.2vw,42px);text-align:right}
-.ps4-feature-eyebrow{display:flex;align-items:center;gap:8px;margin:0 0 12px;color:#d1eaff;font-size:9px;font-weight:700;letter-spacing:.08em}
-.ps4-feature-eyebrow>span{width:7px;height:7px;border-radius:50%;background:#89edb3;box-shadow:0 0 9px #89edb3}
-.ps4-feature-eyebrow i{color:#7cbdea;font-style:normal}
-.ps4-feature-series{margin:0;color:#b7d4ef;font-size:9px;letter-spacing:.17em}
-.ps4-feature-copy h2{margin:6px 0 4px;color:#fff;font-size:clamp(37px,5vw,59px);font-weight:650;line-height:1;letter-spacing:-.055em;text-shadow:0 3px 14px #001b3d90}
-.ps4-feature-copy h2 strong{color:#94d9ff;font-weight:600}
-.ps4-feature-description{max-width:510px;margin:10px 0 12px;color:#e0effc;font-size:11px;line-height:1.7}
-.ps4-feature-meta{display:flex;align-items:center;gap:8px;color:#c7e2fa;font-size:9px}
-.ps4-feature-meta i{width:3px;height:3px;border-radius:50%;background:#7ac8f6}
-.ps4-feature-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:18px}
-.ps4-primary-action,.ps4-secondary-action,.ps4-install-action{display:inline-flex;min-height:36px;align-items:center;justify-content:center;gap:8px;padding:0 15px;border-radius:3px;font-size:10px;font-weight:700;text-decoration:none;cursor:pointer}
-.ps4-primary-action{border:1px solid #c7edff;background:#d6f1ff;color:#064883;box-shadow:0 4px 13px #001a3940}
-.ps4-primary-action:hover{background:#fff;box-shadow:0 0 0 2px #83d7ff66}
-.ps4-primary-action>span{font-size:11px}
-.ps4-install-action{border:1px solid #c0e7ff;background:#087bc5;color:#fff}
-.ps4-install-action:hover{background:#1494de}
-.ps4-secondary-action{border:1px solid #d1eaff77;background:#042c5675;color:#fff}
-.ps4-secondary-action:hover{background:#ffffff1f}
-.ps4-secondary-action>span{font-size:14px}
-.ps4-feature-status{display:flex;justify-content:space-between;gap:12px;margin-top:17px;color:#c1d8ec;font-size:8px}
-.ps4-feature-status>span{display:flex;align-items:center;gap:6px}
-.ps4-feature-status>span:last-child{color:#aacbe7;letter-spacing:.08em}
-.ps4-feature-index{position:absolute;bottom:19px;left:22px;display:flex;align-items:center;gap:9px;color:#e4f4ff;direction:ltr}
-.ps4-feature-index b{font-size:19px;font-weight:500}
-.ps4-feature-index i{width:32px;height:1px;background:#dcf1ff90}
-.ps4-feature-index small{color:#c2ddf5;font-size:7px;letter-spacing:.12em}
-.ps4-store-listing{margin-top:23px}
-.ps4-listing-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:12px}
-.ps4-listing-kicker{color:#9cc6e9;font-size:8px;letter-spacing:.13em}
-.ps4-listing-heading h2{margin:3px 0 0;color:#fff;font-size:19px;font-weight:600;letter-spacing:-.025em}
-.ps4-listing-sort{display:flex;align-items:center;gap:5px;margin-bottom:2px;color:#a9c9e6;font-size:9px}
-.ps4-listing-sort strong{color:#eaf6ff;font-weight:600}
-.ps4-listing-sort i{margin-right:3px;color:#a8d7fa;font-size:13px;font-style:normal}
-.ps4-game-grid{display:grid;grid-template-columns:repeat(2,minmax(0,230px));gap:14px}
-.ps4-game-card{display:flex;min-width:0;flex-direction:column;overflow:hidden;border:1px solid #b7ddff36;border-radius:2px;background:linear-gradient(180deg,#07539d,#063e7c);box-shadow:0 7px 19px #002a6045;transition:transform .16s,border-color .16s,box-shadow .16s}
-.ps4-game-card:hover{transform:translateY(-2px);border-color:#a7e1ff;box-shadow:0 0 0 2px #80d7ff38,0 12px 23px #00265a73}
-.ps4-game-art{position:relative;display:block;width:100%;aspect-ratio:1.62;overflow:hidden;padding:0;border:0;background:#092f58;color:#fff;cursor:pointer}
-.ps4-game-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .25s,filter .25s}
-.ps4-game-card:hover .ps4-game-art img{transform:scale(1.04);filter:brightness(1.08)}
-.ps4-game-art:after{position:absolute;inset:45% 0 0;background:linear-gradient(0deg,#001c3dd9,transparent);content:""}
-.ps4-tile-play{position:absolute;z-index:2;top:50%;left:50%;display:grid;width:36px;height:36px;place-items:center;border:1px solid #e2f5ffb0;border-radius:50%;background:#043e7f9c;color:white;font-size:12px;opacity:0;transform:translate(-50%,-50%) scale(.93);transition:opacity .16s,transform .16s}
-.ps4-game-card:hover .ps4-tile-play,.ps4-game-art:focus-visible .ps4-tile-play{opacity:1;transform:translate(-50%,-50%) scale(1)}
-.ps4-tile-platform{position:absolute;z-index:2;right:10px;bottom:8px;color:#e2f4ff;font-size:7px;font-weight:700;letter-spacing:.15em;text-shadow:0 2px 5px #001932}
-.ps4-game-info{padding:11px 12px 6px;text-align:right}
-.ps4-game-genre{color:#a7c8e6;font-size:8px}
-.ps4-game-info h3{margin:4px 0;color:#fff;font-size:14px;font-weight:650}
-.ps4-game-info h3 em{color:#a9d6f5;font-size:11px;font-style:normal;font-weight:500}
-.ps4-game-info p{margin:0;color:#b5cfe7;font-size:9px}
-.ps4-game-price{margin-top:10px;color:#fff;font-size:10px;font-weight:700}
-.ps4-game-status{display:flex;justify-content:space-between;gap:8px;margin:8px 12px 10px;padding-top:8px;border-top:1px solid #cae6ff22;color:#d1e6f7;font-size:8px}
-.ps4-game-status>span{display:flex;align-items:center;gap:5px}
-.ps4-game-status .status-dot,.ps4-feature-status .status-dot{width:5px;height:5px;border-radius:50%;background:#7fe7ae;box-shadow:0 0 7px #76dfa8}
-.ps4-tile-install{display:none}
-.ps4-store-bottom-bar{display:flex;align-items:center;gap:9px;margin-top:21px;padding:12px 0 0;border-top:1px solid #b7ddff25;color:#c3dbf1;font-size:8px}
-.ps4-bottom-mark{display:grid;width:23px;height:23px;place-items:center;border:1px solid #a9d8ff78;border-radius:50%;color:#fff;font-size:8px;font-weight:800}
-.ps4-store-bottom-bar>i{width:3px;height:3px;border-radius:50%;background:#85b9e3}
-.ps4-store-bottom-bar>span:last-of-type{color:#a9c7e4}
-.ps4-store-bottom-bar button{margin-right:auto;padding:5px 8px;border:1px solid #b9ddff45;border-radius:3px;background:#003b7a44;color:#e7f3ff;font-size:8px;cursor:pointer}
-.ps4-store-bottom-bar button:hover{background:#ffffff18}
-.ps4-store-bottom-bar button b{margin-right:4px;color:#b7eaff;font-size:12px}
-.ps4-store button:focus-visible,.ps4-store a:focus-visible{outline:2px solid #e5f9ff;outline-offset:2px}
-@media(max-width:980px){
- .ps4-store-workspace{grid-template-columns:190px minmax(0,1fr)}
- .ps4-store-sidebar{padding-right:10px;padding-left:10px}
- .ps4-feature-copy{width:86%}
- .ps4-game-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media(max-width:700px){
- .app-shell[data-route="store"] .main-content{min-height:calc(100vh - 101px)}
- .ps4-store.is-visible{min-height:calc(100vh - 101px)}
- .ps4-store-masthead{min-height:59px;padding:0 15px}
- .ps4-store-brand-mark{width:31px;height:31px}
- .ps4-store-masthead-tools{gap:5px}
- .ps4-store-player{display:none}
- .ps4-toolbar-button{gap:5px;padding:5px 7px;font-size:9px}
- .ps4-store-workspace{display:flex;min-height:calc(100vh - 160px);flex-direction:column}
- .ps4-store-sidebar{min-height:0;order:2;padding:10px 13px;border-top:1px solid #b1d8ff25;border-right:0}
- .ps4-sidebar-label,.ps4-side-divider,.ps4-side-section-title,.ps4-sidebar-foot{display:none}
- .ps4-side-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
- .ps4-side-link{min-height:36px;justify-content:center;gap:6px;padding:0 5px;font-size:9px}
- .ps4-side-link svg{width:14px;height:14px}
- .ps4-side-link>i{display:none}
- .ps4-side-link.is-selected{box-shadow:inset 0 -2px #b8e9ff}
- .ps4-store-main{order:1}
- .ps4-store-tabs{min-height:40px;justify-content:space-between;gap:10px;padding:0 15px}
- .ps4-store-tab{min-width:0;font-size:9px}
- .ps4-store-content{padding:20px 15px 24px}
- .ps4-store-heading{margin-bottom:12px}
- .ps4-store-heading h1{font-size:27px}
- .ps4-result-count{padding:5px 7px;font-size:8px}
- .ps4-feature-card{min-height:320px}
- .ps4-feature-art{object-position:58% center}
- .ps4-feature-shade{background:linear-gradient(270deg,#031b38f2 0%,#052a51d9 52%,#06376754 100%),linear-gradient(0deg,#042043b0,transparent 72%)}
- .ps4-feature-copy{width:100%;padding:22px 17px}
- .ps4-feature-copy h2{font-size:43px}
- .ps4-feature-description{max-width:360px;font-size:10px}
- .ps4-feature-status>span:last-child{display:none}
- .ps4-feature-index{display:none}
- .ps4-game-grid{gap:9px}
- .ps4-game-info{padding:9px 9px 5px}
- .ps4-game-info h3{font-size:12px}
- .ps4-game-info h3 em{font-size:9px}
- .ps4-game-info p{font-size:8px}
- .ps4-game-status{margin:7px 9px 9px;font-size:7px}
- .ps4-store-bottom-bar>span:last-of-type,.ps4-store-bottom-bar>i{display:none}
-}
-@media(max-width:430px){
- .ps4-store-masthead-tools{gap:0}
- .ps4-toolbar-button span{font-size:8px}
- .ps4-toolbar-button svg{width:14px;height:14px}
- .ps4-store-tabs{gap:6px}
- .ps4-store-tab{font-size:8px}
- .ps4-store-content{padding-right:11px;padding-left:11px}
- .ps4-game-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
- .ps4-game-info h3{font-size:11px}
- .ps4-game-status{align-items:flex-start;flex-direction:column}
- .ps4-feature-card{min-height:335px}
- .ps4-feature-actions{gap:6px}
- .ps4-primary-action,.ps4-secondary-action,.ps4-install-action{min-height:34px;padding:0 9px;font-size:9px}
- .ps4-feature-meta{gap:6px;font-size:8px}
- .ps4-listing-sort{font-size:8px}
- .ps4-store-bottom-bar button{font-size:7px}
-}
-/* Keep the active route exclusive: legacy #homePage display rules must not leak into the store. */
+/* George Games Store — fresh PS4-era storefront shell. */
+/* Keep the store route isolated from the older dashboard's page display rules. */
 .page-view:not(.is-visible){display:none!important}
 #homePage.is-visible{display:flex!important}
 #storePage.is-visible,#libraryPage.is-visible,#accountPage.is-visible{display:block!important}
-.ps4-store-masthead{direction:ltr}
-.ps4-store-masthead-tools{direction:rtl}
+#appShell[data-route="store"] #homePage,
+#appShell[data-route="store"] #libraryPage,
+#appShell[data-route="store"] #accountPage{display:none!important}
+#appShell[data-route="store"] #storePage.is-visible{display:block!important}
+#appShell[data-route="store"] .console-topbar[hidden]{display:none!important}
 
-/* The app route is the source of truth when switching between the old home and new store screens. */
-.app-shell[data-route="store"] #homePage{display:none!important}
-.app-shell[data-route="store"] #storePage{display:block!important}
-.app-shell[data-route="home"] #homePage{display:flex!important}
-.app-shell[data-route="home"] #storePage{display:none!important}
-
-/* Use the store as a full-screen console app, without the George Games dashboard stacked above it. */
-.app-shell[data-route="store"] .console-topbar{display:none!important}
-.app-shell[data-route="store"] .main-content{min-height:100vh}
-.ps4-store.is-visible{min-height:100vh}
-.ps4-store-workspace{min-height:calc(100vh - 67px)}
-.ps4-store-sidebar{min-height:calc(100vh - 67px)}
-.ps4-store-brand{padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
-.ps4-store-brand:focus-visible{outline:2px solid #e5f9ff;outline-offset:4px}
-.ps4-empty-state{display:flex;min-height:280px;flex-direction:column;align-items:center;justify-content:center;padding:34px;text-align:center}
-.ps4-empty-state[hidden]{display:none!important}
-.ps4-empty-icon{display:grid;width:58px;height:58px;place-items:center;margin-bottom:14px;border:1px solid #a6d9ff78;border-radius:50%;background:#073c78;color:white;font-size:15px;font-weight:800;box-shadow:0 0 24px #57bfff22}
-.ps4-empty-state h2{margin:4px 0;color:#fff;font-size:22px}
-.ps4-empty-state>p:last-child{color:#b7d4ee;font-size:11px}
-.ps4-cart-overlay{position:fixed;z-index:100;inset:0;display:grid;place-items:center;padding:20px;background:#001833c9;backdrop-filter:blur(5px)}
-.ps4-cart-overlay[hidden]{display:none!important}
-.ps4-cart-dialog{position:relative;width:min(430px,100%);padding:30px;border:1px solid #a9d8ff81;background:linear-gradient(145deg,#075ba8,#04346f);box-shadow:0 20px 70px #00152ed1;color:white}
-.ps4-cart-close{position:absolute;top:11px;left:12px;width:30px;height:30px;border:1px solid #c7e7ff45;background:#ffffff0b;color:white;font-size:20px;cursor:pointer}
-.ps4-cart-dialog h2{margin:4px 0 20px;font-size:26px}
-.ps4-cart-empty{display:flex;flex-direction:column;align-items:center;gap:9px;padding:21px 12px;border-block:1px solid #c7e7ff35;text-align:center}
-.ps4-cart-empty>span{display:grid;width:46px;height:46px;place-items:center;border:1px solid #c7e7ff7d;border-radius:50%;color:#d8f2ff;font-size:18px}
-.ps4-cart-empty strong{font-size:14px}
-.ps4-cart-empty p{max-width:310px;margin:0;color:#c5dff5;font-size:10px;line-height:1.7}
-.ps4-cart-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+:root{
+  --gg-store-blue:#0871c9;
+  --gg-store-blue-bright:#168de0;
+  --gg-store-blue-deep:#06438e;
+  --gg-store-navy:#032b64;
+  --gg-store-line:#bde4ff30;
+  --gg-store-white:#f7fbff;
+  --gg-store-muted:#c1d8ee;
+}
+.app-shell[data-route="store"]{min-height:100vh;background:#0754a3}
+.app-shell[data-route="store"] .console-topbar[hidden]{display:none!important}
+.app-shell[data-route="store"] .main-content{
+  width:100%;max-width:none;min-height:100vh;margin:0;padding:0;overflow:visible;
+  background:linear-gradient(145deg,#0b67b4 0%,#07549d 47%,#06438d 100%);
+}
+#storePage.ps4-store,#storePage.ps4-store *{box-sizing:border-box}
+#storePage.ps4-store{display:none;min-height:100vh;overflow:hidden;color:var(--gg-store-white);background:radial-gradient(ellipse at 72% 5%,#41a7e52b,transparent 35%),linear-gradient(145deg,#0c70bf 0%,#0755a1 48%,#063e86 100%);font-family:Arial,"Segoe UI",sans-serif}
+#storePage.ps4-store.is-visible{display:block!important}
+#storePage.ps4-store[hidden]{display:none!important}
+#storePage.ps4-store button,#storePage.ps4-store input{font:inherit}
+#storePage.ps4-store button{color:inherit}
+#storePage.ps4-store button:focus-visible,#storePage.ps4-store a:focus-visible,#storePage.ps4-store input:focus-visible{outline:2px solid #e7f8ff;outline-offset:3px}
+#storePage.ps4-store .ps4-store-masthead{
+  position:relative;z-index:10;display:flex;min-height:78px;align-items:center;justify-content:space-between;gap:18px;
+  padding:0 clamp(22px,4.4vw,66px);border-bottom:1px solid #b8e0ff35;
+  background:linear-gradient(90deg,#06478e,#0878c8 54%,#0967b5);box-shadow:0 5px 18px #002c6345;direction:ltr
+}
+#storePage .ps4-store-brand{
+  appearance:none;display:flex;align-items:center;gap:12px;padding:0;border:0;background:transparent!important;
+  color:#fff;text-align:left;text-decoration:none;cursor:pointer
+}
+#storePage .ps4-store-brand-mark{display:grid;width:43px;height:43px;place-items:center;border:2px solid #e5f6ff;border-radius:50%;background:#f1f9ff;color:#0863ad;font-size:12px;font-weight:900;letter-spacing:-.12em;box-shadow:0 0 15px #9edbff56}
+#storePage .ps4-store-brand-name{display:flex;flex-direction:column;gap:3px;color:#fff;font-size:13px;letter-spacing:.16em}
+#storePage .ps4-store-brand-name small{color:#c4e3fb;font-size:9px;font-weight:500;letter-spacing:.05em}
+#storePage .ps4-store-account{display:flex;align-items:center;gap:18px;direction:rtl}
+#storePage .ps4-store-player{display:flex;align-items:center;gap:8px;color:#d6ebfb;font-size:11px}
+#storePage .ps4-store-player>i,#storePage .ps4-store-network>i{width:7px;height:7px;border-radius:50%;background:#79e6b2;box-shadow:0 0 9px #79e6b2}
+#storePage .ps4-store-player strong{color:#fff;font-size:12px;font-weight:650}
+#storePage .ps4-toolbar-button{position:relative;display:flex;min-height:38px;align-items:center;gap:8px;padding:6px 10px;border:1px solid transparent;border-radius:3px;background:transparent;color:#edf8ff;cursor:pointer;font-size:11px}
+#storePage .ps4-toolbar-button:hover{border-color:#ffffff55;background:#ffffff13}
+#storePage .ps4-toolbar-button svg,#storePage .ps4-search-panel svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6}
+#storePage .ps4-cart-button b{display:grid;min-width:18px;height:18px;place-items:center;border-radius:50%;background:#e8f6ff;color:#07539a;font-size:9px}
+#storePage .ps4-account-avatar{display:grid;width:34px;height:34px;place-items:center;padding:0;border:1px solid #d0edff9c;border-radius:50%;background:#084584;color:white;font-weight:800;cursor:pointer}
+#storePage .ps4-account-avatar:hover{box-shadow:0 0 0 3px #b8e6ff43}
+#storePage .ps4-search-panel{position:absolute;z-index:20;top:calc(100% - 1px);right:clamp(22px,4.4vw,66px);display:flex;width:min(430px,calc(100vw - 32px));align-items:center;gap:10px;padding:11px 13px;border:1px solid #b8e1ff88;background:#084b91;box-shadow:0 12px 28px #00285891}
+#storePage .ps4-search-panel[hidden]{display:none!important}
+#storePage .ps4-search-panel input{width:100%;min-width:0;padding:8px 3px;border:0;border-bottom:1px solid #b9e2ff58;background:transparent;color:#fff;direction:rtl}
+#storePage .ps4-search-panel input::placeholder{color:#c5ddf0}
+#storePage .ps4-search-panel button{width:30px;height:30px;border:0;background:transparent;color:#d8edfb;font-size:23px;cursor:pointer}
+#storePage .ps4-store-tabs-wrap{display:flex;min-height:51px;align-items:stretch;justify-content:space-between;padding:0 clamp(22px,4.4vw,66px);border-bottom:1px solid #b6ddff31;background:#064b96c9}
+#storePage .ps4-store-tabs{display:flex;align-items:stretch;gap:31px}
+#storePage .ps4-store-tab{position:relative;min-width:54px;padding:0 2px;border:0;background:transparent;color:#c8dff2;font-size:12px;cursor:pointer}
+#storePage .ps4-store-tab:hover,#storePage .ps4-store-tab.is-selected{color:#fff}
+#storePage .ps4-store-tab.is-selected{font-weight:700}
+#storePage .ps4-store-tab.is-selected:after{position:absolute;right:0;bottom:0;left:0;height:3px;background:#d7f4ff;content:""}
+#storePage .ps4-store-network{display:flex;align-items:center;gap:8px;color:#b7d4ec;font-size:8px;letter-spacing:.13em}
+#storePage .ps4-store-workspace{display:grid;grid-template-columns:222px minmax(0,1fr);min-height:calc(100vh - 129px);direction:ltr}
+#storePage .ps4-store-sidebar{position:relative;display:flex;min-height:calc(100vh - 129px);flex-direction:column;padding:28px 13px 20px 16px;border-right:1px solid #c0e4ff20;background:linear-gradient(180deg,#03478dba,#043b7cad);direction:rtl}
+#storePage .ps4-sidebar-label{display:flex;flex-direction:column;gap:5px;margin:0 8px 17px;padding:0 0 16px;border-bottom:1px solid #d5ecff24}
+#storePage .ps4-sidebar-label span{color:#fff;font-size:15px;font-weight:700}
+#storePage .ps4-sidebar-label b{color:#a9c9e4;font-size:9px;font-weight:400}
+#storePage .ps4-side-nav{display:flex;flex-direction:column;gap:3px}
+#storePage .ps4-side-link{display:flex;width:100%;min-height:40px;align-items:center;gap:11px;padding:0 11px;border:1px solid transparent;border-radius:2px;background:transparent;color:#d2e7f8;text-align:right;font-size:11px;cursor:pointer;transition:background .14s,border-color .14s}
+#storePage .ps4-side-link svg{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:#c7e5fa;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.55}
+#storePage .ps4-side-link>span{flex:1}
+#storePage .ps4-side-link>i{color:#aac8e0;font-size:17px;font-style:normal}
+#storePage .ps4-side-link:hover{background:#ffffff0d;color:#fff}
+#storePage .ps4-side-link.is-selected{border-color:#8dd1ff36;background:linear-gradient(90deg,#087fccbf,#0873bd70);color:#fff;box-shadow:inset 3px 0 #d3f2ff}
+#storePage .ps4-side-link.is-selected svg,#storePage .ps4-side-link.is-selected>i{color:#fff;stroke:#fff}
+#storePage .ps4-side-divider{height:1px;margin:9px 8px;background:#d5ecff26}
+#storePage .ps4-side-section-title{margin:1px 9px 7px;color:#9dbfe0;font-size:9px}
+#storePage .ps4-library-link{margin-top:1px}
+#storePage .ps4-sidebar-foot{display:flex;align-items:center;gap:8px;margin:auto 8px 0;padding-top:16px;border-top:1px solid #d5ecff26;color:#abcbe4;font-size:9px}
+#storePage .ps4-status-light{width:6px;height:6px;border-radius:50%;background:#79e6b2;box-shadow:0 0 8px #79e6b2}
+#storePage .ps4-store-main{min-width:0;direction:rtl}
+#storePage .ps4-store-content{max-width:1490px;margin:0 auto;padding:28px clamp(22px,3.6vw,55px) 38px}
+#storePage .ps4-store-heading{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:17px}
+#storePage .ps4-store-breadcrumb{display:flex;align-items:center;gap:9px;margin:0 0 7px;color:#bdd7ed;font-size:9px}
+#storePage .ps4-store-breadcrumb i{color:#87c6f0;font-size:14px;font-style:normal}
+#storePage .ps4-store-breadcrumb strong{color:#f1f8ff;font-weight:600}
+#storePage .ps4-store-heading h1{margin:0;color:#fff;font-size:clamp(26px,3vw,37px);font-weight:550;letter-spacing:-.04em}
+#storePage .ps4-store-heading>div>p:last-child{margin:5px 0 0;color:#c5dced;font-size:10px}
+#storePage .ps4-result-count{margin-bottom:4px;padding:6px 10px;border:1px solid #c5e5ff35;border-radius:2px;background:#06488955;color:#d9edfc;font-size:9px}
+#storePage .ps4-feature-card{position:relative;isolation:isolate;display:flex;min-height:clamp(280px,30vw,370px);align-items:center;overflow:hidden;border:1px solid #c5e5ff44;border-radius:2px;background:#06478e;box-shadow:0 12px 28px #002e6654}
+#storePage .ps4-feature-card[hidden],#storePage .ps4-game-card[hidden]{display:none!important}
+#storePage .ps4-feature-art{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 46%;filter:saturate(.9) brightness(.91)}
+#storePage .ps4-feature-shade{position:absolute;z-index:-1;inset:0;background:linear-gradient(270deg,#052552f5 0%,#063268e8 33%,#06458978 64%,#07558c0d 100%),linear-gradient(0deg,#032b5eab,transparent 76%)}
+#storePage .ps4-feature-copy{width:min(680px,79%);padding:clamp(24px,3.3vw,43px);text-align:right}
+#storePage .ps4-feature-eyebrow{display:flex;align-items:center;gap:8px;margin:0 0 13px;color:#d8eefa;font-size:9px;font-weight:700;letter-spacing:.08em}
+#storePage .ps4-feature-eyebrow>span{width:7px;height:7px;border-radius:50%;background:#7ce7b0;box-shadow:0 0 9px #7ce7b0}
+#storePage .ps4-feature-eyebrow i{color:#85c7f2;font-style:normal}
+#storePage .ps4-feature-series{margin:0;color:#bdd9ef;font-size:9px;letter-spacing:.15em}
+#storePage .ps4-feature-copy h2{margin:6px 0 4px;color:#fff;font-size:clamp(40px,5.3vw,64px);font-weight:600;line-height:1;letter-spacing:-.055em;text-shadow:0 3px 14px #001a3c90}
+#storePage .ps4-feature-copy h2 strong{color:#a5e0ff;font-weight:600}
+#storePage .ps4-feature-description{max-width:520px;margin:11px 0 13px;color:#e0eff9;font-size:11px;line-height:1.8}
+#storePage .ps4-feature-meta{display:flex;align-items:center;gap:8px;color:#c8dff1;font-size:9px}
+#storePage .ps4-feature-meta i{width:3px;height:3px;border-radius:50%;background:#94caf0}
+#storePage .ps4-feature-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:19px}
+#storePage .ps4-primary-action,#storePage .ps4-secondary-action,#storePage .ps4-install-action{display:inline-flex;min-height:37px;align-items:center;justify-content:center;gap:8px;padding:0 15px;border-radius:2px;font-size:10px;font-weight:700;text-decoration:none;cursor:pointer}
+#storePage .ps4-primary-action{border:1px solid #e9f8ff;background:#e9f8ff;color:#075098;box-shadow:0 4px 13px #001a3933}
+#storePage .ps4-primary-action:hover{background:#fff;box-shadow:0 0 0 2px #83d7ff66}
+#storePage .ps4-primary-action>span{font-size:11px}
+#storePage .ps4-install-action{border:1px solid #c5ebff;background:#087bc5;color:#fff}
+#storePage .ps4-install-action:hover{background:#1395df}
+#storePage .ps4-secondary-action{border:1px solid #d1eaff83;background:#042c5675;color:#fff}
+#storePage .ps4-secondary-action:hover{background:#ffffff1f}
+#storePage .ps4-secondary-action>span{font-size:14px}
+#storePage .ps4-feature-status{display:flex;justify-content:space-between;gap:12px;margin-top:18px;color:#d2e5f3;font-size:8px}
+#storePage .ps4-feature-status>span{display:flex;align-items:center;gap:6px}
+#storePage .ps4-feature-status>span:last-child{color:#c2d8e9;letter-spacing:.04em}
+#storePage .ps4-feature-status .status-dot{width:5px;height:5px;border-radius:50%;background:#7ee6b0;box-shadow:0 0 7px #76dfa8}
+#storePage .ps4-feature-index{position:absolute;bottom:20px;left:22px;display:flex;align-items:center;gap:9px;color:#e7f5ff;direction:ltr}
+#storePage .ps4-feature-index b{font-size:20px;font-weight:500}
+#storePage .ps4-feature-index i{width:34px;height:1px;background:#dcf1ff99}
+#storePage .ps4-feature-index small{color:#cde3f6;font-size:7px;letter-spacing:.12em}
+#storePage .ps4-store-listing{margin-top:24px}
+#storePage .ps4-listing-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:13px}
+#storePage .ps4-listing-kicker{color:#b3d5ee;font-size:8px;letter-spacing:.13em}
+#storePage .ps4-listing-heading h2{margin:3px 0 0;color:#fff;font-size:19px;font-weight:600;letter-spacing:-.025em}
+#storePage .ps4-listing-sort{display:flex;align-items:center;gap:7px;margin-bottom:2px;padding:6px 9px;border:1px solid #c5e5ff35;background:#0648894d;color:#c1d8eb;font-size:9px;cursor:pointer}
+#storePage .ps4-listing-sort strong{color:#fff;font-weight:600}
+#storePage .ps4-listing-sort i{color:#aed8f5;font-size:13px;font-style:normal}
+#storePage .ps4-game-grid{display:grid;grid-template-columns:repeat(2,minmax(0,240px));gap:15px}
+#storePage .ps4-game-card{display:flex;min-width:0;flex-direction:column;overflow:hidden;border:1px solid #bfdfff35;border-radius:2px;background:linear-gradient(180deg,#07539b,#064582);box-shadow:0 7px 19px #00295840;transition:transform .16s,border-color .16s,box-shadow .16s}
+#storePage .ps4-game-card:hover{transform:translateY(-2px);border-color:#b6e5ff;box-shadow:0 0 0 2px #80d7ff38,0 12px 23px #00265a73}
+#storePage .ps4-game-art{position:relative;display:block;width:100%;aspect-ratio:1.61;overflow:hidden;padding:0;border:0;background:#092f58;color:#fff;cursor:pointer}
+#storePage .ps4-game-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .25s,filter .25s}
+#storePage .ps4-game-card:hover .ps4-game-art img{transform:scale(1.04);filter:brightness(1.08)}
+#storePage .ps4-game-art:after{position:absolute;inset:45% 0 0;background:linear-gradient(0deg,#001c3dd9,transparent);content:""}
+#storePage .ps4-tile-play{position:absolute;z-index:2;top:50%;left:50%;display:grid;width:38px;height:38px;place-items:center;border:1px solid #e2f5ffb0;border-radius:50%;background:#043e7f9c;color:white;font-size:12px;opacity:0;transform:translate(-50%,-50%) scale(.93);transition:opacity .16s,transform .16s}
+#storePage .ps4-game-card:hover .ps4-tile-play,#storePage .ps4-game-art:focus-visible .ps4-tile-play{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#storePage .ps4-tile-platform{position:absolute;z-index:2;right:10px;bottom:8px;color:#e2f4ff;font-size:7px;font-weight:700;letter-spacing:.15em;text-shadow:0 2px 5px #001932}
+#storePage .ps4-game-info{padding:11px 12px 6px;text-align:right}
+#storePage .ps4-game-genre{color:#b1cfe7;font-size:8px}
+#storePage .ps4-game-info h3{margin:4px 0;color:#fff;font-size:14px;font-weight:650}
+#storePage .ps4-game-info h3 em{color:#c5e3f6;font-size:11px;font-style:normal;font-weight:500}
+#storePage .ps4-game-info p{margin:0;color:#bed4e8;font-size:9px}
+#storePage .ps4-game-price{margin-top:10px;color:#fff;font-size:10px;font-weight:700}
+#storePage .ps4-game-status{display:flex;justify-content:space-between;gap:8px;margin:8px 12px 10px;padding-top:8px;border-top:1px solid #d4e8f522;color:#deedf8;font-size:8px}
+#storePage .ps4-game-status>span{display:flex;align-items:center;gap:5px}
+#storePage .ps4-game-status .status-dot{width:5px;height:5px;border-radius:50%;background:#7fe7ae;box-shadow:0 0 7px #76dfa8}
+#storePage .ps4-tile-install{display:none}
+#storePage .ps4-store-bottom-bar{display:flex;align-items:center;gap:9px;margin-top:24px;padding:14px 0 0;border-top:1px solid #b7ddff25;color:#c9dff0;font-size:8px}
+#storePage .ps4-bottom-mark{display:grid;width:24px;height:24px;place-items:center;border:1px solid #c0e2ff7a;border-radius:50%;color:#fff;font-size:8px;font-weight:800}
+#storePage .ps4-store-bottom-bar>i{width:3px;height:3px;border-radius:50%;background:#85b9e3}
+#storePage .ps4-store-bottom-bar>span:last-of-type{color:#b9d2e8}
+#storePage .ps4-store-bottom-bar button{margin-right:auto;padding:6px 9px;border:1px solid #b9ddff45;border-radius:2px;background:#003b7a44;color:#e7f3ff;font-size:8px;cursor:pointer}
+#storePage .ps4-store-bottom-bar button:hover{background:#ffffff18}
+#storePage .ps4-store-bottom-bar button b{margin-right:4px;color:#c2e9ff;font-size:12px}
+#storePage .ps4-empty-state{display:flex;min-height:280px;flex-direction:column;align-items:center;justify-content:center;padding:34px;text-align:center}
+#storePage .ps4-empty-state[hidden]{display:none!important}
+#storePage .ps4-empty-icon{display:grid;width:58px;height:58px;place-items:center;margin-bottom:14px;border:1px solid #a6d9ff78;border-radius:50%;background:#073c78;color:white;font-size:15px;font-weight:800;box-shadow:0 0 24px #57bfff22}
+#storePage .ps4-empty-state h2{margin:4px 0;color:#fff;font-size:22px}
+#storePage .ps4-empty-state>p:last-child{color:#c2daed;font-size:11px}
+#storePage .ps4-cart-overlay{position:fixed;z-index:100;inset:0;display:grid;place-items:center;padding:20px;background:#001833c9;backdrop-filter:blur(5px)}
+#storePage .ps4-cart-overlay[hidden]{display:none!important}
+#storePage .ps4-cart-dialog{position:relative;width:min(430px,100%);padding:30px;border:1px solid #a9d8ff81;background:linear-gradient(145deg,#075ba8,#04346f);box-shadow:0 20px 70px #00152ed1;color:white}
+#storePage .ps4-cart-close{position:absolute;top:11px;left:12px;width:30px;height:30px;border:1px solid #c7e7ff45;background:#ffffff0b;color:white;font-size:20px;cursor:pointer}
+#storePage .ps4-cart-dialog h2{margin:4px 0 20px;font-size:26px}
+#storePage .ps4-cart-empty{display:flex;flex-direction:column;align-items:center;gap:9px;padding:21px 12px;border-block:1px solid #c7e7ff35;text-align:center}
+#storePage .ps4-cart-empty>span{display:grid;width:46px;height:46px;place-items:center;border:1px solid #c7e7ff7d;border-radius:50%;color:#d8f2ff;font-size:18px}
+#storePage .ps4-cart-empty strong{font-size:14px}
+#storePage .ps4-cart-empty p{max-width:310px;margin:0;color:#c8ddf0;font-size:10px;line-height:1.7}
+#storePage .ps4-cart-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+@media(max-width:980px){
+ #storePage .ps4-store-workspace{grid-template-columns:190px minmax(0,1fr)}
+ #storePage .ps4-store-sidebar{padding-right:10px;padding-left:10px}
+ #storePage .ps4-feature-copy{width:88%}
+ #storePage .ps4-game-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 @media(max-width:700px){
- .ps4-store-workspace{min-height:calc(100vh - 59px)}
- .ps4-store-sidebar{min-height:0}
- .ps4-side-nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #storePage.ps4-store{min-height:100vh}
+ #storePage .ps4-store-masthead{min-height:62px;padding:0 14px}
+ #storePage .ps4-store-brand-mark{width:34px;height:34px;font-size:10px}
+ #storePage .ps4-store-brand-name{font-size:10px}
+ #storePage .ps4-store-account{gap:4px}
+ #storePage .ps4-store-player{display:none}
+ #storePage .ps4-toolbar-button{gap:5px;padding:5px 7px;font-size:9px}
+ #storePage .ps4-store-tabs-wrap{min-height:42px;padding:0 14px}
+ #storePage .ps4-store-tabs{justify-content:space-between;gap:10px}
+ #storePage .ps4-store-tab{min-width:0;font-size:9px}
+ #storePage .ps4-store-network{display:none}
+ #storePage .ps4-store-workspace{display:flex;min-height:calc(100vh - 104px);flex-direction:column}
+ #storePage .ps4-store-sidebar{min-height:0;order:2;padding:10px 12px;border-top:1px solid #b1d8ff25;border-right:0}
+ #storePage .ps4-sidebar-label,#storePage .ps4-side-divider,#storePage .ps4-side-section-title,#storePage .ps4-sidebar-foot{display:none}
+ #storePage .ps4-side-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ #storePage .ps4-side-link{min-height:36px;justify-content:center;gap:6px;padding:0 5px;font-size:9px}
+ #storePage .ps4-side-link svg{width:14px;height:14px}
+ #storePage .ps4-side-link>i{display:none}
+ #storePage .ps4-side-link.is-selected{box-shadow:inset 0 -2px #b8e9ff}
+ #storePage .ps4-store-main{order:1}
+ #storePage .ps4-store-content{padding:20px 14px 24px}
+ #storePage .ps4-store-heading{margin-bottom:12px}
+ #storePage .ps4-store-heading h1{font-size:27px}
+ #storePage .ps4-result-count{padding:5px 7px;font-size:8px}
+ #storePage .ps4-feature-card{min-height:320px}
+ #storePage .ps4-feature-art{object-position:58% center}
+ #storePage .ps4-feature-shade{background:linear-gradient(270deg,#032456ef 0%,#052b54dc 52%,#06376754 100%),linear-gradient(0deg,#042043b0,transparent 72%)}
+ #storePage .ps4-feature-copy{width:100%;padding:22px 17px}
+ #storePage .ps4-feature-copy h2{font-size:43px}
+ #storePage .ps4-feature-description{max-width:360px;font-size:10px}
+ #storePage .ps4-feature-status>span:last-child,#storePage .ps4-feature-index{display:none}
+ #storePage .ps4-game-grid{gap:9px}
+ #storePage .ps4-game-info{padding:9px 9px 5px}
+ #storePage .ps4-game-info h3{font-size:12px}
+ #storePage .ps4-game-info h3 em{font-size:9px}
+ #storePage .ps4-game-info p{font-size:8px}
+ #storePage .ps4-game-status{margin:7px 9px 9px;font-size:7px}
+ #storePage .ps4-store-bottom-bar>span:last-of-type,#storePage .ps4-store-bottom-bar>i{display:none}
+}
+@media(max-width:430px){
+ #storePage .ps4-store-account{gap:0}
+ #storePage .ps4-toolbar-button span{font-size:8px}
+ #storePage .ps4-toolbar-button svg{width:14px;height:14px}
+ #storePage .ps4-store-tabs{gap:6px}
+ #storePage .ps4-store-tab{font-size:8px}
+ #storePage .ps4-store-content{padding-right:11px;padding-left:11px}
+ #storePage .ps4-game-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #storePage .ps4-game-info h3{font-size:11px}
+ #storePage .ps4-game-status{align-items:flex-start;flex-direction:column}
+ #storePage .ps4-feature-card{min-height:335px}
+ #storePage .ps4-feature-actions{gap:6px}
+ #storePage .ps4-primary-action,#storePage .ps4-secondary-action,#storePage .ps4-install-action{min-height:34px;padding:0 9px;font-size:9px}
+ #storePage .ps4-feature-meta{gap:6px;font-size:8px}
+ #storePage .ps4-listing-sort{font-size:8px}
+ #storePage .ps4-store-bottom-bar button{font-size:7px}
 }

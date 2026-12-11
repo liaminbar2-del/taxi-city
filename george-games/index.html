@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#061321">
+  <meta name="theme-color" content="#064b9b">
   <meta name="description" content="George Games — מרכז המשחקים שלך.">
   <link rel="manifest" href="/manifest.webmanifest?v=3">
   <link rel="icon" href="./icon.svg?v=3" type="image/svg+xml">
@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://pzxupuryrjgbboldfrna.supabase.co">
   <link rel="stylesheet" href="./app.css?v=5">
   <link rel="stylesheet" href="./ps5-home.css?v=3">
-  <link rel="stylesheet" href="./ps4-store.css?v=4">
+  <link rel="stylesheet" href="./ps4-store.css?v=5">
   <title>George Games — מרכז המשחקים שלך</title>
 </head>
 <body>
@@ -171,20 +171,37 @@
         <section class="page-view store-page ps4-store" id="storePage" data-page="store" data-store-filter="featured">
           <header class="ps4-store-masthead">
             <button class="ps4-store-brand" type="button" data-route="home" aria-label="חזרה למשחקים">
-              <span class="ps4-store-brand-mark" aria-hidden="true"><span>G</span><i>G</i></span>
-              <span class="ps4-store-brand-name"><strong>GEORGE GAMES</strong><small>STORE</small></span>
+              <span class="ps4-store-brand-mark" aria-hidden="true">GG</span>
+              <span class="ps4-store-brand-name"><strong>GEORGE GAMES</strong><small>חנות המשחקים</small></span>
             </button>
-            <div class="ps4-store-masthead-tools">
+            <div class="ps4-store-account">
               <span class="ps4-store-player"><i></i><span>מחובר בתור</span><strong id="storePlayerName">השחקן שלי</strong></span>
-              <button class="ps4-toolbar-button" type="button" data-store-search><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg><span>חיפוש</span></button>
-              <button class="ps4-toolbar-button" type="button" data-store-cart aria-label="פתיחת סל הקניות"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6"></path><circle cx="10" cy="20" r="1.2"></circle><circle cx="18" cy="20" r="1.2"></circle></svg><span>הסל</span><b id="storeCartCount">0</b></button>
+              <button class="ps4-toolbar-button" type="button" data-store-search aria-expanded="false" aria-controls="storeSearchPanel" aria-label="חיפוש בחנות"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg><span>חיפוש</span></button>
+              <button class="ps4-toolbar-button ps4-cart-button" type="button" data-store-cart aria-label="פתיחת סל הקניות"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6"></path><circle cx="10" cy="20" r="1.2"></circle><circle cx="18" cy="20" r="1.2"></circle></svg><span>סל הקניות</span><b id="storeCartCount">0</b></button>
+              <button class="ps4-account-avatar" type="button" data-route="account" aria-label="פתיחת הפרופיל"><span id="storePlayerInitial">G</span></button>
+            </div>
+            <div class="ps4-search-panel" id="storeSearchPanel" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+              <input id="storeSearchInput" type="search" placeholder="חיפוש משחקים בחנות" aria-label="חיפוש משחקים בחנות">
+              <button type="button" data-store-search-close aria-label="סגירת החיפוש">×</button>
             </div>
           </header>
 
+          <div class="ps4-store-tabs-wrap">
+            <nav class="ps4-store-tabs" role="tablist" aria-label="מדורי החנות">
+              <button class="ps4-store-tab is-selected" type="button" role="tab" aria-selected="true" data-store-filter="featured">מה חם</button>
+              <button class="ps4-store-tab" type="button" role="tab" aria-selected="false" data-store-filter="games">משחקים</button>
+              <button class="ps4-store-tab" type="button" role="tab" aria-selected="false" data-store-filter="deals">מבצעים</button>
+              <button class="ps4-store-tab" type="button" role="tab" aria-selected="false" data-store-filter="addons">תוספות</button>
+              <button class="ps4-store-tab" type="button" role="tab" aria-selected="false" data-store-filter="coming">בקרוב</button>
+            </nav>
+            <span class="ps4-store-network"><i></i> GEORGE GAMES NETWORK</span>
+          </div>
+
           <div class="ps4-store-workspace">
             <aside class="ps4-store-sidebar" aria-label="ניווט בחנות">
-              <div class="ps4-sidebar-label"><span>חנות משחקים</span><b>GEORGE GAMES</b></div>
-              <nav class="ps4-side-nav" aria-label="מדורי החנות">
+              <div class="ps4-sidebar-label"><span>חנות משחקים</span><b>גלו את המשחק הבא שלכם</b></div>
+              <nav class="ps4-side-nav" aria-label="קטגוריות">
                 <button class="ps4-side-link is-selected" type="button" data-store-filter="featured" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 14.8 9l6.5.7-4.8 4.5 1.3 6.4-5.8-3.3-5.8 3.3 1.3-6.4-4.8-4.5L9 9l3-6Z"></path></svg><span>מה חם</span><i>›</i></button>
                 <button class="ps4-side-link" type="button" data-store-filter="trending" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 17 6-6 4 4 8-9"></path><path d="M15 6h6v6"></path></svg><span>במגמה</span><i>›</i></button>
                 <button class="ps4-side-link" type="button" data-store-filter="popular" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.6-4.5 6.4-.9L12 3Z"></path></svg><span>פופולריים</span><i>›</i></button>
@@ -192,23 +209,24 @@
                 <button class="ps4-side-link" type="button" data-store-filter="for-you" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"></path></svg><span>בשבילך</span><i>›</i></button>
                 <div class="ps4-side-divider"></div>
                 <span class="ps4-side-section-title">קטגוריות</span>
-                <button class="ps4-side-link" type="button" data-store-filter="games" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M8 4v16m4-12h5m-5 4h5"></path></svg><span>משחקים</span><i>›</i></button>
+                <button class="ps4-side-link" type="button" data-store-filter="games" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M8 4v16m4-12h5m-5 4h5"></path></svg><span>כל המשחקים</span><i>›</i></button>
                 <button class="ps4-side-link" type="button" data-store-filter="free" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12h8M12 8v8"></path></svg><span>משחקים חינמיים</span><i>›</i></button>
+                <button class="ps4-side-link" type="button" data-store-filter="available" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg><span>זמין עכשיו</span><i>›</i></button>
                 <button class="ps4-side-link" type="button" data-store-filter="coming" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg><span>בקרוב</span><i>›</i></button>
                 <button class="ps4-side-link" type="button" data-store-filter="addons" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5z"></path><path d="M12 8v8m-4-4h8"></path></svg><span>תוספות</span><i>›</i></button>
                 <div class="ps4-side-divider"></div>
                 <button class="ps4-side-link ps4-library-link" type="button" data-route="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8m-8 4h8m-8 4h5"></path></svg><span>הספרייה שלך</span><i>2</i></button>
               </nav>
-              <div class="ps4-sidebar-foot"><span class="ps4-status-light"></span><span>חשבון George ID מחובר</span></div>
+              <div class="ps4-sidebar-foot"><span class="ps4-status-light"></span><span>George ID מחובר</span></div>
             </aside>
 
             <div class="ps4-store-main">
               <div class="ps4-store-content">
                 <div class="ps4-store-heading">
                   <div>
-                    <p class="ps4-store-breadcrumb"><span>חנות</span><i>›</i><span>משחקים</span><i>›</i><strong>מומלצים</strong></p>
+                    <p class="ps4-store-breadcrumb"><span>חנות משחקים</span><i>›</i><strong id="ps4StoreBreadcrumb">מה חם</strong></p>
                     <h1 id="ps4StorePageTitle">מה חדש</h1>
-                    <p>המשחקים של George Games במקום אחד.</p>
+                    <p>העולמות החדשים של George Games מחכים לכם.</p>
                   </div>
                   <span class="ps4-result-count" id="ps4StoreResultCount">2 משחקים</span>
                 </div>
@@ -220,14 +238,14 @@
                     <p class="ps4-feature-eyebrow"><span></span> GEORGE GAMES ORIGINAL <i>·</i> זמין עכשיו</p>
                     <p class="ps4-feature-series">METRODRIVE · CITY SIMULATOR</p>
                     <h2>Taxi City <strong>1</strong></h2>
-                    <p class="ps4-feature-description">עלה על ההגה וחזור למטרודרייב. החשבון וההתקדמות שלך מהמשחק הראשון ממשיכים איתך.</p>
-                    <div class="ps4-feature-meta"><span>משחק נהיגה</span><i></i><span>חינם</span><i></i><span>התקנה מיידית</span></div>
+                    <p class="ps4-feature-description">חזרו אל ההגה במטרודרייב. התחברו עם חשבון Taxi הקיים והמשיכו בדיוק מהמקום שבו עצרתם.</p>
+                    <div class="ps4-feature-meta"><span>משחק נהיגה</span><i></i><span>חינם</span><i></i><span>זמין עכשיו</span></div>
                     <div class="ps4-feature-actions">
                       <button class="ps4-primary-action" type="button" data-launch="city"><span>▶</span> שחק עכשיו</button>
                       <a class="game-install-action ps4-install-action" data-game-install="city" target="_blank" rel="noopener">התקן משחק</a>
                       <button class="ps4-secondary-action" type="button" data-route="library">פרטי המשחק <span>←</span></button>
                     </div>
-                    <div class="ps4-feature-status game-card-foot"><span><i class="status-dot"></i> זמין להורדה</span><span>GEORGE ID · השמירה שלך נשמרת</span></div>
+                    <div class="ps4-feature-status game-card-foot"><span><i class="status-dot"></i> זמין להורדה</span><span>GEORGE ID · השמירה שלך מחוברת</span></div>
                   </div>
                   <span class="ps4-feature-index"><b>01</b><i></i><small>METRODRIVE</small></span>
                 </article>
@@ -241,8 +259,8 @@
 
                 <section class="ps4-store-listing" id="ps4StoreListing" aria-labelledby="ps4StoreListingTitle">
                   <div class="ps4-listing-heading">
-                    <div><span class="ps4-listing-kicker">גלו משחקים</span><h2 id="ps4StoreListingTitle">משחקים מומלצים</h2></div>
-                    <button class="ps4-listing-sort" type="button" data-store-sort aria-label="שינוי סדר המשחקים">מיון: <strong id="ps4StoreSortLabel">מומלצים</strong><i>⌄</i></button>
+                    <div><span class="ps4-listing-kicker">האוסף של George Games</span><h2 id="ps4StoreListingTitle">משחקים מומלצים</h2></div>
+                    <button class="ps4-listing-sort" type="button" data-store-sort aria-label="שינוי סדר המשחקים">מיון <strong id="ps4StoreSortLabel">מומלצים</strong><i>⌄</i></button>
                   </div>
                   <div class="ps4-game-grid" id="ps4GameGrid">
                     <article class="ps4-game-card" data-game-card data-store-game="city" data-search="metrodrive city simulator city taxi game 1">
@@ -272,7 +290,7 @@
               <div class="ps4-cart-empty">
                 <span aria-hidden="true">0</span>
                 <strong>הסל שלך ריק</strong>
-                <p>אין משחקים בתשלום כרגע. Taxi City 1 זמין להתקנה בחינם; ההורדה תיפתח ישירות מהעמוד שלו.</p>
+                <p>אין כרגע משחקים בתשלום. Taxi City 1 זמין להתקנה בחינם; הורדת משחק תיפתח בעמוד שלו.</p>
               </div>
               <div class="ps4-cart-actions">
                 <button class="ps4-primary-action" type="button" data-store-cart-close>המשך בחנות</button>
@@ -309,6 +327,6 @@
         <div class="no-results" id="noResults" hidden><span>⌕</span><strong>לא מצאנו משחק בשם הזה</strong><p>אפשר לנסות מילת חיפוש אחרת.</p></div>
       </main>
     </div>
-  <script type="module" src="./app.js?v=5"></script>
+  <script type="module" src="./app.js?v=6"></script>
 </body>
 </html>
