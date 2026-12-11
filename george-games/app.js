@@ -540,7 +540,7 @@ $("#gameSearch").addEventListener("input", () => {
   if (storeInput && document.activeElement !== storeInput) storeInput.value = $("#gameSearch").value;
   const query = $("#gameSearch").value.trim().toLowerCase();
   const filter = $("#storePage").dataset.storeFilter || "featured";
-  const cards = [...document.querySelectorAll("[data-game-card]")];
+  const cards = [...document.querySelectorAll("[data-game-card], .ps5-game-tile")];
   let found = false;
   cards.forEach((card) => {
     const match = !query || ((card.dataset.search || "") + " " + card.textContent).toLowerCase().includes(query);
