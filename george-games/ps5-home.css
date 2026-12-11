@@ -294,3 +294,16 @@ button{color:inherit}
  .auth-panel{padding:22px 22px 16px}
 }
 @media(max-width:430px){.auth-panel{padding:20px 18px 15px}}
+
+
+/* Carry the blue PS5 palette through the George Games opening sequence and mark. */
+.boot-screen{background:radial-gradient(ellipse at 50% 49%,#17446c88 0,#10253bb8 31%,transparent 64%),radial-gradient(ellipse at 50% 110%,#123b5f 0,transparent 48%),#061321}
+.boot-screen:before{border-color:#9edaff22}
+.boot-screen:after{border-color:#55b5ff1b}
+.boot-monogram{filter:drop-shadow(0 0 36px #48aaff88)}
+.boot-monogram span:last-child{color:#58baff}
+.boot-rule{background:linear-gradient(transparent,#75c6ff,#e2f5ff,transparent)}
+.boot-wordmark span:last-child{color:#75c6ff}
+.boot-bottom{color:#bdd2e3}
+.boot-pulse{background:#55baff;box-shadow:0 0 14px #55baff}
+.brand-mark img{filter:hue-rotate(300deg) saturate(1.05)}
