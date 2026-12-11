@@ -25,7 +25,7 @@
   background:linear-gradient(145deg,#0b67b4 0%,#07549d 47%,#06438d 100%);
 }
 #storePage.ps4-store,#storePage.ps4-store *{box-sizing:border-box}
-#storePage.ps4-store{display:none;min-height:100vh;overflow:hidden;color:var(--gg-store-white);background:radial-gradient(ellipse at 72% 5%,#41a7e52b,transparent 35%),linear-gradient(145deg,#0c70bf 0%,#0755a1 48%,#063e86 100%);font-family:Arial,"Segoe UI",sans-serif}
+#storePage.ps4-store{display:none;width:100%;max-width:none!important;min-height:100vh;margin:0!important;padding:0!important;overflow:hidden;color:var(--gg-store-white);background:radial-gradient(ellipse at 72% 5%,#41a7e52b,transparent 35%),linear-gradient(145deg,#0c70bf 0%,#0755a1 48%,#063e86 100%);font-family:Arial,"Segoe UI",sans-serif}
 #storePage.ps4-store.is-visible{display:block!important}
 #storePage.ps4-store[hidden]{display:none!important}
 #storePage.ps4-store button,#storePage.ps4-store input{font:inherit}
