@@ -1,5 +1,6 @@
 const MAIN_ORIGIN = "https://taxicity.onrender.com";
 const MIAMI_ORIGIN = "https://taxicity-miami-v2.onrender.com";
+const TAXI2_RELEASE_AT = Date.parse("2027-01-01T00:00:00+02:00");
 const SUPABASE_URL = "https://pzxupuryrjgbboldfrna.supabase.co";
 const SUPABASE_KEY = "sb_publishable_DfP264XeZ6SIO2zlyLZOVg_HtMk0a_h";
 const SUPABASE_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm";
@@ -19,16 +20,16 @@ const passwordInput = $("#password");
 const games = {
   city: {
     id: "city",
-    name: "MetroDrive",
-    subtitle: "City Simulator",
-    url: MAIN_ORIGIN + "/",
+    name: "Taxi City 1",
+    subtitle: "MetroDrive · City Simulator",
+    url: MAIN_ORIGIN + "/taxi-1/",
     origin: MAIN_ORIGIN,
     userLabel: "המשחק הראשון"
   },
   miami: {
     id: "miami",
-    name: "MetroDrive: Miami",
-    subtitle: "Miami V2",
+    name: "Taxi City 2",
+    subtitle: "MetroDrive · Miami",
     url: MIAMI_ORIGIN + "/",
     origin: MIAMI_ORIGIN,
     userLabel: "המשחק השני"
@@ -40,6 +41,67 @@ let activeSession = null;
 let activeGame = null;
 let createMode = false;
 let deferredInstallPrompt = null;
+
+function isTaxi2Released() {
+  return Date.now() >= TAXI2_RELEASE_AT;
+}
+function releaseCountdown() {
+  const remaining = Math.max(0, TAXI2_RELEASE_AT - Date.now());
+  const days = Math.floor(remaining / 86400000);
+  const hours = Math.floor((remaining % 86400000) / 3600000);
+  const minutes = Math.floor((remaining % 3600000) / 60000);
+  const seconds = Math.floor((remaining % 60000) / 1000);
+  return [days ? days + " ימים" : "", hours + " שעות", minutes + " דקות", seconds + " שניות"].filter(Boolean).join(" ");
+}
+function updateGameInstallActions() {
+  const taxi2Unlocked = isTaxi2Released();
+  document.querySelectorAll('[data-launch="miami"]').forEach((button) => { button.disabled = !taxi2Unlocked; });
+  document.querySelectorAll("[data-game-card]").forEach((card) => {
+    const isMiami = (card.dataset.search || "").toLowerCase().includes("miami");
+    let link = card.querySelector("[data-game-install]");
+    if (!link) {
+      link = document.createElement("a");
+      link.className = "game-install-action";
+      link.dataset.gameInstall = isMiami ? "miami" : "city";
+      link.target = "_blank";
+      link.rel = "noopener";
+      card.append(link);
+    }
+    if (isMiami && !isTaxi2Released()) {
+      link.removeAttribute("href");
+      link.setAttribute("aria-disabled", "true");
+      link.tabIndex = -1;
+      link.textContent = "Taxi City 2 · התקנה בעוד " + releaseCountdown();
+      card.querySelectorAll('[data-launch="miami"]').forEach((button) => { button.disabled = true; });
+      const status = card.querySelector(".game-card-foot > span:first-child");
+      if (status) status.textContent = "ההשקה ב־1 בינואר 2027";
+    } else {
+      link.href = isMiami ? MIAMI_ORIGIN + "/install.html" : "/taxi-1/install.html";
+      link.removeAttribute("aria-disabled");
+      link.tabIndex = 0;
+      link.textContent = isMiami ? "↓ התקן את Taxi City 2" : "↓ התקן את Taxi City 1";
+      card.querySelectorAll('[data-launch="' + (isMiami ? "miami" : "city") + '"]').forEach((button) => { button.disabled = false; });
+      const status = card.querySelector(".game-card-foot > span:first-child");
+      if (status) status.textContent = isMiami ? "זמין להתקנה ולמשחק" : "זמין להתקנה ולמשחק";
+    }
+  });
+}
+function showTaxi2ReleaseNotice() {
+  let notice = document.getElementById("taxi2ReleaseNotice");
+  if (!notice) {
+    notice = document.createElement("div");
+    notice.id = "taxi2ReleaseNotice";
+    notice.className = "taxi2-release-notice";
+    notice.setAttribute("role", "status");
+    notice.setAttribute("aria-live", "polite");
+    document.body.append(notice);
+  }
+  notice.textContent = "Taxi City 2 ייפתח למשחק ולהתקנה ב־1 בינואר 2027 בשעה 00:00 לפי שעון ישראל.";
+  notice.classList.add("is-visible");
+  clearTimeout(showTaxi2ReleaseNotice.timer);
+  showTaxi2ReleaseNotice.timer = setTimeout(() => notice.classList.remove("is-visible"), 4200);
+}
+
 
 const rememberedChoice = (() => {
   try { return localStorage.getItem("taxi-remember") !== "no"; }
@@ -288,6 +350,10 @@ function renderRoute(route) {
 }
 
 function launchGame(id) {
+  if (id === "miami" && !isTaxi2Released()) {
+    showTaxi2ReleaseNotice();
+    return;
+  }
   const game = games[id];
   if (!game || !activeSession) {
     showAuth("התחבר עם החשבון הקיים שלך כדי להיכנס למשחקים.");
@@ -398,5 +464,7 @@ $("#installApp").addEventListener("click", async () => {
   $("#installApp").hidden = true;
 });
 
+updateGameInstallActions();
+setInterval(updateGameInstallActions, 1000);
 initializeAuth();
 
