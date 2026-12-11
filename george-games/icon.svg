@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="42" y1="36" x2="469" y2="486" gradientUnits="userSpaceOnUse"><stop stop-color="#211034"/><stop offset=".55" stop-color="#100c1c"/><stop offset="1" stop-color="#090811"/></linearGradient>
+    <linearGradient id="violet" x1="104" y1="91" x2="405" y2="411" gradientUnits="userSpaceOnUse"><stop stop-color="#e2c7ff"/><stop offset=".46" stop-color="#b779ff"/><stop offset="1" stop-color="#8d4bd7"/></linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientTransform="matrix(0 251 -251 0 255 148)" gradientUnits="userSpaceOnUse"><stop stop-color="#a958ff" stop-opacity=".32"/><stop offset="1" stop-color="#a958ff" stop-opacity="0"/></radialGradient>
+    <filter id="shadow" x="40" y="39" width="432" height="434" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="24"/></filter>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="112" fill="url(#glow)"/>
+  <path d="M100 205c0-82 67-149 149-149h14c82 0 149 67 149 149v103c0 82-67 149-149 149h-14c-82 0-149-67-149-149V205Z" fill="#b566ff" opacity=".13" filter="url(#shadow)"/>
+  <rect x="26" y="26" width="460" height="460" rx="96" fill="none" stroke="url(#violet)" stroke-opacity=".64" stroke-width="3"/>
+  <path d="M256 79c-99 0-179 80-179 179s80 179 179 179 179-80 179-179" fill="none" stroke="url(#violet)" stroke-opacity=".18" stroke-width="3"/>
+  <path d="M102 332c24 20 52 35 83 43m142 0c31-8 59-23 83-43" fill="none" stroke="#e4d1ff" stroke-opacity=".32" stroke-width="4" stroke-linecap="round"/>
+  <text x="256" y="302" text-anchor="middle" fill="url(#violet)" font-family="Arial,Helvetica,sans-serif" font-size="176" font-weight="900" letter-spacing="-26">GG</text>
+  <path d="M150 370v42m-21-21h42" stroke="#d8bbff" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="352" cy="376" r="8" fill="#f0b0f4"/>
+  <circle cx="379" cy="397" r="8" fill="#a976ff"/>
+  <circle cx="325" cy="397" r="8" fill="#c9a2ff"/>
+  <circle cx="352" cy="418" r="8" fill="#e4cbff"/>
+</svg>
