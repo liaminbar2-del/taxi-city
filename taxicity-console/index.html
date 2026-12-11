@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://pzxupuryrjgbboldfrna.supabase.co">
   <link rel="stylesheet" href="/george-games/app.css?v=5">
-  <link rel="stylesheet" href="./console.css?v=3">
+  <link rel="stylesheet" href="./console.css?v=4">
   <title>Taxi City — מסך הקונסולה</title>
 </head>
 <body>
@@ -85,271 +85,189 @@
   </main>
 
       <div class="app-shell" id="appShell" hidden>
-      <header class="console-topbar ps5-console-topbar">
-        <a class="brand top-brand" href="#home" data-route="home" aria-label="Taxi City — מסך הבית">
-          <span class="brand-mark ps5-taxi-mark" aria-hidden="true">TC</span>
-          <span class="brand-copy"><strong>TAXI CITY</strong><small>GAME HUB</small></span>
-        </a>
-        <nav class="console-nav ps5-home-tabs" aria-label="מסכי הבית">
-          <button class="nav-item is-active" data-route="home"><span>משחקים</span></button>
-          <button class="nav-item" data-route="store"><span>חנות</span></button>
-          <button class="nav-item" data-route="library"><span>ספרייה</span></button>
-        </nav>
-        <label class="top-search ps5-search">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
-          <input id="gameSearch" type="search" placeholder="חיפוש משחקים" aria-label="חיפוש משחקים">
-          <kbd>/</kbd>
-        </label>
-        <div class="top-actions">
-          <button class="icon-button" id="installApp" type="button" aria-label="התקנת האפליקציה" title="התקנת האפליקציה" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3"></path></svg></button>
-          <button class="icon-button app-fullscreen-button" id="appFullscreen" type="button" aria-label="מסך מלא" title="פתיחה במסך מלא"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"></path></svg></button>
-          <button class="icon-button" id="settingsButton" type="button" aria-label="חשבון והגדרות" title="חשבון והגדרות"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"></path><path d="m19.4 13.5 1.3 1-1.3 2.3-1.6-.5a7.7 7.7 0 0 1-1.7 1l-.3 1.7h-2.7l-.4-1.7a7.7 7.7 0 0 1-1.7-1l-1.6.5-1.3-2.3 1.3-1a7 7 0 0 1 0-2l-1.3-1 1.3-2.3 1.6.5a7.7 7.7 0 0 1 1.7-1l.4-1.7h2.7l.3 1.7a7.7 7.7 0 0 1 1.7 1l1.6-.5 1.3 2.3-1.3 1a7 7 0 0 1 0 2Z" transform="translate(-1.2 -1.6)"></path></svg></button>
-          <button class="account-chip" id="accountChip" type="button" aria-label="פתיחת הפרופיל"><span class="avatar" id="avatarSmall">T</span><span id="accountNameTop">הפרופיל שלי</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg></button>
-        </div>
-      </header>
-      <main class="main-content" id="mainContent">
-        <section class="page-view profile-select-page" id="profilePage" data-page="profile" aria-labelledby="profileSelectHeading">
-          <div class="profile-select-top">
-            <div class="profile-select-brand"><span class="profile-select-mark">TC</span><span><strong>TAXI CITY</strong><small>PLAYER NETWORK</small></span></div>
-            <div class="profile-select-clock" id="systemClock" aria-label="השעה"></div>
-          </div>
-          <div class="profile-select-center">
-            <p class="profile-select-eyebrow">TAXI CITY · PLAYER NETWORK</p>
-            <h1 id="profileSelectHeading">מי משחק עכשיו?</h1>
-            <p class="profile-select-subtitle">בחר בפרופיל שלך כדי להמשיך למשחקים ולשמירות שלך.</p>
-            <button class="existing-profile-card" id="existingProfileCard" type="button" data-route="home" aria-label="המשך עם הפרופיל הקיים">
-              <span class="existing-profile-avatar" id="profileSelectAvatar">T</span>
-              <span class="existing-profile-copy"><strong id="profileSelectName">השחקן שלי</strong><small>הפרופיל הקיים שלך · Taxi City</small></span>
-              <span class="existing-profile-arrow" aria-hidden="true">←</span>
-            </button>
-            <div class="profile-select-actions">
-              <button class="profile-continue-button" id="profileContinue" type="button" data-route="home"><span aria-hidden="true">✕</span> המשך עם הפרופיל הזה</button>
-              <button class="profile-manage-button" id="profileManage" type="button" data-route="account">ניהול פרופיל</button>
-            </div>
-          </div>
-          <div class="profile-select-footer"><span><kbd>Enter</kbd> בחירה</span><span>ההתקדמות נשמרת בחשבון Taxi City שלך</span></div>
-        </section>
-        <section class="page-view is-visible ps5-home-page" id="homePage" data-page="home">
-          <div class="ps5-home">
-            <div class="ps5-home-heading">
-              <div><p class="ps5-eyebrow"><span class="ps5-online-dot"></span> TAXI CITY · המשחקים שלך</p><h1>משחקים</h1></div>
-              <button class="ps5-store-shortcut" type="button" data-route="store"><span aria-hidden="true">▦</span> חנות המשחקים</button>
-            </div>
-            <div class="ps5-game-carousel" aria-label="המשחקים שלך">
-              <button class="ps5-game-tile is-active" type="button" data-focus-game="city" data-search="taxi city metrodrive simulator driving game 1" aria-pressed="true">
-                <img src="/george-games/cover-city.svg" alt=""><span class="ps5-tile-name">Taxi City 1</span><small>זמין עכשיו</small>
-              </button>
-              <button class="ps5-game-tile" type="button" data-focus-game="miami" data-search="taxi city miami simulator driving game 2" aria-pressed="false">
-                <img src="/george-games/cover-miami.svg" alt=""><span class="ps5-tile-name">Taxi City 2</span><small>יוצא בקרוב</small>
-              </button>
-            </div>
-            <section class="ps5-game-hub" id="focusedGamePanel" aria-label="פרטי המשחק הנבחר">
-              <img class="ps5-hub-art" id="focusedGameArt" src="/george-games/cover-city.svg" alt="" aria-hidden="true">
-              <div class="ps5-hub-shade"></div>
-              <div class="ps5-hub-content">
-                <p class="ps5-hub-kicker"><span></span><span id="focusedGameLabel">TAXI CITY · METRODRIVE</span></p>
-                <h2 id="focusedGameTitle">Taxi City 1</h2>
-                <p class="ps5-hub-description" id="focusedGameDescription">חזור למטרודרייב והמשך לשחק עם החשבון וההתקדמות שלך.</p>
-                <div class="ps5-hub-actions">
-                  <button class="ps5-play-button" id="focusedGamePlay" type="button" data-launch="city"><span aria-hidden="true">▶</span> שחק עכשיו</button>
-                  <button class="ps5-more-button" type="button" data-route="library">פרטי המשחק</button>
-                </div>
-                <p class="ps5-hub-status" id="focusedGameStatus"><i></i> זמין עכשיו · החשבון שלך נשמר</p>
-              </div>
-              <span class="ps5-hub-platform">TAXI CITY COLLECTION</span>
-            </section>
-            <div class="ps5-widget-row">
-              <button class="ps5-widget ps5-widget-library" type="button" data-route="library">
-                <span class="ps5-widget-icon" aria-hidden="true">▣</span><span class="ps5-widget-copy"><small>האוסף שלך</small><strong>ספריית המשחקים</strong><em>2 משחקים בחשבון</em></span><span class="ps5-widget-arrow" aria-hidden="true">←</span>
-              </button>
-              <button class="ps5-widget ps5-widget-store" type="button" data-route="store">
-                <span class="ps5-widget-icon" aria-hidden="true">▤</span><span class="ps5-widget-copy"><small>גלה עוד</small><strong>חנות המשחקים</strong><em>משחקים ותוכן חדש</em></span><span class="ps5-widget-arrow" aria-hidden="true">←</span>
-              </button>
-              <div class="ps5-widget ps5-widget-account">
-                <span class="ps5-widget-icon" aria-hidden="true">◉</span><span class="ps5-widget-copy"><small>חשבון מחובר</small><strong id="homeAccountName">השחקן שלי</strong><em>Taxi City 1 · Taxi City 2</em></span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section class="page-view library-page" id="libraryPage" data-page="library">
-          <div class="library-page-header">
-            <div><p class="eyebrow"><span class="live-dot"></span> TAXI CITY · COLLECTION</p><h1>המשחקים שלך</h1><p>כל המשחקים שלך במקום אחד.</p></div>
-            <div class="library-counter"><strong>02</strong><span>משחקים באוסף</span></div>
-          </div>
-          <div class="library-toolbar"><div class="filter-tabs"><button class="filter-tab is-selected" aria-current="true">כל המשחקים <b>2</b></button></div><span class="sort-label">TAXI ID <strong>· האוסף שלך</strong></span></div>
-          <div class="game-grid library-grid">
-            <article class="game-card" data-game-card data-search="metrodrive city simulator city taxi game 1">
-              <button class="game-art-button" data-launch="city" aria-label="פתיחת Taxi City 1 City Simulator"><img src="/george-games/cover-city.svg" alt=""><span class="play-overlay"><span>▶</span></span><span class="art-label">01 <i>METRODRIVE</i></span></button>
-              <div class="game-card-body"><div><span class="game-type">משחק נהיגה · עיר</span><h3>Taxi City 1</h3><p>City Simulator</p></div><button class="round-play" data-launch="city" aria-label="לשחק ב־Taxi City 1">▶</button></div>
-              <div class="game-card-foot"><span><i class="status-dot"></i> בספרייה שלך</span><span>פתח משחק</span></div>
-            </article>
-            <article class="game-card" data-game-card data-search="metrodrive miami miami city simulator game 2">
-              <button class="game-art-button art-miami" data-launch="miami" aria-label="פתיחת Taxi City 2"><img src="/george-games/cover-miami.svg" alt=""><span class="play-overlay"><span>▶</span></span><span class="art-label">02 <i>MIAMI</i></span></button>
-              <div class="game-card-body"><div><span class="game-type">משחק נהיגה · מיאמי</span><h3>Taxi City 2 · Miami</h3><p>Miami V2</p></div><button class="round-play" data-launch="miami" aria-label="לשחק ב־Taxi City 2">▶</button></div>
-              <div class="game-card-foot"><span><i class="status-dot"></i> בספרייה שלך</span><span>פתח משחק</span></div>
-            </article>
-          </div>
-        </section>
-
-        <section class="page-view store-page ps4-store" id="storePage" data-page="store" data-store-filter="featured">
-          <header class="ps4-store-masthead">
-            <button class="ps4-store-brand" type="button" data-route="home" aria-label="חזרה למשחקים">
-              <span class="ps4-store-brand-mark" aria-hidden="true">TC</span>
-              <span class="ps4-store-brand-name"><strong>TAXI CITY</strong><small>חנות המשחקים</small></span>
-            </button>
-            <div class="ps4-store-account">
-              <span class="ps4-store-player"><i></i><span>מחובר בתור</span><strong id="storePlayerName">השחקן שלי</strong></span>
-              <label class="ps4-search-control">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
-                <input id="storeSearchInput" type="search" placeholder="חיפוש משחקים" aria-label="חיפוש משחקים בחנות">
-              </label>
-              <button class="ps4-toolbar-button ps4-cart-button" type="button" data-store-cart aria-label="פתיחת סל הקניות"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6"></path><circle cx="10" cy="20" r="1.2"></circle><circle cx="18" cy="20" r="1.2"></circle></svg><span>סל הקניות</span><b id="storeCartCount">0</b></button>
-              <button class="ps4-account-avatar" type="button" data-route="account" aria-label="פתיחת הפרופיל"><span id="storePlayerInitial">T</span></button>
-            </div>
-            
-          </header>
-
-          <div class="ps4-store-tabs-wrap">
-            <nav class="ps4-store-tabs" role="tablist" aria-label="מדורי החנות">
-              <button class="ps4-store-tab is-selected" type="button" role="tab" aria-selected="true" data-store-filter="featured">מה חם</button>
-              <button class="ps4-store-tab" type="button" role="tab" aria-selected="false" data-store-filter="games">משחקים</button>
-              <button class="ps4-store-tab" type="button" role="tab" aria-selected="false" data-store-filter="deals">מבצעים</button>
-              <button class="ps4-store-tab" type="button" role="tab" aria-selected="false" data-store-filter="addons">תוספות</button>
-              <button class="ps4-store-tab" type="button" role="tab" aria-selected="false" data-store-filter="coming">בקרוב</button>
-            </nav>
-            <span class="ps4-store-network"><i></i> TAXI CITY NETWORK</span>
-          </div>
-
-          <div class="ps4-store-workspace">
-            <aside class="ps4-store-sidebar" aria-label="ניווט בחנות">
-              <div class="ps4-sidebar-label"><span>חנות משחקים</span><b>גלו את המשחק הבא שלכם</b></div>
-              <nav class="ps4-side-nav" aria-label="קטגוריות">
-                <button class="ps4-side-link is-selected" type="button" data-store-filter="featured" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 14.8 9l6.5.7-4.8 4.5 1.3 6.4-5.8-3.3-5.8 3.3 1.3-6.4-4.8-4.5L9 9l3-6Z"></path></svg><span>מה חם</span><i>›</i></button>
-                <button class="ps4-side-link" type="button" data-store-filter="trending" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 17 6-6 4 4 8-9"></path><path d="M15 6h6v6"></path></svg><span>במגמה</span><i>›</i></button>
-                <button class="ps4-side-link" type="button" data-store-filter="popular" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.6-4.5 6.4-.9L12 3Z"></path></svg><span>פופולריים</span><i>›</i></button>
-                <button class="ps4-side-link" type="button" data-store-filter="deals" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"></path><circle cx="7" cy="7" r="2"></circle><circle cx="17" cy="17" r="2"></circle></svg><span>מבצעים</span><i>›</i></button>
-                <button class="ps4-side-link" type="button" data-store-filter="for-you" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"></path></svg><span>בשבילך</span><i>›</i></button>
-                <div class="ps4-side-divider"></div>
-                <span class="ps4-side-section-title">קטגוריות</span>
-                <button class="ps4-side-link" type="button" data-store-filter="games" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M8 4v16m4-12h5m-5 4h5"></path></svg><span>כל המשחקים</span><i>›</i></button>
-                <button class="ps4-side-link" type="button" data-store-filter="free" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12h8M12 8v8"></path></svg><span>משחקים חינמיים</span><i>›</i></button>
-                <button class="ps4-side-link" type="button" data-store-filter="available" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg><span>זמין עכשיו</span><i>›</i></button>
-                <button class="ps4-side-link" type="button" data-store-filter="coming" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg><span>בקרוב</span><i>›</i></button>
-                <button class="ps4-side-link" type="button" data-store-filter="addons" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5z"></path><path d="M12 8v8m-4-4h8"></path></svg><span>תוספות</span><i>›</i></button>
-                <div class="ps4-side-divider"></div>
-                <button class="ps4-side-link ps4-library-link" type="button" data-route="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8m-8 4h8m-8 4h5"></path></svg><span>הספרייה שלך</span><i>2</i></button>
-              </nav>
-              <div class="ps4-sidebar-foot"><span class="ps4-status-light"></span><span>TAXI ID מחובר</span></div>
-            </aside>
-
-            <div class="ps4-store-main">
-              <div class="ps4-store-content">
-                <div class="ps4-store-heading">
-                  <div>
-                    <p class="ps4-store-breadcrumb"><span>חנות משחקים</span><i>›</i><strong id="ps4StoreBreadcrumb">מה חם</strong></p>
-                    <h1 id="ps4StorePageTitle">מה חם</h1>
-                    <p>העולמות החדשים של Taxi City מחכים לכם.</p>
-                  </div>
-                  <span class="ps4-result-count" id="ps4StoreResultCount">2 משחקים</span>
-                </div>
-
-                <article class="ps4-feature-card" id="ps4StoreFeature" data-game-card data-game-install="city" data-store-game="city" data-search="metrodrive city simulator city taxi game 1">
-                  <img class="ps4-feature-art" src="/george-games/cover-city.svg" alt="" aria-hidden="true">
-                  <div class="ps4-feature-shade"></div>
-                  <div class="ps4-feature-copy">
-                    <p class="ps4-feature-eyebrow"><span></span> TAXI CITY ORIGINAL <i>·</i> זמין עכשיו</p>
-                    <p class="ps4-feature-series">METRODRIVE · CITY SIMULATOR</p>
-                    <h2>Taxi City <strong>1</strong></h2>
-                    <p class="ps4-feature-description">חזרו אל ההגה במטרודרייב. התחברו עם חשבון Taxi הקיים והמשיכו בדיוק מהמקום שבו עצרתם.</p>
-                    <div class="ps4-feature-meta"><span>משחק נהיגה</span><i></i><span>חינם</span><i></i><span>זמין עכשיו</span></div>
-                    <div class="ps4-feature-actions">
-                      <button class="ps4-primary-action" type="button" data-launch="city"><span>▶</span> שחק עכשיו</button>
-                      <a class="game-install-action ps4-install-action" data-game-install="city" target="_blank" rel="noopener">התקן משחק</a>
-                      <button class="ps4-secondary-action" type="button" data-route="library">פרטי המשחק <span>←</span></button>
-                    </div>
-                    <div class="ps4-feature-status game-card-foot"><span><i class="status-dot"></i> זמין להורדה</span><span>TAXI ID · השמירה שלך מחוברת</span></div>
-                  </div>
-                  <span class="ps4-feature-index"><b>01</b><i></i><small>METRODRIVE</small></span>
-                </article>
-
-                <section class="ps4-empty-state" id="ps4StoreEmptyState" hidden aria-live="polite">
-                  <span class="ps4-empty-icon">TC</span>
-                  <p class="ps4-listing-kicker">TAXI CITY STORE</p>
-                  <h2 id="ps4StoreEmptyTitle">אין תוכן במדור כרגע</h2>
-                  <p id="ps4StoreEmptyCopy">חזרו בהמשך כדי לגלות משחקים חדשים.</p>
-                </section>
-
-                <section class="ps4-store-listing" id="ps4StoreListing" aria-labelledby="ps4StoreListingTitle">
-                  <div class="ps4-listing-heading">
-                    <div><span class="ps4-listing-kicker">האוסף של Taxi City</span><h2 id="ps4StoreListingTitle">הכי חמים בחנות</h2></div>
-                    <button class="ps4-listing-sort" type="button" data-store-sort aria-label="שינוי סדר המשחקים">מיון <strong id="ps4StoreSortLabel">מומלצים</strong><i>⌄</i></button>
-                  </div>
-                  <div class="ps4-game-grid" id="ps4GameGrid">
-                    <article class="ps4-game-card" data-game-card data-store-game="city" data-search="metrodrive city simulator city taxi game 1">
-                      <button class="ps4-game-art" type="button" data-launch="city" aria-label="פתיחת Taxi City 1"><img src="/george-games/cover-city.svg" alt=""><span class="ps4-tile-play">▶</span><span class="ps4-tile-platform">TAXI CITY</span></button>
-                      <div class="ps4-game-info"><span class="ps4-game-genre">משחק נהיגה · עיר</span><h3>Taxi City 1</h3><p>MetroDrive · City Simulator</p><div class="ps4-game-price">חינם</div></div>
-                      <div class="game-card-foot ps4-game-status"><span><i class="status-dot"></i> זמין עכשיו</span><span>התקנה מיידית</span></div>
-                      <a class="game-install-action ps4-tile-install" data-game-install="city" target="_blank" rel="noopener">התקן משחק</a>
-                    </article>
-                    <article class="ps4-game-card" data-game-card data-store-game="miami" data-search="metrodrive miami miami city simulator game 2">
-                      <button class="ps4-game-art art-miami" type="button" data-launch="miami" aria-label="פתיחת Taxi City 2"><img src="/george-games/cover-miami.svg" alt=""><span class="ps4-tile-play">▶</span><span class="ps4-tile-platform">TAXI CITY</span></button>
-                      <div class="ps4-game-info"><span class="ps4-game-genre">משחק נהיגה · מיאמי</span><h3>Taxi City 2 <em>· Miami</em></h3><p>MetroDrive · Miami V2</p><div class="ps4-game-price">חינם · בהשקה</div></div>
-                      <div class="game-card-foot ps4-game-status"><span><i class="status-dot"></i> יוצא ב־1 בינואר 2027</span><span>בקרוב</span></div>
-                      <a class="game-install-action ps4-tile-install" data-game-install="miami" target="_blank" rel="noopener">התקן משחק</a>
-                    </article>
-                  </div>
-                </section>
-
-                <div class="ps4-store-bottom-bar"><span class="ps4-bottom-mark">TC</span><span>TAXI CITY STORE</span><i></i><span>כל המשחקים שלך. חשבון אחד.</span><button type="button" data-route="account">חשבון והגדרות <b>←</b></button></div>
-              </div>
-            </div>
-          </div>
-          <div class="ps4-cart-overlay" id="ps4CartDialog" hidden>
-            <section class="ps4-cart-dialog" role="dialog" aria-modal="true" aria-labelledby="ps4CartTitle">
-              <button class="ps4-cart-close" type="button" data-store-cart-close aria-label="סגירת הסל">×</button>
-              <p class="ps4-listing-kicker">TAXI CITY · STORE</p>
-              <h2 id="ps4CartTitle">סל הקניות</h2>
-              <div class="ps4-cart-empty">
-                <span aria-hidden="true">0</span>
-                <strong>הסל שלך ריק</strong>
-                <p>אין כרגע משחקים בתשלום. Taxi City 1 זמין להתקנה בחינם; הורדת משחק תיפתח בעמוד שלו.</p>
-              </div>
-              <div class="ps4-cart-actions">
-                <button class="ps4-primary-action" type="button" data-store-cart-close>המשך בחנות</button>
-                <button class="ps4-secondary-action" type="button" data-route="library">לספרייה שלך</button>
-              </div>
-            </section>
-          </div>
-        </section>
-
-        <section class="page-view account-page" id="accountPage" data-page="account">
-          <div class="account-page-heading"><p class="eyebrow"><span class="live-dot"></span> TAXI ID · PROFILE</p><h1>הפרופיל שלך</h1><p>החשבון שמחבר בין המשחקים והשמירות שלך.</p></div>
-          <div class="account-profile-banner">
-            <img class="account-banner-art" src="/george-games/cover-miami.svg" alt="" aria-hidden="true">
-            <div class="account-banner-shade"></div>
-            <div class="account-banner-brand"><span class="collection-glyph">TC</span><span>TAXI CITY<br><small>PLAYER PROFILE</small></span></div>
-            <div class="profile-card">
-              <div class="profile-avatar" id="profileAvatar">T</div>
-              <div class="profile-copy"><span class="account-status"><i class="live-dot"></i> מחובר לחשבון המשחק</span><h2 id="profileName">השחקן שלי</h2><p>Taxi City 1 · השמירה שלך מחוברת</p></div>
-              <button class="button button-outline" id="signOutButton">יציאה מהחשבון <span aria-hidden="true">↗</span></button>
-            </div>
-          </div>
-          <div class="account-section-heading"><div><p class="eyebrow">ההתקדמות שלך</p><h2>המשחקים בחשבון</h2></div><span>TAXI ID · CONNECTED</span></div>
-          <div class="account-info-grid">
-            <article><span class="info-icon">01</span><p>המשחק הראשון</p><strong>Taxi City 1</strong><small>החשבון והשמירה שלך ממשיכים איתך</small></article>
-            <article><span class="info-icon">02</span><p>המשחק השני</p><strong>Taxi City 2 · Miami</strong><small>ההשקה תיפתח ב־1 בינואר 2027</small></article>
-          </div>
-          <p class="account-help">זה אותו חשבון Taxi שכבר יצרת במשחק הראשון. אין צורך ליצור חשבון חדש כדי לשחק.</p>
-        </section>
-
-        <section class="player-view" id="playerView" hidden>
-          <div class="player-toolbar"><button class="button button-back" id="backToHub"><span>→</span> חזרה למסך המשחקים</button><div><strong id="playerTitle">Taxi City 1</strong><small id="playerSubtitle">המשחק שלך</small></div><button class="icon-button player-fullscreen" id="playerFullscreen" type="button" aria-label="מסך מלא"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"></path></svg></button></div>
-          <iframe id="gameFrame" title="משחק Taxi City 1" allow="autoplay; fullscreen; microphone; gamepad; accelerometer; gyroscope" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-        </section>
-        <div class="no-results" id="noResults" hidden><span>⌕</span><strong>לא מצאנו משחק בשם הזה</strong><p>אפשר לנסות מילת חיפוש אחרת.</p></div>
-      </main>
+  <header class="console-topbar ps5-console-topbar" aria-label="ניווט מערכת">
+    <nav class="ps5-home-tabs" aria-label="מסך הבית">
+      <button class="nav-item is-active" type="button" data-route="home">משחקים</button>
+      <button class="nav-item" type="button" data-route="media">מדיה</button>
+    </nav>
+    <label class="top-search ps5-search" aria-label="חיפוש">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+      <input id="gameSearch" type="search" placeholder="חיפוש" aria-label="חיפוש משחקים">
+      <kbd>/</kbd>
+    </label>
+    <div class="top-actions">
+      <button class="icon-button" id="settingsButton" type="button" aria-label="הגדרות ופרופיל" title="הגדרות ופרופיל">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"></path><path d="m19.4 13.5 1.3 1-1.3 2.3-1.6-.5a7.7 7.7 0 0 1-1.7 1l-.3 1.7h-2.7l-.4-1.7a7.7 7.7 0 0 1-1.7-1l-1.6.5-1.3-2.3 1.3-1a7 7 0 0 1 0-2l-1.3-1 1.3-2.3 1.6.5a7.7 7.7 0 0 1 1.7-1l.4-1.7h2.7l.3 1.7a7.7 7.7 0 0 1 1.7 1l1.6-.5 1.3 2.3-1.3 1a7 7 0 0 1 0 2Z" transform="translate(-1.2 -1.6)"></path></svg>
+      </button>
+      <button class="account-chip" id="accountChip" type="button" aria-label="פתיחת הפרופיל">
+        <span class="avatar" id="avatarSmall">T</span><span id="accountNameTop">הפרופיל שלי</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg>
+      </button>
+      <button class="icon-button" id="installApp" type="button" aria-label="התקנת האפליקציה" title="התקנת האפליקציה" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3"></path></svg>
+      </button>
     </div>
-  <script type="module" src="/george-games/app.js?v=11"></script>
+  </header>
+
+  <main class="main-content" id="mainContent">
+    <section class="page-view profile-select-page" id="profilePage" data-page="profile" aria-labelledby="profileSelectHeading">
+      <div class="profile-welcome"><span class="profile-welcome-dot"></span><span>ברוכים השבים ל־Taxi City</span><time id="systemClock"></time></div>
+      <div class="profile-picker">
+        <p class="profile-picker-label">בחירת משתמש</p>
+        <h1 id="profileSelectHeading">מי משתמש בבקר הזה?</h1>
+        <div class="profile-list" role="list">
+          <button class="profile-choice is-selected" id="existingProfileCard" type="button" data-route="home" aria-label="המשך עם הפרופיל הקיים">
+            <span class="profile-choice-avatar" id="profileSelectAvatar">T</span>
+            <span class="profile-choice-name" id="profileSelectName">השחקן שלי</span>
+          </button>
+        </div>
+        <button class="profile-confirm" id="profileContinue" type="button" data-route="home"><span class="pad-cross" aria-hidden="true">×</span> אישור והמשך</button>
+      </div>
+      <div class="console-hints profile-hints"><span><kbd>Enter</kbd> בחירה</span><span>Taxi City · הפרופיל הקיים שלך</span></div>
+    </section>
+
+    <section class="page-view ps5-home-page" id="homePage" data-page="home">
+      <div class="ps5-home">
+        <div class="ps5-game-carousel" aria-label="משחקים ואפליקציות">
+          <button class="ps5-game-tile is-active" type="button" data-focus-game="city" data-search="taxi city metrodrive simulator driving game 1" aria-pressed="true">
+            <img src="/george-games/cover-city.svg" alt=""><span class="ps5-tile-name">Taxi City 1</span>
+          </button>
+          <button class="ps5-game-tile" type="button" data-focus-game="miami" data-search="taxi city miami simulator driving game 2" aria-pressed="false">
+            <img src="/george-games/cover-miami.svg" alt=""><span class="ps5-tile-name">Taxi City 2</span>
+          </button>
+          <button class="ps5-app-tile ps5-store-tile" type="button" data-route="store" data-search="חנות משחקים store">
+            <span class="ps5-app-art ps5-store-art" aria-hidden="true"><svg viewBox="0 0 72 72"><path d="M22 25h28l4 33H18l4-33Z"></path><path d="M28 27v-5a8 8 0 0 1 16 0v5"></path><path d="m29 42 7 7 8-10"></path></svg></span><span class="ps5-tile-name">חנות המשחקים</span>
+          </button>
+          <button class="ps5-app-tile ps5-library-tile" type="button" data-route="library" data-search="ספריית משחקים library collection">
+            <span class="ps5-app-art ps5-library-art" aria-hidden="true"><svg viewBox="0 0 72 72"><path d="M19 18h38v39H19z"></path><path d="M26 27h24M26 35h24M26 43h18"></path></svg></span><span class="ps5-tile-name">ספריית משחקים</span>
+          </button>
+        </div>
+        <section class="ps5-game-hub" id="focusedGamePanel" aria-label="משחק נבחר">
+          <img class="ps5-hub-art" id="focusedGameArt" src="/george-games/cover-city.svg" alt="" aria-hidden="true">
+          <div class="ps5-hub-shade"></div>
+          <div class="ps5-hub-content">
+            <p class="ps5-hub-kicker"><span></span><span id="focusedGameLabel">TAXI CITY · METRODRIVE</span></p>
+            <h1 id="focusedGameTitle">Taxi City 1</h1>
+            <p class="ps5-hub-description" id="focusedGameDescription">המשך את הנסיעה שלך ב־MetroDrive.</p>
+            <div class="ps5-hub-actions">
+              <button class="ps5-play-button" id="focusedGamePlay" type="button" data-launch="city"><span aria-hidden="true">▶</span> שחק</button>
+              <button class="ps5-more-button" type="button" data-route="library">פרטי המשחק</button>
+            </div>
+            <p class="ps5-hub-status" id="focusedGameStatus"><i></i> זמין עכשיו</p>
+          </div>
+          <span class="ps5-hub-platform">TAXI CITY</span>
+        </section>
+        <span class="home-account-name" id="homeAccountName" hidden>השחקן שלי</span>
+        <div class="console-hints home-hints"><span><kbd>Enter</kbd> בחירה</span><span><kbd>Esc</kbd> חזרה</span><span>Taxi City · משחקים</span></div>
+      </div>
+    </section>
+
+    <section class="page-view media-page" id="mediaPage" data-page="media">
+      <div class="media-empty">
+        <p class="console-section-label">MEDIA</p><h1>מדיה</h1>
+        <div class="media-empty-mark" aria-hidden="true">▶</div>
+        <p>אין אפליקציות מדיה זמינות כרגע.</p>
+      </div>
+      <div class="console-hints"><span><kbd>Esc</kbd> חזרה למשחקים</span></div>
+    </section>
+
+    <section class="page-view library-page" id="libraryPage" data-page="library">
+      <header class="console-page-heading"><div><p class="console-section-label">GAME LIBRARY</p><h1>ספריית משחקים</h1></div><span class="library-counter"><strong>02</strong> משחקים</span></header>
+      <div class="library-tabs"><button class="library-tab is-selected">האוסף שלך</button><span>מיון: מומלצים</span></div>
+      <div class="game-grid library-grid">
+        <article class="game-card" data-game-card data-search="metrodrive city simulator city taxi game 1">
+          <button class="game-art-button" data-launch="city" aria-label="פתיחת Taxi City 1"><img src="/george-games/cover-city.svg" alt=""><span class="play-overlay"><span>▶</span></span></button>
+          <div class="game-card-body"><div><span class="game-type">משחק נהיגה</span><h3>Taxi City 1</h3><p>MetroDrive · City Simulator</p></div><button class="round-play" data-launch="city" aria-label="לשחק ב־Taxi City 1">▶</button></div>
+          <div class="game-card-foot"><span><i class="status-dot"></i> בספרייה שלך</span></div>
+        </article>
+        <article class="game-card" data-game-card data-search="metrodrive miami miami city simulator game 2">
+          <button class="game-art-button art-miami" data-launch="miami" aria-label="פתיחת Taxi City 2"><img src="/george-games/cover-miami.svg" alt=""><span class="play-overlay"><span>▶</span></span></button>
+          <div class="game-card-body"><div><span class="game-type">משחק נהיגה</span><h3>Taxi City 2 · Miami</h3><p>Miami V2</p></div><button class="round-play" data-launch="miami" aria-label="לשחק ב־Taxi City 2">▶</button></div>
+          <div class="game-card-foot"><span><i class="status-dot"></i> בהשקה</span></div>
+        </article>
+      </div>
+      <div class="console-hints"><span><kbd>Esc</kbd> חזרה למשחקים</span></div>
+    </section>
+
+    <section class="page-view ps5-store-screen" id="storePage" data-page="store" data-store-filter="featured">
+      <header class="store-systembar">
+        <div class="store-title-group"><span class="store-bag-icon" aria-hidden="true"><svg viewBox="0 0 34 38"><path d="M7 13h20l2 22H5l2-22Z"></path><path d="M12 14V9a5 5 0 0 1 10 0v5"></path></svg></span><h1>חנות משחקים</h1></div>
+        <div class="store-system-actions">
+          <label class="store-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg><input id="storeSearchInput" type="search" placeholder="חיפוש בחנות" aria-label="חיפוש בחנות"></label>
+          <button class="store-cart-button" type="button" data-store-cart aria-label="סל הקניות"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 8H6"></path><circle cx="10" cy="20" r="1.2"></circle><circle cx="18" cy="20" r="1.2"></circle></svg><b id="storeCartCount">0</b></button>
+          <button class="store-avatar" type="button" data-route="account" aria-label="פרופיל משתמש"><span id="storePlayerInitial">T</span></button>
+        </div>
+        <strong class="store-player-name" id="storePlayerName">השחקן שלי</strong>
+      </header>
+      <nav class="store-tabs" aria-label="מדורי החנות">
+        <button class="ps4-store-tab is-selected" type="button" role="tab" aria-selected="true" data-store-filter="featured">חדש</button>
+        <button class="ps4-store-tab" type="button" role="tab" aria-selected="false" data-store-filter="games">משחקים</button>
+        <button class="ps4-store-tab" type="button" role="tab" aria-selected="false" data-store-filter="deals">מבצעים</button>
+        <button class="ps4-store-tab" type="button" role="tab" aria-selected="false" data-store-filter="coming">בקרוב</button>
+      </nav>
+      <div class="store-scroll">
+        <div class="store-content">
+          <header class="store-section-heading"><div><p class="store-breadcrumb"><span>חנות</span><i>›</i><strong id="ps4StoreBreadcrumb">חדש</strong></p><h2 id="ps4StorePageTitle">חדש בחנות</h2></div><span id="ps4StoreResultCount">2 משחקים</span></header>
+          <article class="store-feature" id="ps4StoreFeature" data-game-card data-game-install="city" data-store-game="city" data-search="metrodrive city simulator city taxi game 1">
+            <img class="store-feature-art" src="/george-games/cover-city.svg" alt="" aria-hidden="true"><div class="store-feature-shade"></div>
+            <div class="store-feature-info"><p class="store-kicker">TAXI CITY · זמין עכשיו</p><h2>Taxi City 1</h2><p class="store-feature-description">המשך את הנסיעה שלך ב־MetroDrive עם החשבון וההתקדמות הקיימים.</p>
+              <div class="store-feature-actions"><button class="store-primary" type="button" data-launch="city">▶ שחק עכשיו</button><a class="game-install-action store-install" data-game-install="city" target="_blank" rel="noopener">התקן</a><button class="store-secondary" type="button" data-route="library">פרטי המשחק</button></div>
+            </div>
+          </article>
+          <section class="store-empty" id="ps4StoreEmptyState" hidden aria-live="polite"><p class="console-section-label">TAXI CITY STORE</p><h2 id="ps4StoreEmptyTitle">אין משחקים במדור הזה כרגע</h2><p id="ps4StoreEmptyCopy">גלו משחקים ותוכן חדש בהמשך.</p></section>
+          <section class="store-listing" id="ps4StoreListing" aria-labelledby="ps4StoreListingTitle">
+            <div class="store-listing-heading"><h2 id="ps4StoreListingTitle">משחקים בחנות</h2><button class="store-sort" type="button" data-store-sort>מיון <strong id="ps4StoreSortLabel">מומלצים</strong></button></div>
+            <div class="store-game-row" id="ps4GameGrid">
+              <article class="ps4-game-card" data-game-card data-store-game="city" data-search="metrodrive city simulator city taxi game 1">
+                <button class="store-game-art" type="button" data-launch="city" aria-label="פתיחת Taxi City 1"><img src="/george-games/cover-city.svg" alt=""><span class="store-game-play">▶</span></button>
+                <div class="store-game-info"><span>משחק נהיגה</span><h3>Taxi City 1</h3><p>MetroDrive · City Simulator</p><strong>חינם</strong></div>
+                <div class="game-card-foot store-game-status"><span><i class="status-dot"></i> זמין עכשיו</span></div>
+                <a class="game-install-action store-game-install" data-game-install="city" target="_blank" rel="noopener">התקן משחק</a>
+              </article>
+              <article class="ps4-game-card" data-game-card data-store-game="miami" data-search="metrodrive miami miami city simulator game 2">
+                <button class="store-game-art" type="button" data-launch="miami" aria-label="פתיחת Taxi City 2"><img src="/george-games/cover-miami.svg" alt=""><span class="store-game-play">▶</span></button>
+                <div class="store-game-info"><span>משחק נהיגה</span><h3>Taxi City 2</h3><p>Miami V2</p><strong>חינם · בהשקה</strong></div>
+                <div class="game-card-foot store-game-status"><span><i class="status-dot"></i> יוצא ב־1 בינואר 2027</span></div>
+                <a class="game-install-action store-game-install" data-game-install="miami" target="_blank" rel="noopener">התקן משחק</a>
+              </article>
+            </div>
+          </section>
+          <div class="console-hints store-hints"><span><kbd>Esc</kbd> חזרה למשחקים</span><span><kbd>Enter</kbd> בחירה</span></div>
+        </div>
+      </div>
+      <div class="ps4-cart-overlay" id="ps4CartDialog" hidden>
+        <section class="ps4-cart-dialog" role="dialog" aria-modal="true" aria-labelledby="ps4CartTitle">
+          <button class="ps4-cart-close" type="button" data-store-cart-close aria-label="סגירת הסל">×</button>
+          <p class="console-section-label">TAXI CITY STORE</p><h2 id="ps4CartTitle">סל הקניות</h2>
+          <div class="ps4-cart-empty"><strong>הסל שלך ריק</strong><p>כל המשחקים הזמינים כרגע ניתנים להתקנה בחינם.</p></div>
+          <div class="ps4-cart-actions"><button class="store-primary" type="button" data-store-cart-close>חזרה לחנות</button><button class="store-secondary" type="button" data-route="library">לספרייה</button></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="page-view account-page" id="accountPage" data-page="account">
+      <div class="account-backdrop"></div>
+      <div class="account-menu" role="dialog" aria-label="פרופיל והגדרות">
+        <div class="account-menu-heading"><p class="console-section-label">TAXI CITY · USER</p><h1>פרופיל משתמש</h1></div>
+        <div class="account-user">
+          <span class="profile-avatar" id="profileAvatar">T</span>
+          <span class="account-user-copy"><strong id="profileName">השחקן שלי</strong><small>החשבון הקיים שלך</small></span>
+        </div>
+        <button class="account-option" id="appFullscreen" type="button"><span class="account-option-icon">⛶</span><span>פתיחה במסך מלא</span><kbd>Enter</kbd></button>
+        <button class="account-option" id="installApp" type="button" aria-label="התקנת האפליקציה" hidden><span class="account-option-icon">↓</span><span>התקנת האפליקציה</span></button>
+        <button class="account-option" type="button" data-route="home"><span class="account-option-icon">⌂</span><span>חזרה למשחקים</span></button>
+        <button class="account-signout" id="signOutButton" type="button">יציאה מהחשבון</button>
+      </div>
+      <div class="console-hints account-hints"><span><kbd>Esc</kbd> חזרה</span><span>הפרופיל מחובר למשחקי Taxi City</span></div>
+    </section>
+
+    <section class="player-view" id="playerView" hidden>
+      <div class="player-toolbar"><button class="button button-back" id="backToHub"><span>→</span> חזרה למסך המשחקים</button><div><strong id="playerTitle">Taxi City 1</strong><small id="playerSubtitle">המשחק שלך</small></div><button class="icon-button player-fullscreen" id="playerFullscreen" type="button" aria-label="מסך מלא"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"></path></svg></button></div>
+      <iframe id="gameFrame" title="משחק Taxi City 1" allow="autoplay; fullscreen; microphone; gamepad; accelerometer; gyroscope" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </section>
+    <div class="no-results" id="noResults" hidden><span>⌕</span><strong>לא מצאנו משחק בשם הזה</strong><p>נסה חיפוש אחר.</p></div>
+  </main>
+</div>
+  <script type="module" src="/george-games/app.js?v=12"></script>
 </body>
 </html>
