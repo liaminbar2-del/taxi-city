@@ -166,7 +166,7 @@ function profileName(session) {
 
 function updateAccount(session) {
   const name = profileName(session);
-  const initial = (name.trim().charAt(0) || "G").toUpperCase();
+  const initial = (name.trim().charAt(0) || "T").toUpperCase();
   $("#accountNameTop").textContent = name;
   $("#profileName").textContent = name;
   $("#avatarSmall").textContent = initial;
@@ -179,7 +179,10 @@ function showHub(session) {
   appShell.hidden = false;
   playerView.hidden = true;
   updateAccount(session);
-  renderRoute("home");
+  const routeFromHash = ["home", "library", "store", "account"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
+  renderRoute(routeFromHash);
+  const homeAccountName = $("#homeAccountName");
+  if (homeAccountName) homeAccountName.textContent = profileName(session);
   $("#storePlayerName").textContent = profileName(session);
   $("#storePlayerInitial").textContent = profileName(session).slice(0, 1).toUpperCase();
   setAuthStatus("", false);
@@ -225,7 +228,7 @@ async function initializeAuth() {
     if (data.session) showHub(data.session);
     else showAuth("");
   } catch (error) {
-    console.error("George Games account service unavailable.", error);
+    console.error("Taxi City account service unavailable.", error);
     showAuth("לא הצלחנו להתחבר לשירות החשבונות. בדוק את החיבור לאינטרנט ונסה שוב.");
   }
 }
@@ -239,13 +242,13 @@ function setCreateMode(nextMode) {
   createTab.classList.toggle("is-selected", createMode);
   createTab.setAttribute("aria-selected", String(createMode));
   $("#authExistingNote").hidden = createMode;
-  $("#authHeading").textContent = createMode ? "יוצרים פרופיל George Games" : "ברוך הבא בחזרה";
+  $("#authHeading").textContent = createMode ? "יוצרים פרופיל Taxi City" : "ברוך הבא בחזרה";
   $("#authSubtitle").textContent = createMode
     ? "נבדוק אם חשבון Taxi שלך כבר קיים. אם כן, נתחבר אליו; אם לא, ניצור עבורך פרופיל חדש."
     : "התחבר עם פרטי החשבון שכבר יש לך במשחק Taxi City 1.";
   $("#authSubmit").innerHTML = createMode
     ? "יצירת פרופיל וכניסה <span aria-hidden=\"true\">←</span>"
-    : "כניסה ל־George Games <span aria-hidden=\"true\">←</span>";
+    : "התחברות <span aria-hidden=\"true\">←</span>";
   usernameInput.autocomplete = "username";
   passwordInput.autocomplete = createMode ? "new-password" : "current-password";
   passwordInput.value = "";
@@ -299,7 +302,7 @@ async function authenticate(register) {
         body: { username, password }
       });
       if (registration.error || !registration.data || !registration.data.ok) {
-        console.warn("George Games account registration failed.", registration.error || registration.data?.error);
+        console.warn("Taxi City account registration failed.", registration.error || registration.data?.error);
         throw new Error("registration");
       }
       result = await supabase.auth.signInWithPassword({ email, password });
@@ -313,7 +316,7 @@ async function authenticate(register) {
     passwordInput.value = "";
     showHub(session);
   } catch (error) {
-    console.error("George Games sign-in failed.", error);
+    console.error("Taxi City sign-in failed.", error);
     if (error.message === "credentials") {
       setAuthStatus("שם המשתמש או הסיסמה אינם נכונים. אם זה החשבון שלך במשחק Taxi, בדוק את הסיסמה המקורית ונסה שוב.", false);
     } else if (error.message === "service") {
@@ -415,7 +418,39 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
+function focusGame(id) {
+  const tile = document.querySelector('[data-focus-game="' + id + '"]');
+  const art = $("#focusedGameArt");
+  const title = $("#focusedGameTitle");
+  const description = $("#focusedGameDescription");
+  const label = $("#focusedGameLabel");
+  const status = $("#focusedGameStatus");
+  const play = $("#focusedGamePlay");
+  if (!tile || !art || !title || !play) return;
+  const isMiami = id === "miami";
+  document.querySelectorAll(".ps5-game-tile").forEach((item) => {
+    const selected = item === tile;
+    item.classList.toggle("is-active", selected);
+    item.setAttribute("aria-pressed", String(selected));
+  });
+  art.src = isMiami ? "/george-games/cover-miami.svg" : "/george-games/cover-city.svg";
+  title.textContent = isMiami ? "Taxi City 2 · Miami" : "Taxi City 1";
+  description.textContent = isMiami
+    ? "המשך את הנסיעה במיאמי עם העולם החדש של Taxi City."
+    : "חזור למטרודרייב והמשך לשחק עם החשבון וההתקדמות שלך.";
+  label.textContent = isMiami ? "TAXI CITY · MIAMI" : "TAXI CITY · METRODRIVE";
+  status.innerHTML = isMiami
+    ? "<i></i> יוצא ב־1 בינואר 2027 · החשבון שלך ימשיך איתך"
+    : "<i></i> זמין עכשיו · החשבון שלך נשמר";
+  play.dataset.launch = id;
+  play.innerHTML = isMiami ? "<span aria-hidden=\"true\">▶</span> לפרטי המשחק" : "<span aria-hidden=\"true\">▶</span> שחק עכשיו";
+}
 document.addEventListener("click", (event) => {
+  const focus = event.target.closest("[data-focus-game]");
+  if (focus) {
+    focusGame(focus.dataset.focusGame);
+    return;
+  }
   const launch = event.target.closest("[data-launch]");
   if (launch) {
     launchGame(launch.dataset.launch);
