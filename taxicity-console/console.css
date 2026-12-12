@@ -481,3 +481,8 @@ html,body { background:#06111d!important; }
     animation-duration:.01ms!important; animation-iteration-count:1!important;
   }
 }
+
+/* Game play opens in its own browser tab; game install controls are not part of the console. */
+.game-install-action { display: none !important; }
+.console-toast { position: fixed; z-index: 120; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translate(-50%, 14px); max-width: min(520px, calc(100vw - 32px)); padding: 12px 18px; border: 1px solid rgba(255,255,255,.22); border-radius: 8px; background: rgba(10,16,27,.94); color: #f5f7fb; font: 500 14px/1.45 system-ui, sans-serif; text-align: center; box-shadow: 0 12px 34px rgba(0,0,0,.42); opacity: 0; visibility: hidden; transition: opacity .2s ease, transform .2s ease, visibility .2s ease; pointer-events: none; }
+.console-toast.is-visible { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
