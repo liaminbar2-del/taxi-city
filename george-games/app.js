@@ -1,6 +1,5 @@
 const MAIN_ORIGIN = "https://taxicity.onrender.com";
 const MIAMI_ORIGIN = "https://taxicity-miami-v2.onrender.com";
-const TAXI2_RELEASE_AT = Date.parse("2027-01-01T00:00:00+02:00");
 const SUPABASE_URL = "https://pzxupuryrjgbboldfrna.supabase.co";
 const SUPABASE_KEY = "sb_publishable_DfP264XeZ6SIO2zlyLZOVg_HtMk0a_h";
 const SUPABASE_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm";
@@ -39,67 +38,29 @@ const games = {
 let supabase = null;
 let activeSession = null;
 let activeGame = null;
+let activeGameWindow = null;
+const launchedGameWindows = [];
 let createMode = false;
 let deferredInstallPrompt = null;
 
-function isTaxi2Released() {
-  return Date.now() >= TAXI2_RELEASE_AT;
-}
-function releaseCountdown() {
-  const remaining = Math.max(0, TAXI2_RELEASE_AT - Date.now());
-  const days = Math.floor(remaining / 86400000);
-  const hours = Math.floor((remaining % 86400000) / 3600000);
-  const minutes = Math.floor((remaining % 3600000) / 60000);
-  const seconds = Math.floor((remaining % 60000) / 1000);
-  return [days ? days + " ימים" : "", hours + " שעות", minutes + " דקות", seconds + " שניות"].filter(Boolean).join(" ");
-}
-function updateGameInstallActions() {
-  const taxi2Unlocked = isTaxi2Released();
-  document.querySelectorAll('[data-launch="miami"]').forEach((button) => { button.disabled = !taxi2Unlocked; });
-  document.querySelectorAll("[data-game-card]").forEach((card) => {
-    const isMiami = (card.dataset.search || "").toLowerCase().includes("miami");
-    let link = card.querySelector("[data-game-install]");
-    if (!link) {
-      link = document.createElement("a");
-      link.className = "game-install-action";
-      link.dataset.gameInstall = isMiami ? "miami" : "city";
-      link.target = "_blank";
-      link.rel = "noopener";
-      card.append(link);
-    }
-    if (isMiami && !isTaxi2Released()) {
-      link.removeAttribute("href");
-      link.setAttribute("aria-disabled", "true");
-      link.tabIndex = -1;
-      link.textContent = "Taxi City 2 · התקנה בעוד " + releaseCountdown();
-      card.querySelectorAll('[data-launch="miami"]').forEach((button) => { button.disabled = true; });
-      const status = card.querySelector(".game-card-foot > span:first-child");
-      if (status) status.textContent = "ההשקה ב־1 בינואר 2027";
-    } else {
-      link.href = isMiami ? MIAMI_ORIGIN + "/install.html" : "/taxi-1/install.html";
-      link.removeAttribute("aria-disabled");
-      link.tabIndex = 0;
-      link.textContent = isMiami ? "↓ התקן את Taxi City 2" : "↓ התקן את Taxi City 1";
-      card.querySelectorAll('[data-launch="' + (isMiami ? "miami" : "city") + '"]').forEach((button) => { button.disabled = false; });
-      const status = card.querySelector(".game-card-foot > span:first-child");
-      if (status) status.textContent = isMiami ? "זמין להתקנה ולמשחק" : "זמין להתקנה ולמשחק";
-    }
+function updateGameActions() {
+  document.querySelectorAll("a.game-install-action").forEach((link) => link.remove());
+  document.querySelectorAll('[data-launch="city"], [data-launch="miami"]').forEach((button) => {
+    button.disabled = false;
+    button.removeAttribute("aria-disabled");
+  });
+  document.querySelectorAll("[data-game-card] .game-card-foot > span:first-child").forEach((status) => {
+    status.innerHTML = '<i class="status-dot"></i> זמין למשחק';
   });
 }
-function showTaxi2ReleaseNotice() {
-  let notice = document.getElementById("taxi2ReleaseNotice");
-  if (!notice) {
-    notice = document.createElement("div");
-    notice.id = "taxi2ReleaseNotice";
-    notice.className = "taxi2-release-notice";
-    notice.setAttribute("role", "status");
-    notice.setAttribute("aria-live", "polite");
-    document.body.append(notice);
-  }
-  notice.textContent = "Taxi City 2 ייפתח למשחק ולהתקנה ב־1 בינואר 2027 בשעה 00:00 לפי שעון ישראל.";
-  notice.classList.add("is-visible");
-  clearTimeout(showTaxi2ReleaseNotice.timer);
-  showTaxi2ReleaseNotice.timer = setTimeout(() => notice.classList.remove("is-visible"), 4200);
+
+function showLaunchToast(message) {
+  const toast = $("#consoleToast");
+  if (!toast) return;
+  toast.textContent = message;
+  toast.classList.add("is-visible");
+  clearTimeout(showLaunchToast.timer);
+  showLaunchToast.timer = setTimeout(() => toast.classList.remove("is-visible"), 3600);
 }
 
 
@@ -204,7 +165,7 @@ function showHub(session) {
   $("#storePlayerName").textContent = profileName(session);
   $("#storePlayerInitial").textContent = profileName(session).slice(0, 1).toUpperCase();
   setAuthStatus("", false);
-  if (wantedGame === "city" || wantedGame === "miami") launchGame(wantedGame);
+
 }
 
 function applySession(session) {
@@ -382,28 +343,25 @@ function renderRoute(route) {
 }
 
 function launchGame(id) {
-  if (id === "miami" && !isTaxi2Released()) {
-    showTaxi2ReleaseNotice();
-    return;
-  }
   const game = games[id];
   if (!game || !activeSession) {
     showAuth("התחבר עם החשבון הקיים שלך כדי להיכנס למשחקים.");
     return;
   }
+  const gameWindow = window.open(game.url, "_blank");
+  if (!gameWindow) {
+    showLaunchToast("הדפדפן חסם את פתיחת המשחק. אפשר חלונות קופצים לאתר וללחוץ שוב על שחק.");
+    return;
+  }
   activeGame = game;
-  $("#playerTitle").textContent = game.name;
-  $("#playerSubtitle").textContent = game.subtitle;
-  gameFrame.title = "משחק: " + game.name;
-  playerView.hidden = false;
-  document.querySelectorAll(".page-view").forEach((page) => page.classList.remove("is-visible"));
-  $("#noResults").hidden = true;
-  gameFrame.src = game.url;
+  activeGameWindow = gameWindow;
+  launchedGameWindows.push({ window: gameWindow, game });
+  while (launchedGameWindows.length > 8) launchedGameWindows.shift();
   try {
     localStorage.setItem("george-games-last-played", id);
     localStorage.setItem("george-games-last-played-at", String(Date.now()));
   } catch {}
-  document.body.classList.add("is-playing");
+  showLaunchToast(game.name + " נפתח בחלון משחק נפרד.");
 }
 
 function closeGame() {
@@ -411,6 +369,7 @@ function closeGame() {
   playerView.hidden = true;
   if (gameFrame && gameFrame.src !== "about:blank") gameFrame.src = "about:blank";
   activeGame = null;
+  activeGameWindow = null;
   document.body.classList.remove("is-playing");
 }
 
@@ -586,10 +545,10 @@ function focusGame(id) {
     : "חזור למטרודרייב והמשך לשחק עם החשבון וההתקדמות שלך.";
   label.textContent = isMiami ? "TAXI CITY · MIAMI" : "TAXI CITY · METRODRIVE";
   status.innerHTML = isMiami
-    ? "<i></i> יוצא ב־1 בינואר 2027 · החשבון שלך ימשיך איתך"
+    ? "<i></i> זמין עכשיו · החשבון שלך ימשיך איתך"
     : "<i></i> זמין עכשיו · החשבון שלך נשמר";
   play.dataset.launch = id;
-  play.innerHTML = isMiami ? "<span aria-hidden=\"true\">▶</span> לפרטי המשחק" : "<span aria-hidden=\"true\">▶</span> שחק עכשיו";
+  play.innerHTML = "<span aria-hidden=\"true\">▶</span> שחק עכשיו";
 }
 document.addEventListener("click", (event) => {
   const focus = event.target.closest("[data-focus-game]");
@@ -630,7 +589,7 @@ $("#signOutButton").addEventListener("click", async () => {
 function activeStoreFilterMatches(card, filter) {
   if (!card.closest("#storePage")) return true;
   if (filter === "deals" || filter === "addons") return false;
-  if (filter === "available") return card.dataset.storeGame === "city";
+  if (filter === "available") return true;
   if (filter === "coming") return card.dataset.storeGame === "miami" && !card.classList.contains("ps4-feature-card");
   return true;
 }
@@ -647,7 +606,7 @@ function setStoreFilter(filter) {
     "for-you": ["בשבילך", "נבחר עבורך"],
     games: ["משחקים", "כל המשחקים"],
     free: ["משחקים חינמיים", "משחקים שאפשר להוריד בחינם"],
-    available: ["זמין עכשיו", "אפשר לשחק ולהתקין"],
+    available: ["זמין עכשיו", "אפשר לשחק"],
     coming: ["בקרוב", "המשחק הבא"],
     addons: ["תוספות", "תוספות למשחקים"]
   };
@@ -748,14 +707,16 @@ document.addEventListener("click", (event) => {
   }
 });
 window.addEventListener("message", (event) => {
-  if (!activeGame || activeGame.id !== "miami" || event.origin !== MIAMI_ORIGIN || event.source !== gameFrame.contentWindow) return;
-  if (!event.data || event.data.type !== "george-games:auth-request" || !activeSession) return;
+  const launched = launchedGameWindows.find((item) => item.window === event.source);
+  if (!launched || event.origin !== launched.game.origin || !activeSession) return;
+  if (!event.data || event.data.type !== "taxi-city:session-request") return;
   const session = {
     access_token: activeSession.access_token,
     refresh_token: activeSession.refresh_token
   };
-  event.source.postMessage({ type: "george-games:auth-session", session }, MIAMI_ORIGIN);
+  event.source.postMessage({ type: "taxi-city:session", session }, launched.game.origin);
 });
+
 window.addEventListener("beforeinstallprompt", (event) => {
   event.preventDefault();
   deferredInstallPrompt = event;
@@ -769,7 +730,6 @@ $("#installApp").addEventListener("click", async () => {
   $("#installApp").hidden = true;
 });
 
-updateGameInstallActions();
-setInterval(updateGameInstallActions, 1000);
+updateGameActions();
 initializeAuth();
 
