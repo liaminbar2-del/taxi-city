@@ -21,7 +21,7 @@ const games = {
     id: "city",
     name: "Taxi City 1",
     subtitle: "MetroDrive · City Simulator",
-    url: MAIN_ORIGIN + "/taxi-1/",
+    url: MAIN_ORIGIN + "/taxi-1/play.html",
     origin: MAIN_ORIGIN,
     userLabel: "המשחק הראשון"
   },
@@ -29,7 +29,7 @@ const games = {
     id: "miami",
     name: "Taxi City 2",
     subtitle: "MetroDrive · Miami",
-    url: MIAMI_ORIGIN + "/",
+    url: MIAMI_ORIGIN + "/play.html",
     origin: MIAMI_ORIGIN,
     userLabel: "המשחק השני"
   }
@@ -38,8 +38,6 @@ const games = {
 let supabase = null;
 let activeSession = null;
 let activeGame = null;
-let activeGameWindow = null;
-const launchedGameWindows = [];
 let createMode = false;
 let deferredInstallPrompt = null;
 
@@ -354,9 +352,6 @@ function launchGame(id) {
     return;
   }
   activeGame = game;
-  activeGameWindow = gameWindow;
-  launchedGameWindows.push({ window: gameWindow, game });
-  while (launchedGameWindows.length > 8) launchedGameWindows.shift();
   try {
     localStorage.setItem("george-games-last-played", id);
     localStorage.setItem("george-games-last-played-at", String(Date.now()));
@@ -369,7 +364,6 @@ function closeGame() {
   playerView.hidden = true;
   if (gameFrame && gameFrame.src !== "about:blank") gameFrame.src = "about:blank";
   activeGame = null;
-  activeGameWindow = null;
   document.body.classList.remove("is-playing");
 }
 
@@ -705,16 +699,6 @@ document.addEventListener("click", (event) => {
     toggleStoreSort();
     return;
   }
-});
-window.addEventListener("message", (event) => {
-  const launched = launchedGameWindows.find((item) => item.window === event.source);
-  if (!launched || event.origin !== launched.game.origin || !activeSession) return;
-  if (!event.data || event.data.type !== "taxi-city:session-request") return;
-  const session = {
-    access_token: activeSession.access_token,
-    refresh_token: activeSession.refresh_token
-  };
-  event.source.postMessage({ type: "taxi-city:session", session }, launched.game.origin);
 });
 
 window.addEventListener("beforeinstallprompt", (event) => {
