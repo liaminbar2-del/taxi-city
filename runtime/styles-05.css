@@ -1,0 +1,223 @@
+/* biscayneDirectEntry544 */
+
+body #metroWelcome[hidden]{display:none!important}
+body #metroWelcome{align-items:center!important;justify-content:center!important;background:#061923a8!important;backdrop-filter:blur(5px);padding:16px!important}
+body #metroWelcome #metroLogin326{display:block!important;width:min(430px,100%)!important;min-height:0!important;max-height:calc(100dvh - 32px)!important;overflow:auto!important;border-radius:18px!important;box-shadow:0 24px 80px #06192380!important;background:#f7f7f2!important}
+body #metroWelcome #metroLoginHero326{display:none!important}
+body #metroWelcome #metroLoginForm326{width:auto!important;min-height:0!important;padding:clamp(18px,4vw,30px)!important}
+body #metroWelcome .metro-login-mark347{margin-bottom:18px!important}
+body #metroWelcome .metro-login-heading{margin-bottom:5px!important}
+@media(max-width:560px){body #metroWelcome #metroLogin326{max-height:calc(100dvh - 20px)!important}}
+
+/* metro480-readable-phone */
+
+/* Keep content inside the handset, while preserving map canvas and icon shapes. */
+body.metro323 #metroPhone372 :is(.mpappview,.mpappbody,.mpcustom,.mpnative,.mpsecondary,.ios455-app){min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+body.metro323 #metroPhone372 .mpappbody{overflow-x:hidden!important}
+body.metro323 #metroPhone372 .mpappbody :is(h1,h2,h3,h4,h5,p,label,small,strong,b,span,button,a,li,td,th){min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:normal;box-sizing:border-box}
+body.metro323 #metroPhone372 .mpappbody :is(h1,h2,h3,h4,h5,p,label,small,strong,b,li){white-space:normal}
+body.metro323 #metroPhone372 .mpappbody :is(input,textarea,select){min-width:0!important;max-width:100%!important;box-sizing:border-box}
+body.metro323 #metroPhone372 .mpappbar .mpapptitle{flex:1;min-width:0;white-space:normal!important;overflow-wrap:anywhere;line-height:1.2}
+body.metro323 #metroPhone372 :is([class*="sheethead"],[class*="row"],[class*="actions"],[class*="heading"],[class*="cardhead"],[class*="title"]){min-width:0;max-width:100%;box-sizing:border-box}
+body.metro323 #metroPhone372 :is(.md459-sheethead,.md459-actions,.md459-pills,.md463-actions,.md463-bottom){flex-wrap:wrap;min-width:0}
+body.metro323 #metroPhone372 :is(.md459-route,.md459-stops,.md459-step-list,.md461-paper,.md461-bankbody,.md461-banknav,.md460-nextstop){min-width:0;max-width:100%;overflow-wrap:anywhere}
+body.metro323 #metroPhone372 .md400-card{max-width:100%;box-sizing:border-box;overflow-x:hidden!important}
+
+body.metro323 #metroPhone372 .md463-bottom .md459-end{flex:1 0 100%;white-space:normal!important;font-size:11px!important;padding:7px!important}
+body.metro323 #metroPhone372:is([data-view="bank"],[data-view="driver"],[data-view="map"],[data-view="chat"],[data-view="settings"],[data-view="shop"]) .mpappbody{color:#17212e;--ios455-ink:#152033;--ios455-paper:#f4f4f8;--ios455-card:#fff}
+body.metro323 #metroPhone372 :is(.md461-bank,.md461-paper,.md460-nextstop,.md400-card,.md459-route,.md400-results,.md400-layers,.md413-row,.md413-compose){color:#17212e!important}
+body.metro323 #metroPhone372 :is(.md461-paper,.md400-card,.md459-route,.md400-results,.md400-layers) :is(h1,h2,h3,h4,strong,b,p,label){color:#17212e}
+body.metro323 #metroPhone372 :is(.md461-muted,.md460-muted,.md459-route small,.md400-card small){color:#46566a!important}
+body.metro323 #metroPhone372 :is(.md406-card,.md406-banner){color:#17212e!important;background:#eef3f9!important;max-width:100%!important;min-width:0!important}
+body.metro323 #metroPhone372 :is(.md406-card,.md406-banner) :is(strong,small){color:#17212e!important;white-space:pre-line!important;overflow-wrap:anywhere!important;line-height:1.4!important;max-width:100%!important}
+body.metro323 #metroPhone372 :is(.md406-card,.md406-banner) strong{font-size:12px!important}
+body.metro323 #metroPhone372 :is(.md406-card,.md406-banner) small{font-size:11px!important}
+body.metro323 #metroPhone372 :is(.md406-card,.md406-banner) header{color:#43536a!important}
+body.metro323 #metroPhone372 .md406-banner{max-height:60%;overflow-y:auto!important}
+body.metro323 #metroPhone372 :is(.md459-primary,.md459-go,.md459-end,.md461-primary,.ios455-primary){color:#fff!important}
+
+/* md486-phone-ui */
+
+body.metro323 #metroPhone372 .mpstatus{display:grid!important;grid-template-columns:1fr minmax(30px,34%) 1fr;align-items:center;direction:ltr!important;padding:0 7px!important;gap:3px!important;height:clamp(21px,8cqh,31px)!important;font-size:clamp(9px,5.2cqw,13px)!important;letter-spacing:-.3px!important}
+#metroPhone372 .mpstatus>[data-mptime]{grid-column:1;grid-row:1;justify-self:start;font-weight:650;font-variant-numeric:tabular-nums}
+#metroPhone372 .mpstatus .mpstatusicons{grid-column:3;grid-row:1;justify-self:end;max-width:none!important;gap:2px!important;direction:ltr}
+#metroPhone372 .mpstatus .ios455-island{grid-column:2;grid-row:1;position:relative!important;inset:auto!important;transform:none!important;justify-self:center;width:100%!important;min-width:0!important;max-width:100%!important;height:clamp(10px,4.8cqh,16px)!important;margin:0!important;border-radius:99px!important;overflow:hidden!important;font-size:7px!important}
+#metroPhone372 .ios455-layer[data-layer="lock"] .ios455-lockdate,#metroPhone372 .md406-date{font-weight:600!important;font-size:clamp(10px,6.4cqw,15px)!important;text-align:center;letter-spacing:-.2px;margin:9px 0 0!important;color:#fff!important;text-shadow:0 1px 5px #0003}
+#metroPhone372 .ios455-layer[data-layer="lock"] .ios455-locktime,#metroPhone372 .md406-clock{font-weight:650!important;font-size:clamp(36px,27cqw,76px)!important;line-height:1!important;letter-spacing:-.065em!important;text-align:center;font-variant-numeric:tabular-nums;color:#fff!important;margin:2px 0 12px!important}
+#metroPhone372 .md486-page{background:var(--ios455-paper,#f4f4f8);color:var(--ios455-ink,#18202b);padding:5px;min-width:0;min-height:100%;font:11px/1.45 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+#metroPhone372 .md486-title{font-size:clamp(15px,10cqw,24px)!important;line-height:1.1;margin:7px 0 13px!important;letter-spacing:-.35px;overflow-wrap:anywhere}
+#metroPhone372 .md486-group{background:var(--ios455-card,#fff);color:inherit;border-radius:12px;padding:0 9px;margin:7px 0 12px;overflow:hidden}
+#metroPhone372 .md486-row{display:flex;justify-content:space-between;align-items:center;gap:5px;padding:10px 0;border-bottom:1px solid #8c8c9430;font-size:10px;overflow-wrap:anywhere}
+#metroPhone372 .md486-row:last-child{border:0}#metroPhone372 .md486-row b{font-weight:400;opacity:.72;text-align:end}
+#metroPhone372 .md486-muted{opacity:.7;font-size:10px;line-height:1.4}
+#metroPhone372 .md486-release{padding:12px 9px;text-align:center;overflow-wrap:anywhere}
+#metroPhone372 .md486-version{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:linear-gradient(140deg,#a4d9ff,#5066d8 55%,#a0e8dc);font-size:19px;color:white;font-weight:650;margin:0 auto 8px}
+body.metro323 #metroPhone372 button.md486-primary{display:block!important;width:100%!important;color:white!important;background:#007aff!important;border-radius:22px!important;padding:8px 4px!important;font-size:11px!important}
+body.metro323 #metroPhone372 button.md486-check,body.metro323 #metroPhone372 button.md486-nav{color:#007aff!important;display:block!important;width:100%!important;text-align:start;padding:9px 0!important;background:transparent!important;white-space:normal!important}
+#metroPhone372 .md486-nav+.md486-nav{border-top:1px solid #8c8c9430!important}
+#metroPhone372 .md486-install{position:absolute;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;background:#f2f2f7;color:#17171b;border-radius:inherit;gap:14px;text-align:center}
+#metroPhone372 .md486-install.md486-reboot{background:#000;color:white}
+#metroPhone372 .md486-stage{font:600 16px/1.3 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;overflow-wrap:anywhere}
+#metroPhone372 .md486-reboot .md486-stage{font-size:24px;letter-spacing:-.8px}
+#metroPhone372 .md486-track{height:4px;width:65%;background:#8e8e9350;border-radius:8px;overflow:hidden;direction:ltr}
+#metroPhone372 .md486-track i{height:100%;display:block;background:currentColor;width:0%;transition:width .4s ease}
+#metroPhone372 .md486-gear{display:grid;place-items:center;background:#8e8e93;color:white}
+
+#metroPhone372 .ios458-widgets .ios458-date{align-items:flex-start!important;justify-content:center!important;padding:6px!important;gap:1px!important}
+#metroPhone372 .ios458-date small{font-size:clamp(7px,4.7cqw,12px)!important;line-height:1.1;font-weight:650;text-transform:uppercase}
+#metroPhone372 .ios458-date b{font-size:clamp(22px,20cqw,40px)!important;letter-spacing:-.055em;line-height:1;font-weight:350}
+#metroPhone372 .ios458-date span{font-size:clamp(7px,4.7cqw,11px)!important}
+#metroPhone372 .ios458-widgets .ios455-widget[data-kind="weather"] b{font-size:clamp(19px,17cqw,36px)!important;font-weight:400!important;letter-spacing:-.07em}
+#metroPhone372 .ios458-widgets .ios455-widget[data-kind="weather"] small{font-size:clamp(8px,4.8cqw,12px)!important;font-weight:600}
+#metroPhone372 .md406-appicon[data-app="settings"]{background:#8e8e93;color:#fff}
+
+/* md487-settings-contrast */
+
+/* Settings: explicit readable light surfaces, independent of game HUD palette. */
+body.metro323 #metroPhone372[data-view="settings"] :is(.mpappview,.mpappbody,.mpnative,#controlPanel,#metroSettingsBody325,.md486-page){background:#f2f2f7!important;color:#17171c!important;--ios455-paper:#f2f2f7;--ios455-card:#fff;--ios455-ink:#17171c}
+body.metro323 #metroPhone372 #metroSettingsBody325 :is(.metro-setting-card,.md376-settinglist,.md382-account,.md486-group,.md411-voice){background:#fff!important;color:#17171c!important}
+body.metro323 #metroPhone372 #metroSettingsBody325 :is(h1,h2,h3,h4,h5,label,summary,p,span,strong,b,small,output,legend,dt,dd,li){color:#202128!important;opacity:1!important;text-shadow:none!important;white-space:normal!important;overflow-wrap:anywhere!important}
+body.metro323 #metroPhone372 #metroSettingsBody325 :is(.md382-sectiontitle,.md486-muted,.md382-account small,.md376-settinglist button small,.md487-micstatus){color:#50535c!important;opacity:1!important}
+body.metro323 #metroPhone372 #metroSettingsBody325 :is(.md382-search,input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),select,option){background:#e9e9ef!important;color:#17171c!important;opacity:1!important}
+body.metro323 #metroPhone372 #metroSettingsBody325 .md382-search input{background:transparent!important}
+body.metro323 #metroPhone372 #metroSettingsBody325 input::placeholder{color:#555862!important;opacity:1!important}
+body.metro323 #metroPhone372 #metroSettingsBody325 button{background:#e8f1fd!important;color:#0756a8!important;border-color:#b6cde9!important;opacity:1!important;white-space:normal!important;overflow-wrap:anywhere}
+body.metro323 #metroPhone372 #metroSettingsBody325 button :is(span,strong,b,small){color:inherit!important}
+body.metro323 #metroPhone372 #metroSettingsBody325 :is(.md376-settinglist button,.md382-account){background:#fff!important;color:#17171c!important;border-color:#dddde4!important}
+body.metro323 #metroPhone372 #metroSettingsBody325 .md376-settinglist button small,body.metro323 #metroPhone372 #metroSettingsBody325 .md382-account small{color:#50535c!important}
+body.metro323 #metroPhone372 #metroSettingsBody325 :is(.md376-settingsback,.md486-nav,.md486-check){background:transparent!important;color:#0756a8!important}
+body.metro323 #metroPhone372 #metroSettingsBody325 :is(.md486-primary,.md487-micbutton){background:#0866c7!important;color:#fff!important;border:0!important;border-radius:10px!important}
+body.metro323 #metroPhone372 #metroSettingsBody325 :is(.md382-avatar,.md486-version,.md376-settinglist button i){color:#fff!important}
+body.metro323 #metroPhone372 #metroSettingsBody325 .md486-row b{color:#474b55!important}
+body.metro323 #metroPhone372 #metroSettingsBody325 :is(#fpsStatus,#deviceStatus,#controllerStatus,#wheelRaw,#wheelLearnStatus,#vrStatus,#calibrationText){color:#30343d!important;background:transparent!important;opacity:1!important}
+body.metro323 #metroPhone372 #metroSettingsBody325 .md411-voice{padding:10px!important;min-width:0;overflow-wrap:anywhere}
+#metroPhone372 .md487-micmeter{width:100%;height:13px;display:block;margin:8px 0;accent-color:#168344}
+#metroPhone372 .md487-micmeter::-webkit-meter-bar{background:#e1e4e9;border:0;border-radius:8px}
+#metroPhone372 .md487-micmeter::-webkit-meter-optimum-value{background:#168344;border-radius:8px}
+#metroPhone372 .md487-micmeter::-moz-meter-bar{background:#168344}
+#metroPhone372 .md487-micbutton{width:100%}
+
+/* metroWhatsApp528 */
+
+body.metro323 #metroPhone372 .mpgrid .mpiconbutton[data-icon="6"] i{background:#25D366!important;background-image:url("https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/17/5b/72/175b7209-c811-c50a-2352-dae34457d1b7/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-sRGB-0-85-220.png/512x512bb.jpg")!important;background-size:100% 100%!important;background-position:center!important;background-repeat:no-repeat!important;filter:none!important}
+
+body.metro323 #metroPhone372[data-view="chat"] .mpappbody,body.metro323 #metroPhone372[data-view="chat"] .md503-whatsapp{background:#ffffff!important;color:#111b21!important}
+body.metro323 #metroPhone372 .md503-whatsapp{--dc-bg:#ffffff;--dc-panel:#f5f5f5;--dc-raised:#f0f2f5;--dc-ink:#111b21;--dc-muted:#667781;--dc-accent:#008069;display:flex!important;flex-direction:column!important;gap:7px!important;min-width:0!important;min-height:0!important;width:100%!important;box-sizing:border-box!important;padding:10px 9px 0!important;font-family:system-ui,-apple-system,sans-serif!important;isolation:isolate}
+body.metro323 #metroPhone372 .md503-whatsapp :is(button,input,textarea,select){font:inherit!important;box-sizing:border-box!important;min-width:0!important}
+body.metro323 #metroPhone372 .md503-whatsapp :is(h2,h3,h4,b,p,span){overflow-wrap:anywhere!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-header{display:flex!important;align-items:center!important;gap:7px!important;padding:4px 2px 9px!important;border-bottom:1px solid #e9edef!important;background:transparent!important;flex-shrink:0!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-header h2{flex:1!important;font-size:20px!important;font-weight:750!important;line-height:1.15!important;margin:0!important;color:var(--dc-ink)!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-header button{border:0!important;background:#f0f2f5!important;border-radius:50%!important;color:#008069!important;width:32px!important;height:32px!important;min-width:32px!important;padding:6px!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-header .md413-name{width:auto!important;flex:1!important;background:transparent!important;text-align:start!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;border-radius:0!important;padding:0!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md468-svg{width:20px!important;height:20px!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-avatar{width:38px!important;height:38px!important;min-width:38px!important;border-radius:50%!important;background:#d9fdd3!important;flex-shrink:0!important;overflow:hidden!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-avatar img{width:100%!important;height:100%!important;object-fit:cover!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-large{width:72px!important;height:72px!important;min-width:72px!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md501-shelf{display:flex!important;gap:8px!important;padding:0!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md501-friends{width:100%!important;background:#e7fce3!important;color:#075e54!important;border:0!important;border-radius:18px!important;padding:8px!important;font-weight:650!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md503-section{margin:3px 0 0!important;font-size:11px!important;color:#667781!important;text-transform:uppercase!important;letter-spacing:.04em!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md501-recent{display:flex!important;overflow-x:auto!important;gap:7px!important;padding:4px 0!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md501-person{background:#f5f6f6!important;border:0!important;border-radius:13px!important;padding:7px 4px!important;min-width:62px!important;max-width:78px!important;display:flex!important;align-items:center!important;flex-direction:column!important;color:#111b21!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md501-person small{max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;color:#54656f!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md468-searchbox{background:#f0f2f5!important;border:0!important;border-radius:20px!important;display:flex!important;align-items:center!important;padding:6px 10px!important;gap:5px!important;color:#667781!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-search{border:0!important;background:transparent!important;color:#111b21!important;flex:1!important;padding:3px!important;width:100%!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-search::placeholder,body.metro323 #metroPhone372 .md503-whatsapp textarea::placeholder{color:#667781!important;opacity:1!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-filters{display:flex!important;overflow-x:auto!important;gap:5px!important;padding:2px 0!important;flex-shrink:0!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-filters button{background:#f0f2f5!important;border:0!important;border-radius:14px!important;padding:5px 9px!important;color:#54656f!important;white-space:nowrap!important;font-size:10px!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-filters button[aria-pressed=true]{background:#d9fdd3!important;color:#fff!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-list{flex:1 1 auto!important;min-height:60px!important;overflow-y:auto!important;background:transparent!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-row{display:flex!important;align-items:center!important;width:100%!important;gap:9px!important;text-align:start!important;padding:9px 4px!important;border:0!important;border-radius:9px!important;background:transparent!important;color:#111b21!important;min-height:54px!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-row[data-unread="1"]{background:#ffffff!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-rowtext{flex:1!important;min-width:0!important;display:grid!important;gap:2px!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-rowtext b{font-size:13px!important;color:#111b21!important;text-align:start!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-rowtext small{color:#667781!important;font-size:11px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-meta{color:#667781!important;display:grid!important;justify-items:end!important;gap:4px!important;flex-shrink:0!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md467-unread,body.metro323 #metroPhone372 .md503-whatsapp .md503-count{background:#25d366!important;color:#fff!important;border-radius:12px!important;min-width:15px!important;height:15px!important;display:inline-grid!important;place-items:center!important;font-style:normal!important;font-size:9px!important;padding:0 3px!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-nav{position:sticky!important;bottom:0!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:0!important;background:#ffffff!important;border-top:1px solid #e9edef!important;margin:0 -9px!important;padding:5px 4px!important;flex-shrink:0!important;z-index:5!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-nav button{position:relative!important;background:transparent!important;border:0!important;color:#667781!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;font-size:10px!important;min-height:44px!important;border-radius:12px!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-nav button[aria-pressed=true]{color:white!important;background:#e7fce3!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-nav .md413-avatar{width:22px!important;height:22px!important;min-width:22px!important;font-size:13px!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md503-count{position:absolute!important;top:1px!important;inset-inline-end:14%!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-thread{background:transparent!important;flex:1 1 auto!important;min-height:100px!important;overflow-y:auto!important;padding:5px 0!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-bubble,body.metro323 #metroPhone372 .md503-whatsapp .md413-bubble.own{position:relative!important;display:block!important;background:transparent!important;border:0!important;border-radius:0!important;width:100%!important;max-width:100%!important;margin:8px 0!important;padding:0 0 5px!important;text-align:start!important;color:#111b21!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md499-author{display:flex!important;align-items:center!important;gap:6px!important;min-width:0!important;color:#111b21!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md499-author .md413-avatar{width:32px!important;height:32px!important;min-width:32px!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md499-author b{font-size:12px!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md503-msgtime{font-size:9px!important;color:#667781!important;margin-inline-start:2px!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md503-messagebody{display:block!important;margin-inline-start:38px!important;padding:0 4px 3px!important;font-size:12px!important;line-height:1.5!important;color:#111b21!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md467-delivery{margin-inline-start:38px!important;color:#667781!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-date{display:block!important;text-align:center!important;color:#667781!important;border-bottom:1px solid #e9edef!important;margin:10px 0!important;font-size:10px!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-compose{background:#f0f2f5!important;border-radius:18px!important;padding:5px!important;display:flex!important;align-items:center!important;gap:5px!important;flex-shrink:0!important;margin:0 0 8px!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-compose textarea{background:transparent!important;border:0!important;resize:none!important;min-height:35px!important;flex:1!important;color:#fff!important;font-size:12px!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-send{background:#008069!important;color:white!important;border:0!important;border-radius:50%!important;width:32px!important;height:32px!important;padding:6px!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-send:disabled{opacity:.45!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md503-profile{position:relative!important;background:#f0f2f5!important;border-radius:13px!important;overflow:hidden!important;padding:0 10px 12px!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md503-banner{height:60px!important;margin:0 -10px -23px!important;background:linear-gradient(135deg,#008069,#d9fdd3)!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md503-profile .md413-large{border:4px solid #f0f2f5!important;position:relative!important;margin:0!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md503-profile h3{margin:7px 0 0!important;font-size:19px!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md503-action{background:#f5f6f6!important;color:white!important;border:0!important;border-radius:10px!important;padding:11px!important;text-align:start!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md501-notice{background:#f5f6f6!important;border-radius:10px!important;padding:10px!important;color:#e6e6ee!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md501-notice small{color:#667781!important;display:block!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-call{background:linear-gradient(155deg,#075e54,#128c7e)!important;border-radius:16px!important;padding:16px 8px!important;text-align:center!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md501-callcontrols{display:flex!important;gap:6px!important;justify-content:center!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md501-callcontrols button{background:#008069!important;color:white!important;border-radius:22px!important;border:0!important;padding:10px!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-primary{background:#008069!important;color:white!important;border:0!important;border-radius:9px!important;padding:9px!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-danger{background:#a92e39!important;color:white!important;border:0!important;border-radius:9px!important;padding:9px!important}
+body.metro323 #metroPhone372 .md503-whatsapp :is(.md413-error,.md499-permission){background:#34303c!important;color:#ffc8ca!important;padding:8px!important;border-radius:8px!important;overflow-wrap:anywhere!important}
+body.metro323 #metroPhone372 .md503-whatsapp :is(.md413-empty,p,small){color:#54656f!important;line-height:1.4!important}
+body.metro323 #metroPhone372 .md503-whatsapp button:focus-visible{outline:2px solid #008069!important;outline-offset:1px!important}
+
+body.metro323 #metroPhone372 .md503-whatsapp .md413-header h2{font-size:26px!important;color:#111b21!important;letter-spacing:-.5px!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md501-shelf,body.metro323 #metroPhone372 .md503-whatsapp .md501-recent,body.metro323 #metroPhone372 .md503-whatsapp .md503-section{display:none!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-header button{background:transparent!important;color:#008069!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-row{border-radius:0!important;border-bottom:1px solid #e9edef!important;min-height:58px!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-avatar{width:42px!important;height:42px!important;min-width:42px!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-filters button[aria-pressed=true]{color:#075e54!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-nav{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-nav button[aria-pressed=true]{color:#008069!important;background:transparent!important}
+body.metro323 #metroPhone372 .md503-whatsapp[data-screen="chat"]{background:#efeae2!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-thread{background:#efeae2!important;display:flex!important;flex-direction:column!important;gap:4px!important;padding:8px 4px!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-bubble,body.metro323 #metroPhone372 .md503-whatsapp .md413-bubble.own{width:fit-content!important;max-width:85%!important;align-self:flex-start!important;background:#fff!important;border-radius:9px!important;margin:2px 0!important;padding:7px!important;box-shadow:0 1px 1px #00000016}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-bubble.own{align-self:flex-end!important;background:#d9fdd3!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md499-author .md413-avatar,body.metro323 #metroPhone372 .md503-whatsapp .md499-author b{display:none!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md503-messagebody,body.metro323 #metroPhone372 .md503-whatsapp .md467-delivery{margin-inline-start:0!important;padding:0!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-date{align-self:center!important;background:#fff!important;border:0!important;border-radius:6px!important;padding:4px 8px!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-compose textarea{background:white!important;color:#111b21!important;border-radius:18px!important;padding:8px!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md503-profile h3,body.metro323 #metroPhone372 .md503-whatsapp .md503-action,body.metro323 #metroPhone372 .md503-whatsapp .md413-header .md413-name{color:#111b21!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-primary{background:#008069!important;color:#fff!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-read{color:#34b7f1!important}
+body.metro323 #metroPhone372 .md503-whatsapp .md413-call :is(h3,p){color:white!important}
+
+/* metroFuel504Style */
+#metroPhone372 .md504-fuel{display:grid;gap:9px;padding:10px;color:var(--ios455-ink,#192d32);min-width:0}#metroPhone372 .md504-fuel .md504-hero{background:linear-gradient(145deg,#086651,#159878);color:white;border-radius:18px;padding:15px;display:grid;gap:7px}#metroPhone372 .md504-fuel h2{font-size:19px;margin:0}#metroPhone372 .md504-fuel h3{margin:5px 0;font-size:14px}#metroPhone372 .md504-level{font-size:25px;color:white}#metroPhone372 .md504-progress{width:100%;accent-color:#8ef1bd}#metroPhone372 .md504-card{background:var(--ios455-card,#fff);border-radius:12px;padding:11px;display:grid;gap:6px;overflow-wrap:anywhere}#metroPhone372 .md504-card p{margin:0}#metroPhone372 .md504-fuel button{background:#087e67!important;color:#fff!important;border:0!important;border-radius:10px!important;padding:9px!important;min-height:32px!important}#metroPhone372 .md504-fuel button:disabled{opacity:.45!important}#metroPhone372 .md504-fuel button[hidden]{display:none!important}#metroPhone372 .md504-list{display:grid;gap:7px}#cluster .md504-hud{font-size:12px;font-weight:bold;text-align:center;background:#142334d9;border-radius:7px;padding:3px 7px;margin-top:4px}#cluster .md504-hud[hidden]{display:none!important}
+/* metroEnergy505Style */
+#metroPhone372 .md505-energy{gap:12px;padding:12px}#metroPhone372 .md505-energy .md504-hero{background:linear-gradient(145deg,#084d42,#119a79);padding:18px;border-radius:22px}#metroPhone372 .md505-energy .md504-card{border:1px solid #789b932a;border-radius:17px;padding:12px}#metroPhone372 .md505-energy .md505-pay{display:grid;gap:9px}#metroPhone372 .md505-energy input,#metroPhone372 .md505-energy select{min-width:0;width:100%;box-sizing:border-box;padding:9px;border-radius:10px;background:var(--ios455-card,#fff);color:var(--ios455-ink,#192d32);border:1px solid #9baaa5}#metroPhone372 .md505-energy button[hidden],#metroPhone372 .md505-energy [hidden]{display:none!important}#metroPhone372 .md505-energy button:disabled{opacity:.4}#metroPhone372 .md505-quote{font-size:15px}#metroPhone372 .md505-toll{border:2px solid #cf9a40!important}
+/* metroEnergy506Style */
+#metroPhone372 .md505-energy{padding:10px!important;gap:12px!important;overflow-wrap:anywhere}#metroPhone372 .md505-energy .md504-hero{background:linear-gradient(145deg,#075447,#16866e)!important;color:#fff!important;box-shadow:0 4px 12px #073f3824}#metroPhone372 .md505-energy .md504-hero :is(h2,small,strong){color:#fff!important}#metroPhone372 .md505-energy .md504-level{font-size:24px!important;font-variant-numeric:tabular-nums}#metroPhone372 .md505-energy .md504-card{background:var(--ios455-card,#fff)!important;color:var(--ios455-ink,#192d32)!important;box-shadow:0 2px 9px #00000012;min-width:0}#metroPhone372 .md505-energy .md505-pay{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}#metroPhone372 .md505-energy .md505-quote{white-space:pre-line;line-height:1.6;padding:10px;background:#e3f2ed;color:#124e40!important;border-radius:10px}#metroPhone372 .md505-energy button[data-fill504],#metroPhone372 .md505-energy button[data-hours]{background:#087e67!important;color:white!important;border:0!important;min-height:42px;border-radius:12px!important}#metroPhone372 .md505-energy .md506-unitprice{font-size:13px;font-weight:700;color:inherit;margin:3px 0 8px}#metroPhone372 .md505-energy .md506-balance{font-variant-numeric:tabular-nums}#metroPhone372 .md505-energy .md504-list{display:grid;gap:8px}#metroPhone372 .md505-energy .md504-distance{display:block;line-height:1.5;font-size:12px}#metroPhone372 .md505-energy button[hidden],#metroPhone372 .md505-energy [hidden]{display:none!important}
+/* metroFuel515Style */
+
+body.metro323 #metroPhone372 .mf515{display:grid;gap:10px!important;padding:9px!important;background:#f0f6f3!important;color:#18362e!important;font-family:system-ui,Arial,sans-serif;font-size:12px;min-width:0;box-sizing:border-box}
+body.metro323 #metroPhone372 .mf515 :is(h3,p,small,strong,b){overflow-wrap:anywhere;line-height:1.4;margin:0}
+body.metro323 #metroPhone372 .mf515 .md504-card,body.metro323 #metroPhone372 .mf515 .mf515-history{background:#fff!important;color:#18362e!important;border:1px solid #dbe9e2!important;border-radius:14px!important;padding:12px!important;box-shadow:0 2px 8px #103c2810;min-width:0}
+body.metro323 #metroPhone372 .mf515 .md504-card :is(h3,p,small,strong,b,div){color:#18362e!important}
+body.metro323 #metroPhone372 .mf515 .md504-hero{background:linear-gradient(140deg,#064c3d,#0e9878)!important;border-radius:18px!important;padding:15px!important}
+body.metro323 #metroPhone372 .mf515 .md504-hero :is(h2,small,strong){color:white!important}
+body.metro323 #metroPhone372 .mf515 .mf515-brand{display:flex;align-items:center;gap:7px;padding:3px 2px;color:#064c3d!important;font-size:18px;font-weight:900;letter-spacing:-.5px}
+body.metro323 #metroPhone372 .mf515 .mf515-mark{display:grid;place-items:center;position:relative;width:31px;height:31px;background:#075447;border-radius:9px;color:#fff!important;font-weight:900;font-size:19px}
+body.metro323 #metroPhone372 .mf515 .mf515-mark span{position:absolute;right:1px;bottom:0;font-size:12px;color:#a6f1b6!important}
+body.metro323 #metroPhone372 .mf515 button{white-space:normal;line-height:1.3;min-width:0;font-size:12px!important;min-height:36px!important}
+body.metro323 #metroPhone372 .mf515 .mf515-secondary,body.metro323 #metroPhone372 .mf515 .mf515-find{background:#e0f2e9!important;color:#075447!important}
+body.metro323 #metroPhone372 .mf515 .mf515-live{display:grid;gap:4px;background:#e9f6ee;padding:10px;border-radius:12px}
+body.metro323 #metroPhone372 .mf515 .mf515-livecost,body.metro323 #metroPhone372 .mf515 .mf515-points{font-size:23px;font-variant-numeric:tabular-nums}
+body.metro323 #metroPhone372 .mf515 .mf515-sessionbar{width:100%;accent-color:#087e67}
+body.metro323 #metroPhone372 .mf515 .mf515-rows{display:grid;gap:7px;margin-top:8px}
+body.metro323 #metroPhone372 .mf515 .mf515-receiptbody{display:grid;gap:4px}
+body.metro323 #metroPhone372 .mf515 .mf515-paid{font-size:18px}
+body.metro323 #metroPhone372 .mf515 .mf515-nav{position:sticky;bottom:0;z-index:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:#fff;border:1px solid #dbe9e2;border-radius:13px;padding:4px;box-shadow:0 -2px 10px #103c2810}
+body.metro323 #metroPhone372 .mf515 .mf515-nav button{background:transparent!important;color:#527068!important;padding:4px 0!important;display:grid;justify-items:center;border-radius:9px!important;min-height:36px!important}
+body.metro323 #metroPhone372 .mf515 .mf515-nav button[aria-selected=true]{background:#dff1e6!important;color:#075447!important}
+body.metro323 #metroPhone372 .mf515 .mf515-nav b{font-size:16px}
+body.metro323 #metroPhone372 .mf515 .mf515-nav small{font-size:9px;color:inherit!important}
+#metroPhone372 .mf515:not([data-mf-tab=home]) [data-mf-page=home],#metroPhone372 .mf515:not([data-mf-tab=stations]) [data-mf-page=stations],#metroPhone372 .mf515:not([data-mf-tab=history]) [data-mf-page=history],#metroPhone372 .mf515:not([data-mf-tab=account]) [data-mf-page=account],#metroPhone372 .mf515 [data-mf-filtered=true],#metroPhone372 .mf515[data-mf-toll=true] :is(.mf515-nav,.mf515-loyalty,.mf515-receipt,.mf515-brand){display:none!important}
+#metroPhone372 .mf515 [hidden]{display:none!important}
+

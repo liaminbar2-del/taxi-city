@@ -1,0 +1,347 @@
+/* metro334Waze */
+
+body.metro323 #jobs .dispatch-map,body.metro323 #jobs .fleet-map{background:#e9edef!important;border-radius:10px!important;display:block!important;width:100%!important;height:auto!important;max-height:none!important;object-fit:contain!important}
+body.metro323 #jobs .dispatch-details,body.metro323 #jobs .fleet-map-wrap{background:#e9edef!important;padding:4px!important}
+body.metro323 #jobs .dispatch-nav{display:none!important}
+body.metro323 #jobs .dispatch-head,body.metro323 #jobs .fleet-head{background:#fff!important;color:#263340!important;border-radius:10px 10px 0 0!important}
+body.metro323 #jobs .dispatch-body,body.metro323 #jobs .fleet-body{background:#fff!important;color:#263340!important}
+body.metro323 #jobs .dispatch-primary,body.metro323 #jobs .fleet-primary{background:#7351dd!important;color:#fff!important;border:0!important;border-radius:20px!important}
+body.metro323 #jobs .dispatch-map,body.metro323 #jobs .fleet-map{transition:filter .18s ease}
+body.metro323 #jobs{transition:width .22s ease,max-height .22s ease}
+@media(prefers-reduced-motion:reduce){body.metro323 #jobs{transition:none!important}}
+
+/* metro335Install */
+#metroInstallLogin335{display:block;width:100%;margin-top:12px;padding:11px!important}#metroInstallDialog335{max-width:min(440px,88vw);max-height:85dvh;overflow:auto;background:#172b3e;color:#eef5fc;border:1px solid #6c8497;border-radius:16px;padding:20px;font:15px Arial;line-height:1.6}#metroInstallDialog335::backdrop{background:#071321b8}#metroInstallDialog335 button{margin-top:12px;width:100%}body.metro-entrance-open canvas{pointer-events:none!important}
+/* metroBrand337 */
+
+body .metro-brand img,body .metro-login-brand img{background:transparent!important;border:0!important;box-shadow:none!important;object-fit:contain}
+body #gameIntro.metro-splash:after,body #taxiLiveUpdateOverlay.metro-splash:after{background-image:url('/metrodrive-loading-337.svg')!important;background-position:center!important}
+body #metroLoginHero326{background-image:linear-gradient(0deg,#14242bd9,transparent 65%),url('/metrodrive-login-337.svg')!important}
+body #metroWelcome{background:linear-gradient(90deg,#0a1425a8,#172e45bd),url('/metrodrive-login-337.svg') center/cover!important}
+
+/* metroBoot338Style */
+
+body #gameIntro.metro-splash{display:grid;grid-template-rows:auto minmax(0,1fr) auto;place-items:stretch!important;gap:0;padding:0!important;background:#f0e5ce!important;color:#2d414c!important;overflow:hidden!important;font-family:system-ui,Arial,sans-serif;transition:opacity .32s ease}
+body #gameIntro.metro-splash:before,body #gameIntro.metro-splash:after{content:none!important;display:none!important}
+#metroBootHeader338{display:flex;align-items:center;justify-content:center;gap:13px;padding:max(12px,env(safe-area-inset-top)) 18px 8px;z-index:2}
+#metroBootHeader338 img{width:46px;height:46px;object-fit:contain}
+#metroBootHeader338 h1{font-size:clamp(25px,4.8vw,46px);letter-spacing:-.065em;line-height:1;margin:0;font-weight:850;color:#293e4c}
+#metroBootHeader338 h1 em{font-style:normal;color:#b78425}
+#metroBootHeader338 small{display:block;font-weight:650;font-size:10px;letter-spacing:.22em;margin-top:5px;color:#68736e}
+#metroScene338{width:100%;height:100%;min-height:0;display:block;direction:ltr;align-self:center;justify-self:center}
+#gameIntro #mdTaxi338{transform:translateX(var(--taxi-x));transition:transform .85s cubic-bezier(.22,.7,.2,1)}
+#gameIntro .mdWheel338{transform-box:fill-box;transform-origin:center;transform:rotate(var(--wheel-turn));transition:transform .85s cubic-bezier(.22,.7,.2,1)}
+#gameIntro .mdLamp338{transition:fill .16s ease}
+#gameIntro[data-signal="red"] .mdRed338{fill:#f05b45}
+#gameIntro[data-signal="yellow"] .mdYellow338{fill:#ffd355}
+#gameIntro[data-signal="green"] .mdGreen338{fill:#72d18b}
+#gameIntro[data-ready="true"]{opacity:0;pointer-events:none}
+#gameIntro[data-ready="true"] #mdTaxi338,#gameIntro[data-ready="true"] .mdWheel338{transition-duration:.28s}
+#metroBootFooter338{width:min(660px,90vw);margin:0 auto;padding:8px 0 max(16px,env(safe-area-inset-bottom));z-index:2}
+#metroBootFooter338 .metro-stage{color:#354957!important;font-size:clamp(12px,2.1vw,15px);margin:0 0 8px}
+#metroBootFooter338 #metroBootCount{color:#354957!important;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
+body #gameIntro #metroBootProgress{height:5px!important;background:#d5c8ae!important;direction:ltr}
+body #gameIntro #metroBootProgress i{background:#bd8b30!important}
+#gameIntro[data-error="true"] #metroBootProgress i{background:#c25443!important}
+#metroBootFooter338 .metro-version{text-align:end;color:#77776b!important;font-size:10px;letter-spacing:.08em;margin-top:9px}
+#metroBootFooter338 #metroBootRetry:not([hidden]){margin-top:9px}
+@media(max-width:600px) and (orientation:portrait){#metroScene338{width:100%;height:100%;}#metroBootHeader338{align-self:end;padding-top:clamp(18px,8vh,90px)}#metroBootFooter338{padding-bottom:max(28px,env(safe-area-inset-bottom));}}
+@media(max-height:420px) and (orientation:landscape){#metroBootHeader338{padding:5px}#metroBootHeader338 img{width:30px;height:30px}#metroBootHeader338 h1{font-size:26px}#metroBootHeader338 small{font-size:8px;margin-top:2px}#metroBootFooter338{padding:3px 0 7px}#metroBootFooter338 .metro-version{margin-top:4px}}
+@media(prefers-reduced-motion:reduce){body #gameIntro.metro-splash,#gameIntro #mdTaxi338,#gameIntro .mdWheel338,#gameIntro .mdLamp338{transition:none!important}}
+
+/* metroProfile339Style */
+
+body.metro323 #controlBar{flex-wrap:nowrap!important;justify-content:flex-start!important;min-width:0!important;overflow-x:auto!important;overscroll-behavior-x:contain;--metro-button-w:clamp(78px,7.5vw,112px);--metro-button-h:40px}
+body.metro323 #controlBar>button{box-sizing:border-box!important;flex:0 0 var(--metro-button-w)!important;width:var(--metro-button-w)!important;min-width:var(--metro-button-w)!important;max-width:var(--metro-button-w)!important;height:var(--metro-button-h)!important;min-height:var(--metro-button-h)!important;max-height:var(--metro-button-h)!important;padding:4px 6px!important;margin:0!important;white-space:normal!important;overflow:hidden!important;overflow-wrap:anywhere;font-size:11px!important;line-height:1.15!important;text-align:center!important}
+body.metro323 #controlBar>#openVehicleShop{background:transparent!important;color:#e2e5e6!important;border:1px solid transparent!important;font-weight:650!important}
+body.metro323 #controlBar>#openVehicleShop:hover{background:#ffffff14!important}
+#metroGameProfile339{padding:0 0 14px;margin:0 0 14px;border-bottom:1px solid #ffffff26;display:grid;gap:7px}
+.metro-game-brand339{display:flex;align-items:center;gap:12px;padding-bottom:6px}
+.metro-game-brand339 img{width:58px;height:58px;object-fit:contain;border:0;background:transparent}
+.metro-game-brand339 strong,.metro-game-brand339 small{display:block}
+.metro-game-brand339 strong{font-size:18px;color:#f5f7f8}.metro-game-brand339 small{font-size:11px;color:#aebbc3}
+#metroGameProfile339 h3{font-size:14px;margin:6px 0 0;color:#f5f7f8}
+#metroCurrent339,#metroAvailable339,#metroUpdateText339{font-size:12px;line-height:1.4}
+#metroAvailable339:empty,#metroChecked339:empty{display:none}
+#metroAvailable339{color:#f4cb6a}#metroChecked339{font-size:10px;color:#b5c1c9}
+#metroGameProfile339[data-update="current"] #metroUpdateText339{color:#8cd4ab}
+#metroGameProfile339:is([data-update="offline"],[data-update="retry"]) #metroUpdateText339{color:#efae9d}
+#metroGameProfile339:is([data-update="pending"],[data-update="waiting"],[data-update="publishing"]) #metroUpdateText339{color:#f4cb6a}
+body.metro323 #driverProfile button{box-sizing:border-box!important;width:100%!important;min-height:42px!important;max-width:100%!important;white-space:normal!important;padding:8px 10px!important;line-height:1.2!important}
+body.metro323 #driverProfile #metroCheckUpdate339,body.metro323 #driverProfile #installTaxiApp{height:44px!important;min-height:44px!important;margin:0!important;display:block!important;font-size:12px!important}
+@media(max-width:900px),(pointer:coarse){body.metro323 #controlBar{--metro-button-w:86px;--metro-button-h:44px;justify-content:flex-start!important}}
+@media(max-height:480px) and (orientation:landscape){body.metro323 #controlBar{--metro-button-w:76px;--metro-button-h:36px}}
+
+/* metroBoot340Style */
+
+body #gameIntro.metro-splash{grid-template-rows:auto minmax(0,1fr) auto;min-width:0;min-height:0}
+#gameIntro #metroScene338{width:100%;height:100%;max-width:100%;max-height:100%;min-width:0;min-height:0;overflow:hidden}
+#gameIntro #mdTaxi338{transform:translateX(0);transition:none!important;will-change:transform}
+#gameIntro.mdDriving342 #mdTaxi338{animation:mdDrive342 6s cubic-bezier(.3,.6,.62,1) forwards}
+#gameIntro.mdDriving342 .mdWheel338{animation:mdWheel342 .52s linear 12 forwards;transition:none}
+@keyframes mdDrive342{from{transform:translateX(0)}to{transform:translateX(1330px)}}
+@keyframes mdWheel342{to{transform:rotate(360deg)}}
+#metroBootHeader338{padding:max(7px,env(safe-area-inset-top)) 12px 5px;gap:clamp(6px,1vw,14px)}
+#metroBootHeader338 img{width:clamp(28px,5vmin,56px);height:auto;aspect-ratio:1}
+#metroBootHeader338 h1{font-size:clamp(21px,5vmin,52px)!important}
+#metroBootHeader338 small{font-size:clamp(8px,1.2vmin,12px);margin-top:3px}
+#metroBootFooter338{width:min(720px,88vw);padding:6px 0 max(9px,env(safe-area-inset-bottom))}
+#metroBootFooter338 .metro-stage{font-size:clamp(11px,1.6vmin,16px);gap:8px;min-width:0}
+#metroBootFooter338 #bootMessage{overflow-wrap:anywhere;min-width:0}
+#metroBootFooter338 #metroBootCount{font-size:clamp(12px,1.8vmin,18px);flex:none}
+@media(orientation:portrait){#gameIntro #metroScene338{width:100%;height:100%;}#metroBootHeader338{align-self:center;padding-top:max(16px,env(safe-area-inset-top));}#metroBootFooter338{padding-bottom:max(20px,env(safe-area-inset-bottom));}}
+@media(max-height:420px) and (orientation:landscape){#metroBootHeader338{padding:3px 8px}#metroBootHeader338 img{width:25px}#metroBootHeader338 h1{font-size:23px!important}#metroBootFooter338{padding:2px 0 5px}#metroBootFooter338 .metro-version{margin-top:3px;font-size:9px}}
+@media(prefers-reduced-motion:reduce){#gameIntro.mdDriving342 #mdTaxi338{animation:none!important;transform:translateX(1330px)}#gameIntro.mdDriving342 .mdWheel338{animation:none!important}}
+
+/* metroBoot343 */
+
+body #gameIntro.metro-splash{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;display:grid;grid-template-rows:auto 1fr auto!important;isolation:isolate;background:#e0d3b9!important;overflow:hidden!important}
+#gameIntro #metroScene338{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;z-index:-1;pointer-events:none}
+#gameIntro #metroBootHeader338{grid-row:1;align-self:start;justify-self:center;margin:clamp(8px,2vh,24px) auto 0;padding:9px 19px!important;border-radius:16px;background:#f8f1dece;box-shadow:0 2px 12px #655d4320}
+#gameIntro #metroBootFooter338{grid-row:3;align-self:end;width:min(720px,90vw);box-sizing:border-box;padding:12px 18px max(12px,env(safe-area-inset-bottom))!important;margin:0 auto max(8px,env(safe-area-inset-bottom));border-radius:14px;background:#faf2dfeb;box-shadow:0 2px 14px #655d4330}
+#gameIntro.mdDriving342 #mdTaxi338{animation:mdDrive343 6s cubic-bezier(.28,.42,.6,1) forwards}
+@keyframes mdDrive343{from{transform:translateX(0)}to{transform:translateX(var(--md-travel,1330px))}}
+#gameIntro.mdDriving342 .mdWheel338{animation:mdWheel342 var(--md-wheel,.7s) linear infinite}
+#gameIntro.mdTaxiGone343 .mdWheel338{animation-play-state:paused}
+@media(max-height:420px) and (orientation:landscape){#gameIntro #metroBootHeader338{margin-top:3px;padding:3px 10px!important}#gameIntro #metroBootFooter338{padding:4px 12px!important;margin-bottom:3px}}
+@media(prefers-reduced-motion:reduce){#gameIntro.mdDriving342 #mdTaxi338{animation:none!important;transform:translateX(var(--md-travel,1330px))}#gameIntro.mdDriving342 .mdWheel338{animation:none!important}}
+
+/* metroIcon344 */
+#metroBootHeader338 img,.metro-login-brand img,.metro-game-brand339 img,.metro-brand img{background:transparent!important;box-shadow:none!important;border:0!important;object-fit:contain!important}#metroInstallLogin335:disabled,#installTaxiApp:disabled{opacity:.65;cursor:default}#metroInstallLogin335Status344[hidden],#installTaxiAppStatus344[hidden]{display:none!important}
+/* metroLogin345 */
+
+body #metroWelcome{--login-bg:#0c1422;--login-panel:#121e30;--login-text:#f4f7fc;--login-muted:#b8c6d9;--login-accent:#ffd34d;--login-border:#34465e;position:fixed!important;inset:0!important;display:flex;align-items:center!important;justify-content:center!important;padding:clamp(18px,4vw,64px)!important;background:radial-gradient(ellipse at 20% 30%,#293b65aa,transparent 55%),linear-gradient(115deg,#0a1425a0,#09101be8),url('/metrodrive-login-337.svg') center/cover!important;overflow:auto!important;color-scheme:dark;overscroll-behavior:contain;font-family:system-ui,Arial,sans-serif}
+body #metroWelcome #metroLogin326{display:grid!important;grid-template-columns:minmax(0,1.42fr) minmax(350px,1fr)!important;width:min(1180px,100%)!important;min-height:min(650px,calc(100dvh - 80px));max-height:none!important;margin:auto!important;border:1px solid #ffffff24!important;border-radius:24px!important;background:var(--login-panel)!important;box-shadow:0 28px 90px #0007!important;overflow:hidden!important;animation:metroLoginEnter345 .34s ease-out}
+body #metroWelcome #metroLoginHero326{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:100%;max-height:none;padding:clamp(28px,4vw,55px);gap:24px;isolation:isolate;background-image:linear-gradient(180deg,#091426b5 0%,#0a142630 40%,#091426b5 71%,#091426f5 100%),var(--metro-real-frame,url('/metrodrive-login-337.svg'))!important;background-size:cover!important;background-position:center!important;color:var(--login-text);border-inline-end:1px solid #ffffff19}
+body #metroWelcome #metroLoginHero326:before{content:none!important}
+body #metroWelcome .metro-login-brand{display:flex;align-items:center;gap:14px!important}
+body #metroWelcome .metro-login-brand img{width:62px!important;height:62px!important;flex:none;background:transparent!important;object-fit:contain}
+body #metroWelcome .metro-login-brand strong{font-size:30px!important;letter-spacing:-.045em;color:#fff}
+body #metroWelcome .metro-login-brand small{font-size:10px!important;font-weight:700;letter-spacing:.19em;color:#dce7f6!important}
+body #metroWelcome #metroLoginHero326 h2{font-size:clamp(36px,4.4vw,65px)!important;line-height:1.04;letter-spacing:-.045em;color:#fff;max-width:12ch;text-shadow:0 2px 18px #0008}
+body #metroWelcome #metroLoginHero326 p{font-size:15px;line-height:1.55;color:#e3eaf4;max-width:36ch}
+#metroLoginHero326 .metro-login-line345{width:54px;height:4px;border-radius:4px;background:#ffd34d;margin-bottom:19px;box-shadow:0 0 18px #ffcb4c44}
+body #metroWelcome #metroLoginForm326{display:flex;flex-direction:column;justify-content:center;position:relative;min-width:0;box-sizing:border-box;background:linear-gradient(155deg,#162338,#0e1828)!important;color:var(--login-text)!important;color-scheme:dark;padding:76px clamp(26px,4vw,54px) 34px!important}
+body #metroWelcome .metro-login-heading{font-size:clamp(29px,3.2vw,39px)!important;line-height:1.12;font-weight:780;letter-spacing:-.035em;color:var(--login-text)!important;margin:0 0 9px!important}
+body #metroWelcome .metro-login-subtitle{color:var(--login-muted)!important;font-size:14px!important;line-height:1.45;margin:0 0 26px!important}
+body #metroWelcome #onlineForm{display:flex;flex-direction:column;gap:14px!important;margin:0!important}
+body #metroWelcome #onlineForm label{display:flex;flex-direction:column;gap:7px;font-size:13px!important;line-height:1.4;color:#e5edf8!important;font-weight:600}
+body #metroWelcome #onlineForm input:not([type=checkbox]){width:100%;box-sizing:border-box;min-height:52px!important;background:#0a1424!important;color:#f4f7fc!important;border:1px solid var(--login-border)!important;border-radius:11px!important;padding:13px 14px!important;font:400 16px system-ui,Arial!important;outline:none;transition:border-color .16s ease,box-shadow .16s ease}
+body #metroWelcome #onlineForm input::placeholder{color:#a1b1c6!important;opacity:1}
+body #metroWelcome #onlineForm input:not([type=checkbox]):focus{border-color:#ffd34d!important;box-shadow:0 0 0 3px #ffd34d24!important}
+body #metroWelcome #onlineForm .metro-password345{position:relative;display:block;width:100%}
+body #metroWelcome #onlineForm #pass{padding-inline-end:78px!important}
+body #metroWelcome #onlineForm #metroShowPass345{position:absolute;inset-inline-end:4px;top:4px;bottom:4px;min-height:44px!important;min-width:64px;background:transparent!important;border:0!important;color:#c8d7eb!important;font-size:12px!important;font-weight:650!important;padding:5px!important;border-radius:7px!important}
+body #metroWelcome #onlineForm #metroShowPass345:hover{background:#ffffff10!important}
+body #metroWelcome #onlineForm .metro-remember{display:flex!important;flex-direction:row!important;align-items:center!important;gap:9px!important;color:#c4d1e3!important;font-size:13px!important;font-weight:500!important;min-height:36px}
+body #metroWelcome #onlineForm .metro-remember input{width:18px;height:18px;accent-color:#ffd34d;margin:0!important;flex:none}
+body #metroWelcome #onlineForm button[type=submit]{background:#ffd34d!important;color:#142033!important;border:1px solid #ffd34d!important;border-radius:11px!important;min-height:53px!important;box-shadow:0 5px 18px #ffd34d24;font-size:15px!important;font-weight:800!important;letter-spacing:.01em}
+body #metroWelcome #onlineForm button[type=submit]:hover:not(:disabled){background:#ffe17a!important}
+body #metroWelcome #onlineForm #registerOnline{background:#1a2a40!important;color:#eaf2fc!important;border:1px solid #4b617d!important;border-radius:11px!important;min-height:48px!important;font-size:14px!important;font-weight:650!important}
+body #metroWelcome #onlineForm #registerOnline:hover:not(:disabled){background:#253a54!important}
+body #metroWelcome #metroInstallLogin335{background:transparent!important;border:1px solid #3c506a!important;border-radius:10px!important;color:#c8d7eb!important;font-size:13px!important;min-height:44px!important;margin-top:16px!important}
+body #metroWelcome #welcomeStatus{min-height:18px!important;line-height:1.45;color:#f6d794!important;font-size:13px!important;margin:0!important}
+body #metroWelcome .metro-login-note{color:#afbdd0!important;border-color:#34465e!important;font-size:12px!important;line-height:1.45;margin-top:18px!important}
+body #metroWelcome #loginLanguage{position:absolute!important;top:19px!important;right:auto!important;left:auto!important;inset-inline-end:22px!important;min-height:37px;color:#eaf2fc!important;background:#1b2a40!important;border:1px solid #455976!important;border-radius:9px!important;padding:7px 12px!important;font-size:13px!important}
+body #metroWelcome :is(button,select,input[type=checkbox]):focus-visible{outline:2px solid #ffd34d!important;outline-offset:3px!important}
+body #metroWelcome button:disabled{opacity:.55!important;cursor:default!important}
+@keyframes metroLoginEnter345{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){body #metroWelcome{padding:0!important;align-items:flex-start!important;background:#0e1828!important}body #metroWelcome #metroLogin326{width:100%!important;min-height:100dvh;grid-template-columns:1fr!important;border:0!important;border-radius:0!important;margin:0!important}body #metroWelcome #metroLoginHero326{min-height:200px;max-height:260px;padding:24px max(22px,env(safe-area-inset-left));border:0;gap:26px}body #metroWelcome .metro-login-brand img{width:48px!important;height:48px!important}body #metroWelcome .metro-login-brand strong{font-size:25px!important}body #metroWelcome #metroLoginHero326 h2{font-size:29px!important;max-width:none;margin:0!important}body #metroWelcome #metroLoginHero326 p{display:none}#metroLoginHero326 .metro-login-line345{margin-bottom:9px}body #metroWelcome #metroLoginForm326{padding:60px max(24px,env(safe-area-inset-left)) max(26px,env(safe-area-inset-bottom))!important;justify-content:flex-start}body #metroWelcome #loginLanguage{top:12px!important}body #metroWelcome .metro-login-subtitle{margin-bottom:18px!important}}
+@media(max-height:550px) and (orientation:landscape) and (min-width:761px){body #metroWelcome{padding:12px!important}body #metroWelcome #metroLogin326{min-height:0;grid-template-columns:minmax(0,1fr) minmax(330px,1fr)!important}body #metroWelcome #metroLoginHero326{padding:24px}body #metroWelcome #metroLoginForm326{padding:55px 24px 20px!important}body #metroWelcome #onlineForm{gap:9px!important}}
+@media(prefers-reduced-motion:reduce){body #metroWelcome #metroLogin326{animation:none!important}body #metroWelcome *{transition:none!important}}
+
+/* metroLogin347 */
+
+body #metroWelcome{--login-text:#20262d;--login-muted:#616b76;--login-border:#d5d9df;--login-accent:#ffcc35;isolation:isolate;display:flex!important;align-items:center!important;justify-content:flex-end!important;padding:clamp(24px,5vw,80px)!important;background:#dbe9ee url('/metrodrive-login-city-347.svg') center/cover no-repeat!important;color-scheme:light}
+body #metroWelcome #metroLogin326{width:min(430px,100%)!important;min-height:0!important;display:block!important;margin:0!important;background:#fff!important;border:0!important;border-radius:20px!important;box-shadow:0 18px 65px #18304126!important;overflow:visible!important;position:relative;animation:metroLoginEnter345 .25s ease-out}
+body #metroWelcome #metroLoginHero326{display:none!important}
+body #metroWelcome #metroLoginForm326{background:#fff!important;color:#20262d!important;color-scheme:light;border-radius:20px;padding:clamp(24px,3.1vw,40px)!important;display:flex!important;justify-content:flex-start;min-width:0}
+#metroWelcome .metro-login-mark347{display:flex;align-items:center;gap:12px;margin:0 0 24px;min-height:52px;padding-inline-end:94px}
+#metroWelcome .metro-login-mark347 img{width:48px;height:48px;flex:none;object-fit:contain;background:transparent}
+#metroWelcome .metro-login-mark347 strong{display:block;font-size:23px;line-height:1.1;letter-spacing:-.045em;font-weight:850;color:#20262d}
+#metroWelcome .metro-login-mark347 small{display:block;color:#707a84;font-size:9px;font-weight:700;letter-spacing:.09em;margin-top:4px}
+body #metroWelcome .metro-login-heading{font-size:29px!important;letter-spacing:-.035em;color:#20262d!important;margin-bottom:7px!important}
+body #metroWelcome .metro-login-subtitle{font-size:14px!important;color:#626d78!important;margin-bottom:23px!important}
+body #metroWelcome #onlineForm{gap:11px!important}
+body #metroWelcome #onlineForm label{color:#313a43!important;font-size:13px!important;font-weight:650}
+body #metroWelcome #onlineForm input:not([type=checkbox]){background:#f5f6f8!important;color:#222b35!important;border:1px solid #e0e4e8!important;border-radius:10px!important;min-height:48px!important}
+body #metroWelcome #onlineForm input::placeholder{color:#747f8b!important}
+body #metroWelcome #onlineForm input:not([type=checkbox]):focus{background:#fff!important;border-color:#b27c00!important;box-shadow:0 0 0 3px #ffce3a30!important}
+body #metroWelcome #onlineForm #metroShowPass345{color:#505d69!important;min-height:38px!important}
+body #metroWelcome #onlineForm #metroShowPass345:hover{background:#172c4510!important}
+body #metroWelcome #onlineForm .metro-remember{color:#505d69!important;min-height:30px;font-weight:500!important}
+body #metroWelcome #onlineForm button[type=submit]{background:#ffcc35!important;color:#242525!important;border:0!important;border-radius:10px!important;min-height:50px!important;box-shadow:none!important;font-size:15px!important}
+body #metroWelcome #onlineForm button[type=submit]:hover:not(:disabled){background:#f7bf20!important}
+body #metroWelcome #onlineForm #registerOnline{background:#fff!important;color:#34404b!important;border:1px solid #d4d9df!important;border-radius:10px!important;min-height:46px!important;font-weight:650!important}
+body #metroWelcome #onlineForm #registerOnline:hover:not(:disabled){background:#f1f4f6!important}
+body #metroWelcome #metroInstallLogin335{border:0!important;background:#f0f3f6!important;color:#42515e!important;margin-top:4px!important;font-weight:650!important;min-height:42px!important}
+body #metroWelcome #metroInstallLogin335Status344{color:#5e6b78!important}
+body #metroWelcome #welcomeStatus{color:#985019!important;min-height:0!important;font-size:12px!important}
+body #metroWelcome #welcomeStatus:empty{display:none}
+body #metroWelcome .metro-login-note{color:#6d7781!important;font-size:11px!important;line-height:1.5;margin:14px 0 0!important;padding-top:12px!important;border-color:#e3e6e9!important}
+body #metroWelcome #loginLanguage{top:clamp(25px,3.1vw,41px)!important;inset-inline-end:clamp(24px,3.1vw,40px)!important;max-width:92px;min-height:34px;background:#f4f5f7!important;color:#42515e!important;border:1px solid #e0e4e8!important;font-size:12px!important;padding:5px 7px!important}
+body #metroWelcome :is(button,select,input[type=checkbox]):focus-visible{outline-color:#a77800!important}
+@media(min-width:761px){body #metroWelcome #metroLogin326{max-height:none!important;flex:none!important}body #metroWelcome:before{content:none!important}}
+@media(max-width:760px){body #metroWelcome{align-items:center!important;justify-content:center!important;padding:clamp(12px,4vw,25px)!important;background-position:38% center!important}body #metroWelcome #metroLogin326{min-height:0!important;width:min(430px,100%)!important;border-radius:20px!important;margin:auto!important}body #metroWelcome #metroLoginForm326{padding:24px!important;border-radius:20px!important}body #metroWelcome #loginLanguage{top:25px!important;inset-inline-end:24px!important}}
+@media(max-height:650px){body #metroWelcome{align-items:flex-start!important}body #metroWelcome #metroLogin326{margin:auto 0!important}body #metroWelcome #metroLoginForm326{padding:22px 26px!important}#metroWelcome .metro-login-mark347{margin-bottom:14px}body #metroWelcome .metro-login-subtitle{margin-bottom:13px!important}body #metroWelcome #onlineForm{gap:8px!important}body #metroWelcome #loginLanguage{top:23px!important;inset-inline-end:26px!important}}
+
+/* metroResponsive348 */
+
+html:has(#gameIntro:not([data-ready="true"])){color-scheme:only light!important}
+body #gameIntro.metro-splash{color-scheme:only light!important;forced-color-adjust:none;filter:none!important;background:#f0e5ce!important}
+body #gameIntro #metroScene338{filter:none!important;color-scheme:only light;forced-color-adjust:none}
+body #gameIntro #metroBootHeader338{margin-top:max(8px,env(safe-area-inset-top));padding:8px clamp(12px,2vw,22px)!important;max-width:calc(100% - 24px);box-sizing:border-box}
+body #gameIntro #metroBootHeader338 h1{font-size:clamp(23px,4.9vmin,50px)!important}
+body #gameIntro #metroBootHeader338 img{width:clamp(32px,5.4vmin,57px)!important}
+body #gameIntro #metroBootFooter338{width:min(680px,calc(100% - 24px))!important;padding:10px 16px!important;margin-bottom:max(12px,env(safe-area-inset-bottom));box-sizing:border-box}
+body #gameIntro #metroBootFooter338 .metro-stage{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:clamp(12px,2vmin,16px)!important}
+body #gameIntro #metroBootFooter338 #metroBootProgress{width:100%!important}
+@media(orientation:portrait){body #gameIntro #metroBootHeader338{margin-top:max(18px,env(safe-area-inset-top));}body #gameIntro #metroBootFooter338{margin-bottom:max(22px,env(safe-area-inset-bottom))}}
+@media(max-height:430px) and (orientation:landscape){body #gameIntro #metroBootHeader338{margin-top:4px;padding:3px 10px!important}body #gameIntro #metroBootHeader338 img{width:28px!important}body #gameIntro #metroBootHeader338 h1{font-size:22px!important}body #gameIntro #metroBootFooter338{padding:5px 12px!important;margin-bottom:4px}}
+body.metro323 #touchDriving{--drive-size:clamp(46px,10vmin,76px);--pedal-size:clamp(45px,8.5vmin,68px);--drive-gap:clamp(6px,1.4vmin,12px);--drive-bottom:calc(12px + env(safe-area-inset-bottom,0px));direction:ltr}
+body.metro323 #touchDriving>div:first-child{display:flex!important;align-items:end!important;gap:var(--drive-gap)!important;left:calc(12px + env(safe-area-inset-left,0px))!important;bottom:var(--drive-bottom)!important}
+body.metro323 #touchDriving>div:last-child{display:grid!important;align-items:end!important;grid-template-columns:repeat(3,var(--pedal-size))!important;gap:var(--drive-gap)!important;right:calc(12px + env(safe-area-inset-right,0px))!important;bottom:var(--drive-bottom)!important}
+body.metro323 #touchDriving button[data-drive]{width:var(--drive-size)!important;min-width:0!important;min-height:0!important;height:var(--drive-size)!important;border:1.5px solid #e5edf3b0!important;border-radius:50%!important;box-shadow:0 3px 6px #0003!important;background:#202a35a8!important;color:#f7fbff!important;padding:0!important;display:grid!important;place-items:center;touch-action:none!important;user-select:none!important;transition:background-color .1s,opacity .1s!important;scale:1!important;filter:none!important}
+body.metro323 #touchDriving button svg{width:48%;height:48%;pointer-events:none}
+body.metro323 #touchDriving button:is([data-drive=KeyW],[data-drive=KeyS],[data-drive=Space]){width:var(--pedal-size)!important;border-radius:11px!important;grid-column:auto!important;height:calc(var(--pedal-size)*1.15)!important}
+body.metro323 #touchDriving button[data-drive=KeyW]{height:calc(var(--pedal-size)*1.62)!important;background:#202a35d4!important}
+body.metro323 #touchDriving button[data-drive=KeyS]{background:#202a35a8!important;height:calc(var(--pedal-size)*.97)!important}
+body.metro323 #touchDriving button:is([data-drive=KeyW],[data-drive=Space]) svg{width:65%;height:70%}
+body.metro323 #touchDriving button[data-drive=Space]{background:#202a35c9!important}
+body.metro323 #touchDriving button[data-pressed="true"],body.metro323 #touchDriving button[data-drive]:active{background:#ffcf42ed!important;color:#152030!important;border-color:#ffe38a!important;transform:translateY(1px)}
+body.metro323.touch-mode #map{bottom:calc(var(--metro-mobile-controls-height,112px) + 30px + env(safe-area-inset-bottom,0px))!important}
+body.metro323.touch-mode #miniLabel{bottom:calc(var(--metro-mobile-controls-height,112px) + 8px + env(safe-area-inset-bottom,0px))!important}
+body.metro323.touch-mode #cluster{bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;width:clamp(94px,15vw,160px)!important}
+@media(max-width:440px) and (orientation:portrait){body.metro323 #touchDriving{--drive-size:clamp(39px,11.6vw,53px);--pedal-size:clamp(36px,10vw,48px);--drive-gap:5px}body.metro323.touch-mode #cluster{bottom:calc(100px + env(safe-area-inset-bottom,0px))!important;width:105px!important}body.metro323 #touchDriving>div:first-child{left:calc(8px + env(safe-area-inset-left,0px))!important}body.metro323 #touchDriving>div:last-child{right:calc(8px + env(safe-area-inset-right,0px))!important}}
+@media(max-height:440px) and (orientation:landscape){body.metro323 #touchDriving{--drive-size:clamp(42px,12vmin,60px);--pedal-size:clamp(39px,11vmin,56px);--drive-bottom:calc(7px + env(safe-area-inset-bottom,0px))}body.metro323.touch-mode #map{width:74px!important;height:74px!important}}
+body.metro323.metro-entrance-open #touchDriving{visibility:hidden!important;pointer-events:none!important}
+@media(prefers-reduced-motion:reduce){body.metro323 #touchDriving button{transition:none!important}}
+
+/* metroLogin350 */
+
+body #metroWelcome[hidden],body:not(.metro-entrance-open) #metroWelcome{display:none!important;visibility:hidden!important;pointer-events:none!important}
+body #metroWelcome:not([hidden]){box-sizing:border-box;max-width:100vw;max-height:100dvh;overscroll-behavior:contain}
+body #metroWelcome #metroLogin326{box-sizing:border-box;min-width:0!important;max-width:100%!important;flex-shrink:0!important}
+body #metroWelcome #metroLoginForm326{width:100%!important;min-width:0!important;box-sizing:border-box;overflow:visible!important}
+body #metroWelcome .metro-login-mark347{padding:0!important;margin:0 0 16px!important;gap:10px!important;min-width:0}
+body #metroWelcome .metro-login-mark347>div{min-width:0;overflow-wrap:anywhere}
+body #metroWelcome .metro-login-mark347 strong{line-height:1.2!important}
+body #metroWelcome #loginLanguage{position:static!important;inset:auto!important;max-width:100%!important;width:auto!important;align-self:flex-end;margin:0 0 14px!important;flex-shrink:0;min-height:38px!important}
+body #metroWelcome .metro-login-heading,body #metroWelcome .metro-login-subtitle,body #metroWelcome .metro-login-note{position:static!important;overflow-wrap:anywhere;white-space:normal!important;max-width:100%!important}
+body #metroWelcome #onlineForm{min-width:0!important;grid-template-columns:minmax(0,1fr)!important;display:flex!important;flex-direction:column!important;gap:10px!important}
+body #metroWelcome #onlineForm label{position:static!important;min-width:0;overflow-wrap:anywhere;white-space:normal!important;margin:0!important;line-height:1.45!important}
+body #metroWelcome #onlineForm input:not([type=checkbox]){position:static!important;min-width:0!important;width:100%!important;max-width:100%!important;margin:0!important;box-sizing:border-box!important;line-height:1.4!important}
+body #metroWelcome #onlineForm .metro-password345{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:stretch}
+body #metroWelcome #onlineForm #pass{padding:12px 14px!important;direction:ltr!important;text-align:left!important}
+body #metroWelcome #onlineForm #metroShowPass345{position:static!important;inset:auto!important;width:auto!important;max-width:100%!important;min-width:54px!important;min-height:48px!important;background:#f5f6f8!important;border:1px solid #dce1e6!important;white-space:normal!important;padding:8px 10px!important;font-size:12px!important}
+body #metroWelcome #onlineForm .metro-remember{align-items:flex-start!important;min-height:0!important;padding:4px 0!important;line-height:1.45!important}
+body #metroWelcome #onlineForm .metro-remember input{margin:1px 0 0!important}
+body #metroWelcome #onlineForm button,body #metroWelcome #metroInstallLogin335{position:relative;white-space:normal!important;overflow-wrap:anywhere;line-height:1.35!important;box-sizing:border-box!important;max-width:100%!important}
+body #metroWelcome #onlineForm #welcomeStatus,body #metroWelcome #metroInstallLogin335Status344{display:block;position:static!important;white-space:normal!important;overflow-wrap:anywhere;max-width:100%!important;line-height:1.5!important}
+body #metroWelcome #onlineForm #welcomeStatus:empty,body #metroWelcome #metroInstallLogin335Status344[hidden]{display:none!important}
+body #metroWelcome #onlineForm #welcomeStatus:not(:empty){padding:8px 10px;background:#fff8e7;border-radius:8px}
+@media(max-width:400px){body #metroWelcome #metroLoginForm326{padding:20px!important}body #metroWelcome .metro-login-mark347 strong{font-size:20px!important}body #metroWelcome #onlineForm #metroShowPass345{min-width:48px!important;padding:7px!important}}
+@media(max-height:580px){body #metroWelcome:not([hidden]){align-items:flex-start!important;padding:12px!important}body #metroWelcome #metroLogin326{margin:0 auto!important}}
+
+/* metroTaxiApp351 */
+
+body.metro323 #jobs.dispatch-app{width:clamp(195px,21vw,290px)!important;max-height:min(64dvh,610px)!important;border:1px solid #d1dce3!important;border-radius:15px!important;background:#fff!important;color:#172532!important;box-shadow:0 5px 18px #0003!important;overflow:auto!important;scrollbar-width:thin;font-family:system-ui,Arial,sans-serif!important}
+body.metro323 #jobs.dispatch-app .dispatch-summary{display:flex!important;min-height:36px!important;padding:8px 10px!important;background:#172532!important;gap:8px!important}
+body.metro323 #jobs.dispatch-app .dispatch-summary-text strong{font-size:12px!important;white-space:normal!important;line-height:1.3}
+body.metro323 #jobs.dispatch-app .dispatch-summary-text small{display:block!important;color:#b9d1e2!important;font-size:10px!important;white-space:normal!important}
+body.metro323 #jobs.dispatch-app .dispatch-logo{background:#ffcd38!important;color:#172532!important;width:26px!important;height:26px!important;border-radius:7px!important}
+body.metro323 #jobs.dispatch-app .dispatch-head{display:flex!important;flex-wrap:wrap;background:#fff!important;color:#172532!important;padding:9px 10px!important;gap:5px!important;font-size:11px!important}
+body.metro323 #jobs.dispatch-app .dispatch-online{color:#16835d!important;white-space:normal!important}
+body.metro323 #jobs.dispatch-app .dispatch-map{display:block;width:100%;height:auto!important;max-height:none!important;object-fit:contain!important;background:#e5ede6!important}
+body.metro323 #jobs.dispatch-app .dispatch-body{padding:10px 12px!important;text-align:start!important}
+body.metro323 #jobs.dispatch-app .dispatch-fare{align-items:flex-start!important;gap:6px!important}
+body.metro323 #jobs.dispatch-app .dispatch-fare strong{font-size:clamp(23px,2.4vw,32px)!important;color:#172532!important}
+body.metro323 #jobs.dispatch-app .dispatch-passenger{font-size:11px!important;white-space:normal!important}
+body.metro323 #jobs.dispatch-app .dispatch-stop{gap:7px!important;padding:7px 0!important;line-height:1.35!important}
+body.metro323 #jobs.dispatch-app .dispatch-stop>div{min-width:0!important;flex:1}
+body.metro323 #jobs.dispatch-app .dispatch-stop b,body.metro323 #jobs.dispatch-app .dispatch-stop span{font-size:12px!important;overflow-wrap:anywhere}
+body.metro323 #jobs.dispatch-app small{font-size:11px!important;white-space:normal!important;line-height:1.3}
+body.metro323 #jobs.dispatch-app .dispatch-dot.pickup{background:#2876df!important}
+body.metro323 #jobs.dispatch-app .dispatch-dot.dropoff{background:#168b60!important}
+body.metro323 #jobs.dispatch-app .dispatch-primary{width:100%;min-height:40px!important;padding:8px!important;background:#ffce39!important;color:#172532!important;border:0!important;border-radius:9px!important;font-size:13px!important;font-weight:800!important;white-space:normal!important}
+body.metro323 #jobs.dispatch-app .dispatch-actions{display:grid!important;grid-template-columns:1fr 1fr;gap:6px}
+body.metro323 #jobs.dispatch-app .dispatch-secondary{min-height:36px!important;background:#f2f5f7!important;border:1px solid #dce4ea!important;color:#34495b!important;font-size:11px!important;white-space:normal!important;overflow-wrap:anywhere}
+body.metro323 #jobs.dispatch-app .dispatch-nav{background:#2166bc!important;padding:9px!important;line-height:1.25!important}
+body.metro323 #jobs.dispatch-app .dispatch-nav>span:last-child{min-width:0;overflow-wrap:anywhere}
+body.metro323 #jobs.dispatch-app .dispatch-eta{font-size:15px!important;line-height:1.4!important;padding:9px 0!important;color:#172532!important;overflow-wrap:anywhere}
+body.metro323 #jobs.dispatch-app.dispatch-open,body.metro323 #jobs.dispatch-app:focus-within{width:clamp(245px,27vw,350px)!important;max-height:min(77dvh,740px)!important}
+@media(max-width:650px),(pointer:coarse){body.metro323 #jobs.dispatch-app{width:clamp(142px,36vw,210px)!important;max-height:46dvh!important}body.metro323 #jobs.dispatch-app.dispatch-open{width:min(295px,72vw)!important;max-height:67dvh!important}body.metro323 #jobs.dispatch-app .dispatch-body{padding:8px!important}body.metro323 #jobs.dispatch-app .dispatch-summary-text strong{font-size:10px!important}body.metro323 #jobs.dispatch-app .dispatch-fare strong{font-size:22px!important}}
+
+#board.dispatch-app .dispatch-head,#board.fleet-app .fleet-head{background:#142b36;color:white;padding:14px}#board.dispatch-app .dispatch-primary{background:#142b36;color:white}#board.fleet-app .fleet-primary{background:#087e80;color:white}#board .dispatch-map,#board .fleet-map{border-radius:0}#board .dispatch-body,#board .fleet-body{background:#fff;color:#142b36;padding:14px}#board .dispatch-fare strong{font-size:28px}#board .fleet-next{border-left:4px solid #087e80;padding:10px}
+#metroPhone372{position:fixed;left:12px;top:76px;width:190px;padding:10px 9px 8px;background:linear-gradient(155deg,#182b50,#426d83 60%,#20304a);border:5px solid #14191f;border-radius:24px;color:white;z-index:77;box-shadow:0 5px 18px #0006;font:12px Arial;box-sizing:border-box}#metroPhone372 .mpstatus{display:flex;justify-content:space-between;font-size:10px}#metroPhone372 .mpclock{text-align:center;font-size:29px;font-weight:600;margin:12px 0}#metroPhone372 .mpgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 3px}#metroPhone372 button{background:none!important;border:0!important;color:white!important;padding:0!important;display:grid;justify-items:center;gap:4px;min-width:0} #metroPhone372 .mpgrid i{display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:linear-gradient(#f5f8ff,#c8d9e8);font:23px Arial;color:#18364c;font-style:normal}#metroPhone372 small{font-size:9px;white-space:nowrap}#metroPhone372 .mphome{width:62px;height:4px;background:#fff;border-radius:4px;margin:14px auto 0}#metroPhone372 .mpweather{position:absolute;inset:25px 7px 14px;background:#23567e;border-radius:14px;padding:14px;text-align:center}#metroPhone372 .mpweather strong{display:block;font-size:48px;margin:25px 0}body.metro323 #controlBar{display:none!important}@media(max-width:700px){#metroPhone372{width:155px;top:60px}#metroPhone372 i{width:31px;height:31px;font-size:18px}#metroPhone372 .mpclock{font-size:22px}}
+/* metroPhone373 */
+
+body.metro323 #metroPhone372{width:clamp(164px,17vw,228px);padding:9px 8px 6px;border:4px solid #11171c;border-radius:25px;background:radial-gradient(ellipse at 85% 12%,#5987a5,transparent 55%),linear-gradient(145deg,#142848,#304f77 52%,#152d45);box-shadow:0 8px 25px #0007;box-sizing:border-box;max-height:calc(100dvh - 100px);overflow:hidden;z-index:77}
+#metroPhone372 .mpstatus{align-items:center;height:17px;font-size:10px;padding:0 2px;font-variant-numeric:tabular-nums}.mpcamera{width:31px;height:9px;border-radius:10px;background:#10151d}
+#metroPhone372 .mpclock{margin:12px 0 0;font-size:34px;font-weight:500;letter-spacing:-1px}.mpdate{text-align:center;color:#e6ecf5;font-size:10px;margin:2px 0 13px}
+#metroPhone372 .mpgrid{gap:12px 3px;padding:3px 0 7px}#metroPhone372 .mpgrid button{min-height:0!important;box-shadow:none!important;background:transparent!important;border:0!important;gap:5px}#metroPhone372 .mpgrid i{width:clamp(34px,3.4vw,47px);height:clamp(34px,3.4vw,47px);border-radius:12px;color:#fff;box-shadow:inset 0 1px 1px #ffffff55,0 2px 4px #0003;font-size:23px}#metroPhone372 .mpgrid small{font-size:10px;line-height:1.2;max-width:100%;white-space:normal;text-align:center}
+#metroPhone372 button.mphome{display:block!important;width:64px!important;height:4px!important;min-height:4px!important;background:#fff!important;border:0!important;border-radius:10px!important;margin:10px auto 2px!important;padding:0!important;box-shadow:none!important}
+#metroPhone372 .mpappview{display:none}#metroPhone372[data-view="taxi"],#metroPhone372[data-view="weather"]{width:clamp(215px,22vw,300px);background:#182229}#metroPhone372[data-view="taxi"] .mphomeview,#metroPhone372[data-view="weather"] .mphomeview{display:none}#metroPhone372[data-view="taxi"] .mpappview,#metroPhone372[data-view="weather"] .mpappview{display:block;margin-top:5px;background:#f4f6f6;color:#182b31;border-radius:14px;overflow:hidden}
+#metroPhone372 .mpappbar{display:flex;align-items:center;gap:6px;background:#183338;color:white;padding:6px 8px;font-size:12px}#metroPhone372 .mpappbar button{display:block!important;font-size:26px!important;line-height:1!important;width:26px!important;min-height:28px!important;color:white!important;background:transparent!important;border:0!important}#metroPhone372 .mpappbody{max-height:min(63dvh,530px);overflow:auto;overscroll-behavior:contain}
+body.metro323 #jobs.dispatch-app:not(#metroPhone372 #jobs){display:none!important}
+body.metro323 #metroPhone372 #jobs.dispatch-app{display:block!important;position:static!important;inset:auto!important;width:100%!important;max-width:none!important;max-height:none!important;height:auto!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#fff!important;box-shadow:none!important;overflow:visible!important;transform:none!important;opacity:1!important;visibility:visible!important;font-family:system-ui,Arial,sans-serif!important;font-size:12px!important}
+body.metro323 #metroPhone372[data-view="weather"] #jobs.dispatch-app{display:none!important}
+body.metro323 #metroPhone372 #jobs.dispatch-app .dispatch-summary{display:none!important}
+body.metro323 #metroPhone372 #jobs.dispatch-app .dispatch-details{display:block!important;visibility:visible!important;max-height:none!important;overflow:visible!important}
+body.metro323 #metroPhone372 #jobs.dispatch-app .dispatch-head{display:flex!important;background:#fff!important;color:#192e33!important;padding:10px!important;min-height:28px;border-bottom:1px solid #e1e6e8}
+body.metro323 #metroPhone372 #jobs.dispatch-app .dispatch-online{color:#168057!important}
+body.metro323 #metroPhone372 #jobs.dispatch-app .dispatch-map{width:100%!important;height:auto!important;max-height:130px!important;object-fit:cover!important;border:0!important}
+body.metro323 #metroPhone372 #jobs.dispatch-app .dispatch-body{background:#fff!important;padding:11px!important;text-align:start!important;color:#172a30!important}
+body.metro323 #metroPhone372 #jobs.dispatch-app .dispatch-fare{display:flex!important;gap:5px;margin-bottom:6px!important}body.metro323 #metroPhone372 #jobs.dispatch-app .dispatch-fare strong{font-size:25px!important;color:#172a30!important}
+body.metro323 #metroPhone372 #jobs.dispatch-app .dispatch-stop{display:flex!important;padding:7px 0!important;gap:7px!important;border-bottom:1px solid #e9eeee!important}
+body.metro323 #metroPhone372 #jobs.dispatch-app .dispatch-stop span{font-size:12px!important;white-space:normal!important;overflow-wrap:anywhere}body.metro323 #metroPhone372 #jobs.dispatch-app .dispatch-stop b{font-size:10px!important;color:#63767a!important}
+body.metro323 #metroPhone372 #jobs.dispatch-app small{font-size:10px!important;color:#63767a!important}
+body.metro323 #metroPhone372 #jobs.dispatch-app .dispatch-primary{display:block!important;width:100%!important;background:#137e55!important;color:white!important;border:0!important;border-radius:8px!important;min-height:37px!important;margin-top:9px!important;padding:8px!important;font-size:12px!important}
+body.metro323 #metroPhone372 #jobs.dispatch-app .dispatch-secondary{background:#edf2f2!important;color:#234247!important;border:1px solid #d7e1e1!important;min-height:28px!important;font-size:10px!important;padding:5px!important}
+body.metro323 #metroPhone372 #jobs.dispatch-app .dispatch-nav{background:#1a343a!important;color:#fff!important;padding:9px!important}
+body.metro323 #metroPhone372 #jobs.dispatch-app .dispatch-eta{font-size:13px!important;text-align:start!important;padding:8px 0!important}
+body.metro323 #metroPhone372 #jobs.dispatch-app .dispatch-rating{display:block!important}
+#metroPhone372 .mpweather{position:static!important;inset:auto!important;border-radius:0!important;background:linear-gradient(#397db9,#2b5375);padding:18px!important;color:white;min-height:170px}
+@media(max-height:500px){body.metro323 #metroPhone372{max-height:calc(100dvh - 75px);top:60px}.mpdate{margin-bottom:3px!important}#metroPhone372 .mpclock{font-size:23px!important;margin:4px 0 0!important}#metroPhone372 .mpgrid{gap:4px!important}#metroPhone372 .mpgrid i{width:29px!important;height:29px!important;font-size:17px!important}#metroPhone372 .mpappbody{max-height:calc(100dvh - 145px)}}
+
+/* metroPhone374 */
+
+body.metro323 #metroPhone372:not([data-view="home"]){width:clamp(235px,24vw,322px);background:#15202a;max-width:calc(100vw - 20px)}
+#metroPhone372:not([data-view="home"]) .mphomeview{display:none!important}#metroPhone372:not([data-view="home"]) .mpappview{display:block!important;background:#f4f5f6;color:#18252a;border-radius:14px;overflow:hidden;margin-top:5px}
+#metroPhone372 .mpappbody{max-height:min(67dvh,570px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;position:relative}
+#metroPhone372 .mpnative:empty,#metroPhone372 .mpcustom:empty,#metroPhone372 .mpsecondary:empty{display:none}
+body.metro323 #metroPhone372:not([data-view="driver"]) #jobs{display:none!important}
+body.metro323 #metroPhone372[data-view="driver"] #jobs{display:block!important;position:static!important;inset:auto!important;width:100%!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
+body.metro323 #metroPhone372 #jobs.dispatch-app .dispatch-details{visibility:visible!important;display:block!important}
+#metroPhone372 .md374-driver{background:#f3f4f4;color:#141b1e;padding:10px;font:12px system-ui,Arial,sans-serif;text-align:start}
+.md374-driverhead,.md374-brand,.md374-requesttop,.md374-fare,.md374-balance,.md374-actions{display:flex;align-items:center;gap:7px;justify-content:space-between}
+.md374-brand>span{display:grid;place-items:center;background:#111b20;color:white;border-radius:8px;width:32px;height:32px;font:bold 12px system-ui}
+.md374-brand b,.md374-brand small,.md374-balance b,.md374-balance small{display:block}
+.md374-brand b{font-size:13px}.md374-brand small{font-size:9px!important}
+.md374-online{color:#087e55;background:#e1f5e9;border-radius:12px;padding:4px 6px;white-space:nowrap;font-size:10px;font-weight:700}.md374-online i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#0b995c;margin-inline-end:4px}
+.md374-balance{margin:11px 0;padding:10px;background:#fff;border-radius:10px;border:1px solid #e4e7e8}.md374-balance>div{flex:1}.md374-balance b{font-size:17px;margin-top:3px}
+.md374-request{background:#fff;border:1px solid #dfe3e5;border-radius:14px;padding:12px;box-shadow:0 3px 8px #0000000b}
+.md374-requesttop{font-weight:700;font-size:10px;color:#5b6268}.md374-requesttop span:first-child{background:#161e24;color:white;border-radius:4px;padding:4px 7px}
+.md374-fare{display:block;margin:10px 0 11px}.md374-fare strong{display:block;font-size:34px;letter-spacing:-1.1px;color:#101719;line-height:1.05}.md374-fare span{display:inline-block;padding:4px 7px;margin-top:7px;background:#f1f3f4;border-radius:5px;font-size:10px;color:#39464b}
+.md374-stops{border-top:1px solid #e5e8e9;border-bottom:1px solid #e5e8e9;padding:5px 0}
+.md374-stop{display:grid;grid-template-columns:14px minmax(0,1fr);gap:6px;padding:7px 0;position:relative}
+.md374-stopmark{width:8px;height:8px;background:#111b20;border-radius:50%;margin-top:7px;justify-self:center}.md374-stopmark.dropoff{border-radius:1px}.md374-stopmark.via{background:#999}.md374-stop:not(:last-child):after{content:'';position:absolute;inset-inline-start:6px;top:21px;bottom:-7px;width:1px;background:#aab0b4}
+.md374-stop b,.md374-stop span:not(.md374-stopmark),.md374-stop small{display:block;overflow-wrap:anywhere}.md374-stop b{font-size:12px;line-height:1.3;margin:3px 0}.md374-stop div>span{color:#4c6068;font-size:10px}
+body.metro323 #metroPhone372 .md374-request button.dispatch-primary{background:#1769e0!important;color:#fff!important;font-size:14px!important;min-height:43px!important;border-radius:7px!important;margin-top:12px!important}
+.md374-actions{margin-top:8px}.md374-actions button{flex:1;min-width:0;white-space:normal}
+.md374-active{padding:10px 0}.md374-active>*{display:block;margin:3px 0}.md374-active b{font-size:16px}.md374-active span{font-size:10px;color:#607177}.md374-footer{text-align:center;color:#637277;padding:12px 0 3px;font-size:10px}
+body.metro323 #metroPhone372 #controlPanel,body.metro323 #metroPhone372 #driverProfile,body.metro323 #metroPhone372 #vehicleShop,body.metro323 #metroPhone372 #driverExtraModal{position:static!important;inset:auto!important;transform:none!important;width:100%!important;max-width:none!important;max-height:none!important;min-height:0!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;box-sizing:border-box}
+body.metro323 #metroPhone372 #driverProfile{display:block!important;padding:11px!important}
+body.metro323 #metroPhone372 #vehicleShop>div,body.metro323 #metroPhone372 #driverExtraModal>div{width:100%!important;max-width:none!important;max-height:none!important;box-sizing:border-box;padding:10px!important;border-radius:0!important;overflow:visible!important}
+body.metro323 #metroPhone372 #vehicleShop>div>div{grid-template-columns:minmax(0,1fr)!important}
+body.metro323 #metroPhone372 #controlPanel .metro-settings-grid,body.metro323 #metroPhone372 #controlPanel main{grid-template-columns:minmax(0,1fr)!important;min-width:0!important}
+body.metro323 #metroPhone372 #controlPanel input,body.metro323 #metroPhone372 #controlPanel select{max-width:100%!important}
+body.metro323 #metroPhone372 #metroWorld323{position:relative!important;inset:auto!important;width:100%!important;height:clamp(220px,48dvh,420px)!important;z-index:1!important;overflow:hidden!important}
+body.metro323 #metroPhone372 #metroWorld323 canvas{width:100%!important;height:100%!important;touch-action:none}
+body.metro323 #metroPhone372 #metroMapTools323{top:5px!important;right:5px!important;left:5px!important;max-width:none!important;gap:3px!important;justify-content:center!important}
+body.metro323 #metroPhone372 #metroMapTools323 button{font-size:9px!important;padding:4px!important;min-height:25px!important}
+body.metro323 #metroPhone372 #metroMapHint323,body.metro323 #metroPhone372 #metroMapLegend323{display:none!important}
+#metroPhone372 .mpcustom{padding:12px;color:#18252a}#metroPhone372 .mpcustom>button{display:block!important;width:100%;padding:10px!important;min-height:34px;margin:7px 0;background:#fff!important;color:#18384a!important;border:1px solid #ccd7de!important;text-align:start!important}
+.md374-gear{display:block;font-size:37px;text-align:center;padding:9px}.md374-weather{background:linear-gradient(#377db9,#243e60);border-radius:12px;color:#fff;padding:14px;text-align:center}.md374-weather strong{display:block;font-size:56px;padding:10px}.md374-weather h2{font-size:18px}.md374-weather div{display:flex;justify-content:space-between;margin:7px 0;background:#ffffff1c;border-radius:8px;padding:9px;gap:7px;font-size:11px}
+@media(max-height:500px){#metroPhone372 .mpappbody{max-height:calc(100dvh - 145px)}}
+

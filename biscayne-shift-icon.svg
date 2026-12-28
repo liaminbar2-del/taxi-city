@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Biscayne Shift: Miami">
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#113c5a"/><stop offset=".58" stop-color="#238d9b"/><stop offset="1" stop-color="#11616e"/></linearGradient>
+  <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffdf89"/><stop offset="1" stop-color="#f6a957"/></linearGradient>
+  <linearGradient id="taxi" x2="0" y2="1"><stop stop-color="#ffe385"/><stop offset="1" stop-color="#efa83c"/></linearGradient>
+ </defs>
+ <rect width="512" height="512" rx="112" fill="url(#sky)"/>
+ <circle cx="362" cy="152" r="76" fill="url(#sun)"/>
+ <path d="M0 312c79-19 124-13 182 0s127 11 172-2 105-10 158 5v197H0Z" fill="#11687d"/>
+ <path d="M0 359c82-18 135-12 192 0s120 11 165-1 101-11 155 0" fill="none" stroke="#84cbd0" stroke-width="10" opacity=".7"/>
+ <path d="M0 386c72-12 121-9 180 2s120 13 176 0 103-12 156 1" fill="none" stroke="#b6e2d4" stroke-width="6" opacity=".56"/>
+ <path d="M58 324h396l-28 111H88Z" fill="#153043"/>
+ <path d="M104 352h304" stroke="#f8d689" stroke-width="9" stroke-linecap="round" stroke-dasharray="34 28"/>
+ <g transform="translate(72 240)">
+  <path d="M42 91c7-25 20-48 38-70 5-7 16-12 27-12h160c12 0 23 5 29 14l37 68 17 9v29H24v-29Z" fill="url(#taxi)" stroke="#4d4738" stroke-width="8" stroke-linejoin="round"/>
+  <path d="m88 75 21-43h155l28 43Z" fill="#1f5165" stroke="#184053" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M194 32v43" stroke="#89bfcb" stroke-width="6"/>
+  <rect x="153" y="-5" width="67" height="21" rx="6" fill="#f9edc8"/>
+  <path d="M34 92h307" stroke="#fff0bd" stroke-width="7" opacity=".75"/>
+  <circle cx="93" cy="129" r="26" fill="#172631" stroke="#b9d2d3" stroke-width="7"/>
+  <circle cx="286" cy="129" r="26" fill="#172631" stroke="#b9d2d3" stroke-width="7"/>
+  <rect x="37" y="96" width="38" height="18" rx="6" fill="#fff4d2"/>
+  <rect x="303" y="96" width="38" height="18" rx="6" fill="#dc554f"/>
+ </g>
+ <path d="M57 201V89m-17 47 17-47 18 47m-18-47-37 21m37-21 37 21" stroke="#173f43" stroke-width="13" stroke-linecap="round" fill="none"/>
+ <path d="M57 90c-24-28-43-22-51-8 19-3 34 5 51 8Zm0 0c-4-35 16-51 32-50-13 14-19 30-32 50Zm0 0c26-29 45-24 54-12-20-1-37 8-54 12Z" fill="#227a5b"/>
+ <path d="M46 466h420" stroke="#b8ddd8" stroke-width="5" stroke-linecap="round" opacity=".5"/>
+</svg>

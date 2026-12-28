@@ -1,19 +1,25 @@
 {
   "id": "/",
-  "name": "George Games",
-  "short_name": "George Games",
-  "description": "George Games — מרכז המשחקים שלך למשחקי Taxi City.",
-  "start_url": "/",
+  "name": "Biscayne Shift: Miami",
+  "short_name": "Biscayne Shift",
+  "description": "Drive a taxi through a Miami-inspired 3D city with measured Miami-Dade terrain.",
+  "start_url": "/?app=1&v=546",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#0b0912",
-  "theme_color": "#0b0912",
+  "background_color": "#142337",
+  "theme_color": "#142337",
   "icons": [
     {
-      "src": "/george-games/icon.svg?v=3",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "/biscayne-shift-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/biscayne-shift-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
     }
   ],
   "lang": "he",
