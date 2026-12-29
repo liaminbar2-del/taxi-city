@@ -112,7 +112,7 @@ function metroEmsTick485(now,dt){
   }
   st.active=jobs.find(q=>q.phase!=='depart')||jobs[0]||null;
  }
- if(now>=(st.yieldAt||0)){st.yieldAt=now+350;metroEmsYield489(now);}if(now>=(st.markerAt||0)){st.markerAt=now+120;metroEmsPedestrianMarkerTick489();}
+ if(now>=(st.yieldAt||0)){st.yieldAt=now+350;metroEmsYield489(now);}if(now>=(st.markerAt||0)){st.markerAt=now+120;metroPedestrianMarkerTick489();}
 }function metroEmsZone489(a,li){for(let job of metroEmsJobs489())if(['dispatch','service'].includes(job.phase)&&a!==job.unit&&a.e===job.call.e&&a.dir===job.call.dir&&li===job.call.li)return {start:Math.max(0,job.call.t-12/a.e.len),end:Math.min(1,job.call.t+12/a.e.len)};return null;}
 function metroEmsSpeed489(a,nearby){
  if(a.curve)return Infinity;let jobs=metroEmsJobs489();
