@@ -394,56 +394,5 @@ function rebuildCoastalWorld(){
  let waterSegments=new Set(),bridgeNodes=new Set();
  for(let i=0;i<e.length;i++){let [a,b,k]=e[i],A=p[a],B=p[b];if(k==='bridge'||Array.from({length:25},(_,j)=>j/24).some(t=>waterGap(A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t)<9)){waterSegments.add(i);bridgeNodes.add(a);bridgeNodes.add(b);}}
  for(let i=0;i<p.length;i++){let [x,z]=p[i],y=bridgeNodes.has(i)?Math.max(6,naturalGround(x,z)):naturalGround(x,z),old=oldAnchors.get(x+','+z);if(old!==undefined){nodes[old].set(x,0,z);ids.push(old);}else ids.push(N(x,z,y));}
- for(let i=0;i<e.length;i++){let [a,b,k]=e[i],lanes=['boulevard','highway','connector'].includes(k)?2:1,bridge=waterSegments.has(i);edge(ids[a],ids[b],2*LANE_WIDTH*lanes,k==='highway',bridge);Object.assign(edges.at(-1),{lanes,flowDir:0,oneWay:false,newCoastalRoad:true,roadClass:k,riverBridge:bridge,motorwayConnector:k==='connector',parking:k==='parking',organicBend:k==='scenic'||k==='keys'||k==='local'||k==='residential'||k==='boulevard'});}
+  for(let i=0;i<e.length;i++){let [a,b,k]=e[i];if(k==='highway'||k==='connector')continue;let lanes=k==='boulevard'?2:1,bridge=waterSegments.has(i);edge(ids[a],ids[b],2*LANE_WIDTH*lanes,false,bridge);Object.assign(edges.at(-1),{lanes,flowDir:0,oneWay:false,newCoastalRoad:true,roadClass:k,riverBridge:bridge,motorwayConnector:false,parking:k==='parking',organicBend:k==='scenic'||k==='keys'||k==='local'||k==='residential'||k==='boulevard'});}
 
- // v296: continuous controlled-access western motorway into the northern ridge.
- const northIds=[114,128,129,130,131,132,133,61].map(i=>ids[i]);
- const northHigh=edges.filter(q=>q.high&&northIds.includes(q.a)&&northIds.includes(q.b));
- // Keep the tunnel approaches on an inland, gradual grade rather than dipping to the coast.
- for(let [i,y] of [[128,76],[129,52],[130,32],[131,32],[132,42],[133,52]])nodes[ids[i]].y=y;
- for(let q of northHigh)q.len=q.p.distanceTo(q.q);
- for(let q of edges)if(q.high&&!northHigh.includes(q)){q.high=false;q.roadClass='boulevard';q.motorwayConnector=false;q.organicBend=true;}
- const tunnel=northHigh.find(q=>q.a===ids[130]&&q.b===ids[131]||q.a===ids[131]&&q.b===ids[130]);
- if(tunnel){tunnel.skiTunnel=true;tunnel.northTunnel=true;tunnel.bridge=false;tunnel.riverBridge=false;snowTunnelEdges.push(tunnel);}
- const point=(x,z,y=naturalGround(x,z))=>N(x,z,y);
- const len=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
- const wet=(A,B)=>Array.from({length:21},(_,i)=>i/20).some(t=>waterGap(A.x+(B.x-A.x)*t,A.z+(B.z-A.z)*t)<12);
- const main=(a,b,bridge=false)=>{edge(a,b,4*LANE_WIDTH,true,bridge);Object.assign(edges.at(-1),{lanes:2,flowDir:0,newCoastalRoad:true,roadClass:'highway',controlledMotorway:true,riverBridge:bridge});};
- const local=(a,b,bridge=false)=>{edge(a,b,2*LANE_WIDTH,false,bridge);Object.assign(edges.at(-1),{lanes:1,newCoastalRoad:true,roadClass:'local',organicBend:true,interchangeCollector:true,riverBridge:bridge});};
- const slip=(a,b,kind,d)=>{edge(a,b,LANE_WIDTH,false,false);Object.assign(edges.at(-1),{lanes:1,ramp:kind,rampFlow:1,flowDir:1,mergeHeading:{x:d.x,z:d.z},controlledMotorway:true});};
- function diamond(a,b,anchor,span=135,offset=100){
-  let A=nodes[a],B=nodes[b],L=len(A,B),d=B.clone().sub(A).setY(0).normalize(),n=new T.Vector3(-d.z,0,d.x),C=A.clone().lerp(B,.5);
-  if(L<2*span+70)throw Error('Interchange segment too short');
-  let old=edges.find(q=>q.high&&(q.a===a&&q.b===b||q.a===b&&q.b===a));if(old)edges.splice(edges.indexOf(old),1);
-  const at=(u,v,y)=>point(C.x+d.x*u+n.x*v,C.z+d.z*u+n.z*v,y);
-  const deck=u=>A.y+(B.y-A.y)*(.5+u/L);
-  let localY=Math.max(5.5,Math.min(deck(0)-11,Math.max(5.5,naturalGround(C.x,C.z))));
-  let gap=35,positions=[-span-gap,-span,span,span+gap],m=positions.map(u=>at(u,0,deck(u)));
-  for(let [u,v] of [[a,m[0]],[m[0],m[1]],[m[1],m[2]],[m[2],m[3]],[m[3],b]])main(u,v,true);
-  let hubs=[];
-  for(let sign of [1,-1]){
-   let travel=d.clone().multiplyScalar(sign),exit=sign===1?m[0]:m[3],entry=sign===1?m[2]:m[1],ex=sign===1?positions[0]:positions[3],en=sign===1?positions[2]:positions[1];
-   let h=at(0,sign*offset,localY);hubs.push(h);
-   let x1=at(ex+sign*48,sign*28,deck(ex)+(localY-deck(ex))*.20),x2=at(ex+sign*96,sign*52,deck(ex)+(localY-deck(ex))*.53);
-   let y1=at(en-sign*40,sign*28,deck(en)+(localY-deck(en))*.20),y2=at(en-sign*80,sign*52,deck(en)+(localY-deck(en))*.53);
-   for(let [u,v] of [[exit,x1],[x1,x2],[x2,h]])slip(u,v,'exit',travel);
-   for(let [u,v] of [[h,y2],[y2,y1],[y1,entry]])slip(u,v,'entry',travel);
-   freewayRampNodes.add(exit);freewayRampNodes.add(entry);
-  }
-  local(hubs[0],hubs[1],wet(nodes[hubs[0]],nodes[hubs[1]]));edges.at(-1).underMotorway={deckNodes:[m[1],m[2]]};
-  let h=hubs.slice().sort((u,v)=>len(nodes[u],nodes[anchor])-len(nodes[v],nodes[anchor]))[0],H=nodes[h],P=nodes[anchor];
-  // Connect directly to the existing street graph; avoid a collector running along an existing street.
-  let localIds=new Set(edges.filter(q=>!q.high&&!q.ramp&&!q.interchangeCollector&&!q.parking).flatMap(q=>[q.a,q.b]));
-  function connectionScore(id){let P=nodes[id],distance=len(H,P);if(distance<35||distance>400)return Infinity;let dx=P.x-H.x,dz=P.z-H.z,l2=dx*dx+dz*dz,penalty=0;
-   for(let q of edges){if(q.a===id||q.b===id||q.a===h||q.b===h||q.high)continue;let ax=q.q.x-q.p.x,az=q.q.z-q.p.z,k2=ax*ax+az*az||1;for(let t of [.15,.30,.45,.60,.75,.90]){let x=H.x+t*dx,z=H.z+t*dz,u=Math.max(0,Math.min(1,((x-q.p.x)*ax+(z-q.p.z)*az)/k2)),d=Math.hypot(x-q.p.x-u*ax,z-q.p.z-u*az),y=H.y+(P.y-H.y)*t,yy=q.p.y+(q.q.y-q.p.y)*u;if(d<16&&Math.abs(y-yy)<9)penalty+=55;}
-   }return distance+penalty+(id===anchor?0:18);}
-  let best=[...localIds].map(id=>({id,c:connectionScore(id)})).sort((a,b)=>a.c-b.c)[0];if(best&&Number.isFinite(best.c))anchor=best.id;
-  P=nodes[anchor];if(len(H,P)>190){let p=H.clone().lerp(P,.5),j=point(p.x,p.z,p.y);local(h,j,wet(H,p));local(j,anchor,wet(p,P));}else local(h,anchor,wet(H,P));
- }
- for(let q of northHigh.filter(q=>q.a===ids[114]||q.b===ids[114]||q.a===ids[61]||q.b===ids[61]))edges.splice(edges.indexOf(q),1);
- const spine=[[-1525,1025],[-1600,1000],[-1950,400],[-2070,120],[-2070,-550],[-2010,-850],[-1910,-1120],[-1740,-1420],[-1510,-1640]].map(([x,z])=>point(x,z,Math.max(6,naturalGround(x,z)+2)));
- local(ids[116],spine[0],wet(nodes[ids[116]],nodes[spine[0]]));Object.assign(edges.at(-1),{lanes:2,motorwayConnector:true,roadClass:'connector',motorwayApproach:true});
- for(let i=1;i<spine.length;i++){let a=spine[i-1],b=spine[i];main(a,b,wet(nodes[a],nodes[b])||i>=5);}
- main(spine.at(-1),ids[128],true);
- // No intermediate motorway interchanges: the original northern through edges remain intact.
- let end=point(825,-1505,nodes[ids[61]].y);main(ids[133],end,wet(nodes[ids[133]],nodes[end]));local(end,ids[61],wet(nodes[end],nodes[ids[61]]));Object.assign(edges.at(-1),{lanes:2,motorwayConnector:true,roadClass:'connector',motorwayApproach:true});

@@ -120,8 +120,25 @@ function miamiTerrainOnlyRender535(now){
  if(miamiTerrainOnlyRender535.mapCanvas){if(miamiTerrainOnlyRender535.dirty)miamiTerrainOnlyRender535.drawMap();return;}renderer.render(scene,camera);
 }
 
+// Fit the complete street network to the measured Miami ground before meshes, buildings and street furniture are placed.
+async function miamiGroundRoads549(){
+ await miamiLoadTerrain536();
+ if(!miamiTerrainData536)return;
+ const used=new Set(edges.flatMap(e=>[e.a,e.b]));
+ for(const id of used){const p=nodes[id],gap=waterGap(p.x,p.z);p.y=gap>0?terrainMeshHeight(p.x,p.z):2.2;}
+ let bridges=0;
+ for(const e of edges){
+  const dx=e.q.x-e.p.x,dz=e.q.z-e.p.z,length=Math.hypot(dx,dz),samples=Math.max(2,Math.ceil(length/12));
+  e.bridge=Array.from({length:samples+1},(_,i)=>i/samples).some(t=>waterGap(e.p.x+dx*t,e.p.z+dz*t)<0);
+  e.riverBridge=e.bridge;e.high=false;e.ramp=null;e.controlledMotorway=false;e.metroToll420=false;
+  delete e.level327;delete e.verticalGrade;e.len=e.p.distanceTo(e.q);
+  if(e.bridge)bridges++;
+ }
+ window.metroMiamiRoads549={streets:edges.length,bridges,highways:0};
+}
+await miamiGroundRoads549();
 // Cache only generated terrain data, keyed to the exact road and nature configuration.
-const metroTerrainCacheKey441=(()=>{let h=2166136261;let raw=JSON.stringify({revision:546,coast:coastalWorldActive,nodes:nodes.map(p=>[p.x,p.y,p.z]),edges:edges.map(e=>[e.a,e.b,e.w,!!e.bridge,!!e.high,!!e.ramp,!!e.skiTunnel,!!e.cloudRoad,e.widthProfiles,e.verticalGrade,e.level327,e.auxiliary,e.busBay?.t,e.taxiBay?.f,e.parkingBay?.t]),nature:metroNature435&&[metroNature435.lakes,metroNature435.peaks,metroNature435.rivers.map(r=>r.segments)],circles:[...terminalRoundabouts.values()].map(q=>[q.id,q.radius,q.outer])});for(let i=0;i<raw.length;i++){h^=raw.charCodeAt(i);h=Math.imul(h,16777619);}return 'terrain441:'+raw.length+':'+(h>>>0);})();
+const metroTerrainCacheKey441=(()=>{let h=2166136261;let raw=JSON.stringify({revision:549,coast:coastalWorldActive,nodes:nodes.map(p=>[p.x,p.y,p.z]),edges:edges.map(e=>[e.a,e.b,e.w,!!e.bridge,!!e.high,!!e.ramp,!!e.skiTunnel,!!e.cloudRoad,e.widthProfiles,e.verticalGrade,e.level327,e.auxiliary,e.busBay?.t,e.taxiBay?.f,e.parkingBay?.t]),nature:metroNature435&&[metroNature435.lakes,metroNature435.peaks,metroNature435.rivers.map(r=>r.segments)],circles:[...terminalRoundabouts.values()].map(q=>[q.id,q.radius,q.outer])});for(let i=0;i<raw.length;i++){h^=raw.charCodeAt(i);h=Math.imul(h,16777619);}return 'terrain441:'+raw.length+':'+(h>>>0);})();
 let metroTerrainDB441=null,metroTerrainCacheHit441=false;
 function metroTerrainRead441(){return new Promise(resolve=>{let settled=false,timer=setTimeout(()=>finish(false),350);function finish(hit){if(settled)return;settled=true;clearTimeout(timer);resolve(hit);}try{if(!window.indexedDB)return finish(false);let req=indexedDB.open('metro-world-cache',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('terrain'))req.result.createObjectStore('terrain');};req.onerror=()=>finish(false);req.onsuccess=()=>{metroTerrainDB441=req.result;if(settled)return;try{let get=metroTerrainDB441.transaction('terrain').objectStore('terrain').get(metroTerrainCacheKey441);get.onerror=()=>finish(false);get.onsuccess=()=>{if(settled)return;let v=get.result;if(v?.height?.length===metroHeightGrid433.length&&v?.shore?.length===metroShoreGrid433.length&&(!coastalWorldActive||v?.islandMask?.length===461*411)){metroHeightGrid433.set(v.height);metroShoreGrid433.set(v.shore);if(v.islandMask)metroIslandMask465=v.islandMask;metroTerrainCacheHit441=true;finish(true);}else finish(false);};}catch{finish(false);}};}catch{finish(false);}});}
 function metroTerrainWrite441(){if(!metroTerrainDB441||metroTerrainCacheHit441)return;try{let tx=metroTerrainDB441.transaction('terrain','readwrite'),store=tx.objectStore('terrain');store.clear();store.put({height:metroHeightGrid433,shore:metroShoreGrid433,islandMask:metroIslandMask465},metroTerrainCacheKey441);tx.onerror=()=>{};}catch{}}

@@ -65,7 +65,7 @@ function metroExpandRoads420(){
  let removed=0;const spur=edges.find(e=>!e.high&&!e.ramp&&e.roadClass==='scenic'&&[e.a,e.b].includes(390)&&[e.a,e.b].includes(483));if(spur){let i=edges.indexOf(spur);edges.splice(i,1);if(networkConnected())removed=1;else edges.splice(i,0,spur);}
  return removed;
 }
-const metroSouthRemoved420=metroExpandRoads420();
+const metroSouthRemoved420=0; // Miami streets use the coastal network without jungle or toll extensions.
 // v525: rebuild the rainforest road and settlement graph around valleys and safe grades.
 // v527: longer rainforest loop, naturally scattered settlements, and 18 linked villages.
 function metroRebuildJungle527(){

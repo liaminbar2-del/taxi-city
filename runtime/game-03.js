@@ -219,7 +219,16 @@ function prepareJunctionLevels327(){
  for(const e of roads){if(!e.level327)continue;let {a,b,l}=e.level327;if(l<a+b&&Math.abs(e.p.y-e.q.y)>.002)delete e.level327;}
  console.info('Metro327 level junction approaches',roads.filter(e=>e.level327).length);
 }
-function roadDeckY(e,t){if(e.level327){const {a,b,l}=e.level327;let d=t*l;if(d<=a)return e.p.y;if(d>=l-b)return e.q.y;let u=Math.max(0,Math.min(1,(d-a)/Math.max(.001,l-a-b)));return e.p.y+(e.q.y-e.p.y)*u*u*(3-2*u);}let g=e.verticalGrade;if(!g)return e.p.y+(e.q.y-e.p.y)*t;let u=t*t,v=u*t;return (2*v-3*u+1)*e.p.y+(v-2*u+t)*g.a*g.l+(-2*v+3*u)*e.q.y+(v-u)*g.b*g.l;}
+function roadDeckY(e,t){
+ if(e.newCoastalRoad&&window.metroMiamiTerrain536?.grid){
+  const x=e.p.x+(e.q.x-e.p.x)*t,z=e.p.z+(e.q.z-e.p.z)*t,groundY=terrainMeshHeight(x,z);
+  if(!e.bridge)return groundY;
+  const gap=waterGap(x,z),deck=Math.max(2.2,e.p.y+(e.q.y-e.p.y)*t);
+  return gap>=25?groundY:T.MathUtils.lerp(deck,groundY,smooth(Math.max(0,gap)/25));
+ }
+ if(e.level327){const {a,b,l}=e.level327;let d=t*l;if(d<=a)return e.p.y;if(d>=l-b)return e.q.y;let u=Math.max(0,Math.min(1,(d-a)/Math.max(.001,l-a-b)));return e.p.y+(e.q.y-e.p.y)*u*u*(3-2*u);}
+ let g=e.verticalGrade;if(!g)return e.p.y+(e.q.y-e.p.y)*t;let u=t*t,v=u*t;return (2*v-3*u+1)*e.p.y+(v-2*u+t)*g.a*g.l+(-2*v+3*u)*e.q.y+(v-u)*g.b*g.l;
+}
 prepareHighwayGrades();
 function metroLocalVertical431(){
  const links=roadIncidence(),length=e=>Math.hypot(e.q.x-e.p.x,e.q.z-e.p.z)||1,eligible=e=>!e.high&&!e.ramp&&!e.cloudRoad&&!e.skiTunnel&&!e.parking&&!e.dirt;
