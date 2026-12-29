@@ -247,15 +247,15 @@ function pavementEnd(e){return 1-mouth(e,e.b)/flat(e.p,e.q);}
 // Regional stops are planned on real local road segments before terrain and scenery.
 // Keep the original stop IDs and reuse existing bays where they already serve a district.
 const regionalDistricts=[
- ['downtown','Central Miami',325,510,380],['east','Biscayne Coast',1510,475,380],
- ['desertGate','North Junction',315,-590,380],['eastDesert','North Bay',770,-760,350],
- ['oasis','Lake Country',-610,-815,400],['westDesert','Westport',-1260,-215,400],
- ['farWest','Western Wetlands',-1210,-1280,400],['northRidge','Northwest Miami',-105/1.23,-1838/1.23,200/1.23],['westSummit','West Miami',-705/1.23,-1380/1.23,190/1.23],['ridgeTown','Midtown Miami',318/1.23,-1472/1.23,200/1.23],['eastSummit','Northeast Miami',873/1.23,-1433/1.23,180/1.23],['market','North Town',120,-1220,390],
- ['obsidian','Industrial District',395,-875,360],['ember','North Beach',1400,-265,360],
- ['basalt','Beachfront Hotels',1600,250,350],['geothermal','Beach Park',1450,920,350],
- ['coast','South Bay',650,780,350],['port','City Marina',910,550,350],
- ['snow','Western Scenic Route',-1450,-1010,400],['forest','Cypress Wetlands',-1180,795,400],
- ['village','South Village',-310,1080,360],['farm','West Gardens',-690,300,350],['keys','Southern Islands',260,1500,350],['pineHollow','Cypress Hollow',-1630/1.23,-810/1.23,185/1.23],['cedarRidge','Cedar Gardens',-1390/1.23,-1300/1.23,180/1.23],['mapleCreek','Creekside',-1060/1.23,-1350/1.23,185/1.23]
+ ['downtown','Downtown Miami',325,510,380],['east','Miami Beach',1510,475,380],
+ ['desertGate','Midtown Miami',315,-590,380],['eastDesert','Upper Eastside',770,-760,350],
+ ['oasis','Allapattah',-610,-815,400],['westDesert','West Flagler',-1260,-215,400],
+ ['farWest','Doral',-1210,-1280,400],['northRidge','Miami Springs',-105/1.23,-1838/1.23,200/1.23],['westSummit','Hialeah',-705/1.23,-1380/1.23,190/1.23],['ridgeTown','Wynwood',318/1.23,-1472/1.23,200/1.23],['eastSummit','Edgewater',873/1.23,-1433/1.23,180/1.23],['market','Little Haiti',120,-1220,390],
+ ['obsidian','Overtown',395,-875,360],['ember','North Beach',1400,-265,360],
+ ['basalt','Mid-Beach',1600,250,350],['geothermal','South Beach',1450,920,350],
+ ['coast','Brickell',650,780,350],['port','PortMiami',910,550,350],
+ ['snow','Doral',-1450,-1010,400],['forest','Coral Gables',-1180,795,400],
+ ['village','Coconut Grove',-310,1080,360],['farm','Little Havana',-690,300,350],['keys','South Miami',260,1500,350],['pineHollow','West Miami',-1630/1.23,-810/1.23,185/1.23],['cedarRidge','Miami Springs',-1390/1.23,-1300/1.23,180/1.23],['mapleCreek','Flagami',-1060/1.23,-1350/1.23,185/1.23]
 ].map(([key,name,x,z,r])=>[key,name,Math.round(x*1.23),Math.round(z*1.23),Math.round(r*1.23)]);regionalDistricts.push(...metroNewDistricts420);
 function planRegionalStops(){
  let reserved=new Set();

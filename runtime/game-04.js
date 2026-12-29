@@ -40,7 +40,8 @@ coastalTerrain=function(x,z){
 terrainMeshHeight=(x,z)=>coastalTerrain(x,z);
 metroTerrainTint432=function(x,z,h){
  const gap=waterGap(x,z),elevation=miamiSampleHeight536(x,z),ground=Number.isFinite(elevation)?elevation:h;let color;
- if(gap<42&&ground<2.6)color=new T.Color(0xc7b98c); // measured tidal flats and sandy shore
+ if(x>1700&&gap<52&&ground<2.6)color=new T.Color(0xd7c99d); // Atlantic-facing Miami Beach sand
+ else if(gap<42&&ground<2.6)color=new T.Color(0x718a73); // bay and wetland shore
  else if(ground<.7)color=new T.Color(0x536d50); // low wet ground
  else if(ground<2.3)color=new T.Color(0x72885b);
  else if(ground<5.5)color=new T.Color(0x879565); // subtle limestone ridge and higher ground
