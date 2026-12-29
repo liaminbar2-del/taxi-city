@@ -3,7 +3,7 @@
   "name": "Biscayne Shift: Miami",
   "short_name": "Biscayne Shift",
   "description": "Drive a taxi through a Miami-inspired 3D city with measured Miami-Dade terrain.",
-  "start_url": "/?app=1&v=546",
+  "start_url": "/?app=1&v=547",
   "scope": "/",
   "display": "standalone",
   "background_color": "#142337",
