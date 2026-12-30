@@ -137,9 +137,7 @@ function metroRebuildJungle527(){
  metroJungleNodes420.splice(0,metroJungleNodes420.length,...new Set(metroJungleNodes420));window.metroRidge430={nodes:spine.length+loopIds.length,peakNode:null};window.metroJungleNew436={villages:built,target:names.length+extraNames.length,scenicKm:Math.round(scenicMeters/100)/10};window.metroJungleGateway436={removed:false,segments:tollCount,tollOnly:true};
  return {villages:built,roads:edges.filter(e=>e.metroJungle439||e.metroToll420).length,scenicKm:Math.round(scenicMeters/100)/10};
 }
-// v555: retire the legacy rainforest road generator from the Miami world.
-const metroJungleRebuild527={villages:0,roads:0,scenicKm:0};
-window.metroJungleRebuild527=metroJungleRebuild527;
+const metroJungleRebuild527=metroRebuildJungle527();
 
 /* Keep saved node/edge IDs; relax acute, crowded local junctions only if the new geometry is clear. */
 function relax309Junctions(){
