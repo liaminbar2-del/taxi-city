@@ -49,6 +49,7 @@ for(const material of trafficPaints.values()){
 }
 if(streetLampMaterial){streetLampMaterial.metalness=.22;streetLampMaterial.roughness=.38;streetLampMaterial.needsUpdate=true;}
 if(signalHoodMat){signalHoodMat.metalness=.16;signalHoodMat.roughness=.72;signalHoodMat.needsUpdate=true;}
+if(humanMaterial){humanMaterial.roughness=.78;humanMaterial.envMapIntensity=.19;humanMaterial.needsUpdate=true;}
 
 // Replace the placeholder bicycle blocks with a compact city-bike and articulated rider model.
 function metroUpgradeBicycle553(record,index){
@@ -104,5 +105,5 @@ scene.traverse(object=>{
  const signature=[object.name,object.userData?.kind,object.userData?.type,object.userData?.name,object.userData?.landmark].filter(Boolean).join(' ').toLowerCase();
  if(/\b(statue|sculpture|monument|bust)\b/.test(signature)&&object!==scene){object.visible=false;removedMiamiStatues553++;}
 });
-window.metroMiamiWorld553={terrain:'Miami-Dade elevation data retained with limestone, sand and lowland palette',phoneMap:'fictional jungle canopy and labels removed',buildings:window.metroMiamiDevelopment553,trafficModels:'existing 35-shape catalog retained with refined paint response',bicycles:(nav306Bikes||[]).length,decorativeStatuesHidden:removedMiamiStatues553};
+window.metroMiamiWorld553={terrain:'Miami-Dade elevation data retained with limestone, sand and lowland palette',phoneMap:'fictional jungle canopy and labels removed',buildings:window.metroMiamiDevelopment553,trafficModels:'existing 35-shape catalog retained with refined paint response',pedestrians:'existing articulated people models show high detail closer to the player',bicycles:(nav306Bikes||[]).length,decorativeStatuesHidden:removedMiamiStatues553};
 console.info('Miami world refresh',window.metroMiamiWorld553);
