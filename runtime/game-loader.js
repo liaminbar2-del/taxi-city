@@ -1,7 +1,7 @@
 const count = 38;
 try {
   const chunks = await Promise.all(Array.from({length: count}, async (_, i) => {
-    const url = `/runtime/game-${String(i).padStart(2, '0')}.js?v=555`;
+    const url = `/runtime/game-${String(i).padStart(2, '0')}.js?v=556`;
     const response = await fetch(url, {cache: 'force-cache'});
     if (!response.ok) throw new Error(`Game module ${i} unavailable: ${response.status}`);
     return response.text();
