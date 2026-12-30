@@ -151,7 +151,7 @@ function metroMiamiNeighborhoods555(){
   return true;
  }
  for(let z=-3950;z<=3950;z+=260)for(let x=-4450;x<=4100;x+=260){const sx=x+(metroHash(x,z+564)-.5)*105,sz=z+(metroHash(z,x+564)-.5)*105;if(!land(sx,sz,56))continue;sites.push({x:sx,z:sz,rank:metroHash(Math.round(sx),Math.round(sz)+564)});}
- const centers=[],regions=[];
+ const centers=[],regions=[],connected=[...originalNodes];
  const addRoad=(a,b,owner,kind='residential',allowBridge=false)=>{if(a===b||!allowBridge&&!dryLink(nodes[a],nodes[b])||!clearLink(a,b))return null;edge(a,b,kind==='boulevard'?17:12,false,false);const e=edges.at(-1);Object.assign(e,{lanes:1,flowDir:0,oneWay:false,newCoastalRoad:true,roadClass:kind,metroRegion434:owner,miamiRebuilt555:true,high:false,bridge:false,ramp:null,riverBridge:false});return e;};
  function connectToDistrict(hub,owner,anchors){
   const options=anchors.map(id=>({id,d:Math.hypot(nodes[id].x-nodes[hub].x,nodes[id].z-nodes[hub].z)})).filter(q=>q.d>130&&q.d<2550).sort((a,b)=>a.d-b.d);
