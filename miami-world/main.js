@@ -1,20 +1,24 @@
 import * as T from 'https://esm.sh/three@0.160.1';
-import {loadTerrain} from './terrain.js?v=551';
-import {loadRoads} from './roads.js?v=551';
-import {MiamiPhoneMap} from './phone-map.js?v=551';
-import {createTaxi,driveTaxi} from './vehicle.js?v=551';
-import {loadBuildings} from './buildings.js?v=551';
-import {makeFixtures} from './fixtures.js?v=551';
+import {loadTerrain} from './terrain.js?v=552';
+import {loadRoads} from './roads.js?v=552';
+import {MiamiPhoneMap} from './phone-map.js?v=552';
+import {createTaxi,driveTaxi} from './vehicle.js?v=552';
+import {loadBuildings} from './buildings.js?v=552';
+import {makeFixtures} from './fixtures.js?v=552';
 
 const status=document.getElementById('status');
 const progress=document.getElementById('progress');
 function stage(message,value){status.textContent=message;progress.style.width=`${Math.round(value*100)}%`;}
 
 try {
-  stage('טוען את הקרקע המדודה של מיאמי',.02);
-  const terrain=await loadTerrain(p=>stage('טוען את הקרקע המדודה של מיאמי',.02+p*.53));
-  const roads=await loadRoads(p=>stage('טוען את הרחובות של מיאמי־דייד',.57+p*.17));
-  const buildings=await loadBuildings(p=>stage('טוען את מיקומי הבניינים של מיאמי־דייד',.74+p*.22));
+  const loaded={terrain:0,roads:0,buildings:0};
+  const report=(key,message,value)=>{loaded[key]=value;stage(message,.02+.92*(loaded.terrain*.32+loaded.roads*.24+loaded.buildings*.44));};
+  stage('טוען את מפת מיאמי',.02);
+  const [terrain,roads,buildings]=await Promise.all([
+    loadTerrain(p=>report('terrain','טוען את הקרקע המדודה של מיאמי',p)),
+    loadRoads(p=>report('roads','טוען את הרחובות של מיאמי־דייד',p)),
+    loadBuildings(p=>report('buildings','טוען את מיקומי הבניינים של מיאמי־דייד',p)),
+  ]);
   stage('בונה את העולם',.97);
 
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});

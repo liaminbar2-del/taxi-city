@@ -3,14 +3,14 @@ const X0 = -4600, Z0 = -4100;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 export async function loadTerrain(onProgress = () => {}) {
-  const parts = [];
-  for (let i = 0; i < 22; i++) {
-    const name = `/runtime/miami-dem-2021.part-${String(i).padStart(2, '0')}.bin?v=551`;
+  const parts = await Promise.all(Array.from({length:22},async(_,i)=>{
+    const name = `/runtime/miami-dem-2021.part-${String(i).padStart(2, '0')}.bin?v=552`;
     const response = await fetch(name);
     if (!response.ok) throw new Error(`Terrain data ${i + 1}/22 unavailable`);
-    parts.push(await response.arrayBuffer());
+    const part=await response.arrayBuffer();
     onProgress((i + 1) / 22);
-  }
+    return part;
+  }));
   const bitmap = await createImageBitmap(new Blob(parts, { type: 'image/png' }));
   if (bitmap.width !== 921 || bitmap.height !== 821) throw new Error('Invalid Miami terrain grid');
   const canvas = document.createElement('canvas');

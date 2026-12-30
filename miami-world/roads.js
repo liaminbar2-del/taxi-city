@@ -3,15 +3,16 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const key = (x, z) => `${x}:${z}`;
 
 export async function loadRoads(onProgress = () => {}) {
-  const metaResponse = await fetch('/miami-world/roads-meta.json?v=551');
+  const metaResponse = await fetch('/miami-world/roads-meta.json?v=552');
   if (!metaResponse.ok) throw new Error('Miami road index unavailable');
-  const meta = await metaResponse.json(), parts = [];
-  for (let i = 0; i < meta.parts; i++) {
-    const response = await fetch(`/miami-world/roads-${String(i).padStart(2, '0')}.bin?v=551`);
+  const meta = await metaResponse.json();
+  const parts = await Promise.all(Array.from({length:meta.parts},async(_,i)=>{
+    const response = await fetch(`/miami-world/roads-${String(i).padStart(2, '0')}.bin?v=552`);
     if (!response.ok) throw new Error(`Road data ${i + 1}/${meta.parts} unavailable`);
-    parts.push(await response.arrayBuffer());
+    const part=await response.arrayBuffer();
     onProgress((i + 1) / meta.parts);
-  }
+    return part;
+  }));
   const text = await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).text();
   const data = JSON.parse(text);
   return new MiamiRoads(data.names, data.roads, meta);
@@ -45,6 +46,10 @@ class StripBuilder {
     for (const p of vertices) { this.positions.push(...p); this.colors.push(...color); }
     this.uvs.push(...uv);
   }
+  triangle(a,b,c,color){
+    for(const p of [a,b,c]){this.positions.push(...p);this.colors.push(...color);}
+    this.uvs.push(0,0,1,0,1,1);
+  }
   mesh(T, material) {
     if (!this.positions.length) return null;
     const geometry = new T.BufferGeometry();
@@ -63,7 +68,13 @@ export class MiamiRoads {
     this.names = names; this.roads = roads; this.meta = meta;
     this.tiles = new Map(); this.segments = [];
     const endpoints=new Map(),pointKey=(x,z)=>`${Math.round(x/3)}:${Math.round(z/3)}`;
-    for(const road of roads){const c=road[2];for(const [x,z] of [[c[0],c[1]],[c[c.length-2],c[c.length-1]]]){const k=pointKey(x,z);endpoints.set(k,(endpoints.get(k)||0)+1);}}
+    for(const road of roads){const c=road[2];for(const [x,z] of [[c[0],c[1]],[c[c.length-2],c[c.length-1]]]){const k=pointKey(x,z),entry=endpoints.get(k)||{x,z,count:0,width:0};entry.count++;entry.width=Math.max(entry.width,road[1]);endpoints.set(k,entry);}}
+    this.junctions=new Map();
+    for(const entry of endpoints.values())if(entry.count>=3){
+      const tx=clamp(Math.floor((entry.x-X0)/TILE),0,22),tz=clamp(Math.floor((entry.z-Z0)/TILE),0,20),k=key(tx,tz);
+      if(!this.junctions.has(k))this.junctions.set(k,[]);
+      this.junctions.get(k).push(entry);
+    }
     for (let roadId = 0; roadId < roads.length; roadId++) {
       const [nameId, width, coordinates] = roads[roadId];
       for (let j = 0; j < coordinates.length - 2; j += 2) {
@@ -71,8 +82,8 @@ export class MiamiRoads {
         const length = Math.hypot(bx - ax, bz - az);
         if (length < 1) continue;
         const segment = { ax, az, bx, bz, length, width, nameId, roadId,
-          junctionA:j===0&&(endpoints.get(pointKey(ax,az))||0)>=3,
-          junctionB:j===coordinates.length-4&&(endpoints.get(pointKey(bx,bz))||0)>=3 };
+          junctionA:j===0&&(endpoints.get(pointKey(ax,az))?.count||0)>=3,
+          junctionB:j===coordinates.length-4&&(endpoints.get(pointKey(bx,bz))?.count||0)>=3 };
         const index = this.segments.push(segment) - 1;
         const tx = clamp(Math.floor(((ax + bx) / 2 - X0) / TILE), 0, 22);
         const tz = clamp(Math.floor(((az + bz) / 2 - Z0) / TILE), 0, 20);
@@ -124,6 +135,15 @@ export class MiamiRoads {
           markings.quad(at(x0,y0+.025,z0,-.055), at(x0,y0+.025,z0,.055), at(x1,y1+.025,z1,-.055), at(x1,y1+.025,z1,.055), [.88,.86,.74]);
         }
       }
+    }
+    for(const junction of this.junctions.get(key(tx,tz))||[]){
+      const inner=junction.width/2+.35,outer=inner+2.25,cx=junction.x,cz=junction.z,color=[.31,.34,.35],walkColor=[.84,.83,.78];
+      const asphaltPoint=(x,z)=>[x,terrain.roadHeight(x,z)+.025,z],walkPoint=(x,z)=>[x,terrain.roadHeight(x,z)+.1,z];
+      const square=(builder,r,level,color)=>builder.quad(level(cx-r,cz-r),level(cx-r,cz+r),level(cx+r,cz-r),level(cx+r,cz+r),color);
+      const corner=(x0,z0,x1,z1)=>walk.quad(walkPoint(cx+x0,cz+z0),walkPoint(cx+x0,cz+z1),walkPoint(cx+x1,cz+z0),walkPoint(cx+x1,cz+z1),walkColor);
+      square(asphalt,inner,asphaltPoint,color);
+      corner(-outer,-outer,-inner,-inner);corner(inner,-outer,outer,-inner);
+      corner(-outer,inner,-inner,outer);corner(inner,inner,outer,outer);
     }
     const materials = this.material(T);
     for (const [builder, material] of [[asphalt,materials.asphalt],[walk,materials.walk],[markings,materials.markings],[rails,materials.markings]]) {

@@ -2,14 +2,14 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const key=(x,z)=>`${x}:${z}`;
 
 export async function loadBuildings(onProgress=()=>{}){
-  const response=await fetch('/miami-world/buildings-meta.json?v=551');
+  const response=await fetch('/miami-world/buildings-meta.json?v=552');
   if(!response.ok)throw new Error('Miami building index unavailable');
-  const meta=await response.json(),parts=[];
-  for(let i=0;i<meta.parts;i++){
-    const file=await fetch(`/miami-world/buildings-${String(i).padStart(2,'0')}.bin?v=551`);
+  const meta=await response.json();
+  const parts=await Promise.all(Array.from({length:meta.parts},async(_,i)=>{
+    const file=await fetch(`/miami-world/buildings-${String(i).padStart(2,'0')}.bin?v=552`);
     if(!file.ok)throw new Error(`Building data ${i+1}/${meta.parts} unavailable`);
-    parts.push(await file.arrayBuffer());onProgress((i+1)/meta.parts);
-  }
+    const part=await file.arrayBuffer();onProgress((i+1)/meta.parts);return part;
+  }));
   const contents=await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).text();
   return new MiamiBuildings(JSON.parse(contents),meta);
 }
