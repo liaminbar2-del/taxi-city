@@ -127,68 +127,62 @@ async function miamiGroundRoads549(){
  if(!miamiTerrainData536)return;
 
 
-// Build irregular Miami neighborhood streets from measured dry land before
-// road surfaces, parcels, street furniture and traffic are instantiated.
+// Build connected, water-safe Miami infill streets from measured dry land.
 function metroMiamiNeighborhoods555(){
  if(window.metroMiamiNeighborhoods555)return window.metroMiamiNeighborhoods555;
- const land=(x,z,margin=70)=>miamiSampleGap536(x,z)>margin&&miamiSampleHeight536(x,z)>.15&&miamiSampleHeight536(x,z)<18;
- const dryLink=(a,b)=>{const len=Math.hypot(b.x-a.x,b.z-a.z),steps=Math.max(3,Math.ceil(len/28));for(let i=0;i<=steps;i++){const t=i/steps,x=a.x+(b.x-a.x)*t,z=a.z+(b.z-a.z)*t;if(miamiSampleGap536(x,z)<12)return false;}return true;};
- const originalNodes=[...new Set(edges.flatMap(e=>[e.a,e.b]))],sites=[];
- for(let z=-3650;z<=3650;z+=300)for(let x=-4200;x<=3300;x+=300){
-  const sx=x+(metroHash(x,z+555)-.5)*125,sz=z+(metroHash(z,x+555)-.5)*125;
-  if(!land(sx,sz,90)||originalNodes.some(id=>Math.hypot(nodes[id].x-sx,nodes[id].z-sz)<180))continue;
-  sites.push({x:sx,z:sz,rank:metroHash(Math.round(sx),Math.round(sz)+555)});
+ const land=(x,z,margin=48)=>miamiSampleGap536(x,z)>margin&&miamiSampleHeight536(x,z)>.15&&miamiSampleHeight536(x,z)<18;
+ const dryLink=(a,b)=>{const len=Math.hypot(b.x-a.x,b.z-a.z),steps=Math.max(3,Math.ceil(len/24));for(let i=0;i<=steps;i++){const t=i/steps,x=a.x+(b.x-a.x)*t,z=a.z+(b.z-a.z)*t;if(miamiSampleGap536(x,z)<12)return false;}return true;};
+ const originalNodes=[...new Set(edges.flatMap(e=>[e.a,e.b]))],sites=[],cellSize=220,nodeCells=new Map();
+ const cellKey=(x,z)=>Math.floor(x/cellSize)+':'+Math.floor(z/cellSize);
+ function indexNode(id){const p=nodes[id],key=cellKey(p.x,p.z);if(!nodeCells.has(key))nodeCells.set(key,[]);nodeCells.get(key).push(id);}
+ for(const id of originalNodes)indexNode(id);
+ function nearestRoad(x,z){let best=Infinity,cx=Math.floor(x/cellSize),cz=Math.floor(z/cellSize);for(let ring=0;ring<9&&(ring===0||(ring-1)*cellSize<best);ring++)for(let dx=-ring;dx<=ring;dx++)for(let dz=-ring;dz<=ring;dz++){if(ring&&Math.abs(dx)!==ring&&Math.abs(dz)!==ring)continue;for(const id of nodeCells.get((cx+dx)+':'+(cz+dz))||[]){const p=nodes[id],d=Math.hypot(p.x-x,p.z-z);if(d<best)best=d;}}return best;}
+ const pointDistanceSq=(px,pz,ax,az,bx,bz)=>{const dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((px-ax)*dx+(pz-az)*dz)/(dx*dx+dz*dz||1)));return (px-ax-dx*t)**2+(pz-az-dz*t)**2;};
+ function segmentDistanceSq(a,b,c,d){
+  const orient=(p,q,r)=>(q.x-p.x)*(r.z-p.z)-(q.z-p.z)*(r.x-p.x),o1=orient(a,b,c),o2=orient(a,b,d),o3=orient(c,d,a),o4=orient(c,d,b);
+  if(((o1<=0&&o2>=0)||(o1>=0&&o2<=0))&&((o3<=0&&o4>=0)||(o3>=0&&o4<=0)))return 0;
+  return Math.min(pointDistanceSq(a.x,a.z,c.x,c.z,d.x,d.z),pointDistanceSq(b.x,b.z,c.x,c.z,d.x,d.z),pointDistanceSq(c.x,c.z,a.x,a.z,b.x,b.z),pointDistanceSq(d.x,d.z,a.x,a.z,b.x,b.z));
  }
+ function clearLink(from,to){
+  const a=nodes[from],b=nodes[to],aminX=Math.min(a.x,b.x),amaxX=Math.max(a.x,b.x),aminZ=Math.min(a.z,b.z),amaxZ=Math.max(a.z,b.z);
+  for(const e of edges){if(e.a===from||e.a===to||e.b===from||e.b===to)continue;const pad=(e.w+12)*.5+5,eminX=Math.min(e.p.x,e.q.x),emaxX=Math.max(e.p.x,e.q.x),eminZ=Math.min(e.p.z,e.q.z),emaxZ=Math.max(e.p.z,e.q.z);if(amaxX+pad<eminX||aminX-pad>emaxX||amaxZ+pad<eminZ||aminZ-pad>emaxZ)continue;if(segmentDistanceSq(a,b,e.p,e.q)<pad*pad)return false;}
+  return true;
+ }
+ for(let z=-3650;z<=3650;z+=260)for(let x=-4200;x<=3300;x+=260){const sx=x+(metroHash(x,z+564)-.5)*105,sz=z+(metroHash(z,x+564)-.5)*105;if(!land(sx,sz,56))continue;sites.push({x:sx,z:sz,rank:metroHash(Math.round(sx),Math.round(sz)+564)});}
  const centers=[],regions=[],connected=[...originalNodes];
- const addRoad=(a,b,owner,kind='residential')=>{if(a===b||!dryLink(nodes[a],nodes[b]))return null;edge(a,b,kind==='boulevard'?17:12,false,false);const e=edges.at(-1);Object.assign(e,{lanes:1,flowDir:0,oneWay:false,newCoastalRoad:true,roadClass:kind,metroRegion434:owner,miamiRebuilt555:true,high:false,bridge:false,ramp:null,riverBridge:false});return e;};
+ const addRoad=(a,b,owner,kind='residential')=>{if(a===b||!dryLink(nodes[a],nodes[b])||!clearLink(a,b))return null;edge(a,b,kind==='boulevard'?17:12,false,false);const e=edges.at(-1);Object.assign(e,{lanes:1,flowDir:0,oneWay:false,newCoastalRoad:true,roadClass:kind,metroRegion434:owner,miamiRebuilt555:true,high:false,bridge:false,ramp:null,riverBridge:false});return e;};
  function connectToDistrict(hub,owner,anchors){
-  const options=anchors.map(id=>({id,d:Math.hypot(nodes[id].x-nodes[hub].x,nodes[id].z-nodes[hub].z)})).filter(q=>q.d>180&&q.d<1350).sort((a,b)=>a.d-b.d);
-  for(const candidate of options.slice(0,18)){
+  const options=anchors.map(id=>({id,d:Math.hypot(nodes[id].x-nodes[hub].x,nodes[id].z-nodes[hub].z)})).filter(q=>q.d>130&&q.d<1180).sort((a,b)=>a.d-b.d);
+  for(const candidate of options.slice(0,24)){
    const a=nodes[hub],b=nodes[candidate.id],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz)||1,nx=-dz/len,nz=dx/len;
-   for(const bend of [-.13,.13,-.21,.21,0]){const mx=(a.x+b.x)*.5+nx*len*bend,mz=(a.z+b.z)*.5+nz*len*bend,mid={x:mx,z:mz,y:miamiSampleHeight536(mx,mz)};if(!land(mid.x,mid.z,30)||!dryLink(a,mid)||!dryLink(mid,b))continue;
-    let id=N(mid.x,mid.z,mid.y);if(addRoad(hub,id,owner,'boulevard')&&addRoad(id,candidate.id,owner,'boulevard'))return true;
+   for(const bend of [-.13,.13,-.21,.21,0]){
+    const edgeStart=edges.length,mx=(a.x+b.x)*.5+nx*len*bend,mz=(a.z+b.z)*.5+nz*len*bend,mid={x:mx,z:mz,y:miamiSampleHeight536(mx,mz)};
+    if(!land(mid.x,mid.z,24)||!dryLink(a,mid)||!dryLink(mid,b))continue;
+    const id=N(mid.x,mid.z,mid.y),first=addRoad(hub,id,owner,'boulevard'),second=first&&addRoad(id,candidate.id,owner,'boulevard');
+    if(first&&second)return true;
+    edges.length=edgeStart;
    }
-  }return false;
+  }
+  return false;
  }
- for(let built=0;built<40&&sites.length;built++){
+ for(let built=0;built<72&&sites.length;built++){
   let best=-1,bestScore=-Infinity;
-  for(let i=0;i<sites.length;i++){const q=sites[i],spacing=Math.min(...centers.map(p=>Math.hypot(p.x-q.x,p.z-q.z)),...originalNodes.map(id=>Math.hypot(nodes[id].x-q.x,nodes[id].z-q.z)));if(spacing>bestScore){bestScore=spacing;best=i;}}
-  if(best<0||bestScore<320)break;const site=sites.splice(best,1)[0];if(centers.some(p=>Math.hypot(p.x-site.x,p.z-site.z)<510))continue;
-  const key='miamiDistrict555_'+String(centers.length+1).padStart(2,'0'),rotation=(site.rank-.5)*.30,radius=255+site.rank*75;
-  const ca=Math.cos(rotation),sa=Math.sin(rotation),offsets=[-.78,-.26,.26,.78],grid=[];
-  for(let row=0;row<offsets.length;row++){
-   const rowIds=[];
-   for(let col=0;col<offsets.length;col++){
-    const along=offsets[col]*radius+(metroHash(row*11+col,Math.round(site.x)+955)-.5)*34;
-    const across=offsets[row]*radius+(metroHash(col*17+row,Math.round(site.z)+955)-.5)*34;
-    const x=site.x+ca*along-sa*across,z=site.z+sa*along+ca*across;
-    rowIds.push(land(x,z,38)?N(x,z,miamiSampleHeight536(x,z)):-1);
-   }
-   grid.push(rowIds);
-  }
-  const districtIds=grid.flat().filter(id=>id>=0);
-  if(!districtIds.length)continue;
+  for(let i=0;i<sites.length;i++){const q=sites[i],network=nearestRoad(q.x,q.z);if(network<115||network>1120)continue;const spacing=centers.length?Math.min(...centers.map(p=>Math.hypot(p.x-q.x,p.z-q.z))):900;if(spacing<305)continue;const score=Math.min(spacing,720)-network*.32+q.rank*18;if(score>bestScore){bestScore=score;best=i;}}
+  if(best<0)break;
+  const site=sites.splice(best,1)[0],key='miamiDistrict555_'+String(centers.length+1).padStart(2,'0'),rotation=(site.rank-.5)*.34,radius=215+site.rank*38,ca=Math.cos(rotation),sa=Math.sin(rotation),offsets=[-.78,-.26,.26,.78],grid=[],edgeStart=edges.length;
+  for(let row=0;row<offsets.length;row++){const rowIds=[];for(let col=0;col<offsets.length;col++){const along=offsets[col]*radius+(metroHash(row*11+col,Math.round(site.x)+956)-.5)*26,across=offsets[row]*radius+(metroHash(col*17+row,Math.round(site.z)+956)-.5)*26,x=site.x+ca*along-sa*across,z=site.z+sa*along+ca*across;rowIds.push(land(x,z,24)?N(x,z,miamiSampleHeight536(x,z)):-1);}grid.push(rowIds);}
+  const districtIds=grid.flat().filter(id=>id>=0);if(!districtIds.length)continue;
   const hub=districtIds.reduce((best,id)=>Math.hypot(nodes[id].x-site.x,nodes[id].z-site.z)<Math.hypot(nodes[best].x-site.x,nodes[best].z-site.z)?id:best,districtIds[0]);
-  const regionRoads=[];
-  for(let row=0;row<4;row++)for(let col=0;col<3;col++){
-   const from=grid[row][col],to=grid[row][col+1];
-   if(from<0||to<0||metroHash(row*7+col,Math.round(site.x)+955)<.08)continue;
-   const e=addRoad(from,to,key,row===1?'boulevard':'residential');if(e)regionRoads.push(e);
-  }
-  for(let col=0;col<4;col++)for(let row=0;row<3;row++){
-   const from=grid[row][col],to=grid[row+1][col];
-   if(from<0||to<0||metroHash(col*9+row,Math.round(site.z)+955)<.08)continue;
-   const e=addRoad(from,to,key,col===1?'boulevard':'residential');if(e)regionRoads.push(e);
-  }
-  const nearby=districtIds.map(id=>({id,d:Math.hypot(nodes[id].x-site.x,nodes[id].z-site.z)})).sort((a,b)=>a.d-b.d);
-  for(const option of nearby.slice(0,2)){const e=addRoad(hub,option.id,key,'local');if(e)regionRoads.push(e);}
-  if(regionRoads.length<8)continue;
+  for(let row=0;row<4;row++)for(let col=0;col<3;col++){const from=grid[row][col],to=grid[row][col+1];if(from<0||to<0||metroHash(row*7+col,Math.round(site.x)+956)<.06)continue;addRoad(from,to,key,row===1?'boulevard':'residential');}
+  for(let col=0;col<4;col++)for(let row=0;row<3;row++){const from=grid[row][col],to=grid[row+1][col];if(from<0||to<0||metroHash(col*9+row,Math.round(site.z)+956)<.06)continue;addRoad(from,to,key,col===1?'boulevard':'residential');}
+  for(const option of districtIds.map(id=>({id,d:Math.hypot(nodes[id].x-site.x,nodes[id].z-site.z)})).sort((a,b)=>a.d-b.d).slice(0,2))addRoad(hub,option.id,key,'local');
+  if(edges.length-edgeStart<8){edges.length=edgeStart;continue;}
   const anchors=centers.length?[...connected,...centers.map(p=>p.hub)]:connected;
-  connectToDistrict(hub,key,anchors);
-  const record={key,name:'Miami District '+String(centers.length+1).padStart(2,'0'),cx:site.x,cz:site.z,r:radius,kind:'city',ids:districtIds,roads:regionRoads};
-  regions.push(record);centers.push({x:site.x,z:site.z,hub});connected.push(hub);window.metroUrbanGrids424=(window.metroUrbanGrids424||[]).concat(record);
+  if(!connectToDistrict(hub,key,anchors)){edges.length=edgeStart;continue;}
+  const regionRoads=edges.slice(edgeStart),record={key,name:'Miami District '+String(centers.length+1).padStart(2,'0'),cx:site.x,cz:site.z,r:radius+28,kind:'city',ids:districtIds,roads:regionRoads};
+  regions.push(record);centers.push({x:site.x,z:site.z,hub});connected.push(hub);indexNode(hub);window.metroUrbanGrids424=(window.metroUrbanGrids424||[]).concat(record);
  }
- const result={districts:regions.length,roads:regions.reduce((n,r)=>n+r.roads.length,0),centers:regions.map(r=>({name:r.name,x:Math.round(r.cx),z:Math.round(r.cz)})),source:'Miami-Dade measured water and elevation grid',layout:'irregular neighborhoods without freeway ramps'};
+ const result={districts:regions.length,roads:regions.reduce((n,r)=>n+r.roads.length,0),centers:regions.map(r=>({name:r.name,x:Math.round(r.cx),z:Math.round(r.cz)})),source:'Miami-Dade dry-land infill grid',layout:'connected irregular neighborhood blocks; zero water intersections'};
  window.metroMiamiNeighborhoods555=result;console.info('Miami neighborhood rebuild',result);return result;
 }
 metroMiamiNeighborhoods555();
