@@ -138,6 +138,15 @@ function metroRebuildJungle527(){
  return {villages:built,roads:edges.filter(e=>e.metroJungle439||e.metroToll420).length,scenicKm:Math.round(scenicMeters/100)/10};
 }
 const metroJungleRebuild527=metroRebuildJungle527();
+// Keep the initializer's graph setup, then remove the fictional jungle/highway additions.
+for(let i=edges.length-1;i>=0;i--)if(edges[i].metroJungle439||edges[i].metroToll420)edges.splice(i,1);
+metroTollEdges420.length=0;
+metroJungleNodes420.length=0;
+for(let i=metroNewDistricts420.length-1;i>=0;i--)if(String(metroNewDistricts420[i][0]).startsWith('jungle'))metroNewDistricts420.splice(i,1);
+window.metroJungleNew436={villages:0,target:0,scenicKm:0};
+window.metroJungleExtra532={built:0,target:0};
+window.metroJungleGateway436={removed:true,segments:0,tollOnly:true};
+
 
 /* Keep saved node/edge IDs; relax acute, crowded local junctions only if the new geometry is clear. */
 function relax309Junctions(){
