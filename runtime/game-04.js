@@ -175,12 +175,12 @@ function metroMiamiNeighborhoods555(){
   for(let row=0;row<offsets.length;row++){const rowIds=[];for(let col=0;col<offsets.length;col++){const along=offsets[col]*radius+(metroHash(row*11+col,Math.round(site.x)+956)-.5)*26,across=offsets[row]*radius+(metroHash(col*17+row,Math.round(site.z)+956)-.5)*26,x=site.x+ca*along-sa*across,z=site.z+sa*along+ca*across;rowIds.push(land(x,z,24)?N(x,z,miamiSampleHeight536(x,z)):-1);}grid.push(rowIds);}
   const districtIds=grid.flat().filter(id=>id>=0);if(!districtIds.length)continue;
   const hub=districtIds.reduce((best,id)=>Math.hypot(nodes[id].x-site.x,nodes[id].z-site.z)<Math.hypot(nodes[best].x-site.x,nodes[best].z-site.z)?id:best,districtIds[0]);
+  const anchors=centers.length?[...connected,...centers.map(p=>p.hub)]:connected;
+  let districtConnected=false;try{districtConnected=connectToDistrict(hub,key,anchors);}catch(error){edges.length=edgeStart;console.warn('Miami district connector skipped',key,error);}if(!districtConnected){edges.length=edgeStart;continue;}
   for(let row=0;row<5;row++)for(let col=0;col<4;col++){const from=grid[row][col],to=grid[row][col+1];if(from<0||to<0||metroHash(row*7+col,Math.round(site.x)+956)<.06)continue;addRoad(from,to,key,row===2?'boulevard':'residential');}
   for(let col=0;col<5;col++)for(let row=0;row<4;row++){const from=grid[row][col],to=grid[row+1][col];if(from<0||to<0||metroHash(col*9+row,Math.round(site.z)+956)<.06)continue;addRoad(from,to,key,col===2?'boulevard':'residential');}
   for(const option of districtIds.map(id=>({id,d:Math.hypot(nodes[id].x-site.x,nodes[id].z-site.z)})).sort((a,b)=>a.d-b.d).slice(0,2))addRoad(hub,option.id,key,'local');
   if(edges.length-edgeStart<8){edges.length=edgeStart;continue;}
-  const anchors=centers.length?[...connected,...centers.map(p=>p.hub)]:connected;
-  let districtConnected=false;try{districtConnected=connectToDistrict(hub,key,anchors);}catch(error){edges.length=edgeStart;console.warn('Miami district connector skipped',key,error);}if(!districtConnected){edges.length=edgeStart;continue;}
   const regionRoads=edges.slice(edgeStart),record={key,name:'Miami District '+String(centers.length+1).padStart(2,'0'),cx:site.x,cz:site.z,r:radius+28,kind:'city',ids:districtIds,roads:regionRoads,expandedCoverage:true};
   regions.push(record);centers.push({x:site.x,z:site.z,hub});const reachable=new Set([hub]);for(let pass=0;pass<districtIds.length;pass++){let changed=false;for(const e of regionRoads){if(reachable.has(e.a)&&!reachable.has(e.b)){reachable.add(e.b);changed=true;}else if(reachable.has(e.b)&&!reachable.has(e.a)){reachable.add(e.a);changed=true;}}if(!changed)break;}for(const id of reachable)if(!connected.includes(id)){connected.push(id);indexNode(id);}window.metroUrbanGrids424=(window.metroUrbanGrids424||[]).concat(record);regionalDistricts.push([key,record.name,site.x,site.z,record.r]);
  }
