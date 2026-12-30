@@ -84,7 +84,7 @@ function humanTemplate(index,high){
  let geometries=groups.map(parts=>{let v=[],n=[],colors=[];for(let p of parts){let geom=humanShape(p.kind,high),a=geom.attributes.position,b=geom.attributes.normal,col=new T.Color(p.col);matrix.compose(pos.set(p.x,p.y,p.z),rot.setFromEuler(euler.set(p.rx,p.ry,p.rz)),scale.set(p.sx,p.sy,p.sz));normalMatrix.getNormalMatrix(matrix);for(let i=0;i<a.count;i++){tmp.fromBufferAttribute(a,i).applyMatrix4(matrix);v.push(tmp.x,tmp.y,tmp.z);tmp.fromBufferAttribute(b,i).applyNormalMatrix(normalMatrix);n.push(tmp.x,tmp.y,tmp.z);colors.push(col.r,col.g,col.b);}}let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeBoundingSphere();return g;});
  humanTemplates.set(key,geometries);return geometries;
 }
-let humanBuildBudget=1;function setHumanLOD(rig,high){if(rig.high===high)return;if(high&&!humanTemplates.has(rig.index+':true')){if(humanBuildBudget<=0)return;humanBuildBudget--;}let geo=humanTemplate(rig.index,high);for(let i=0;i<rig.meshes.length;i++)rig.meshes[i].geometry=geo[i];rig.high=high;}
+let humanBuildBudget=2;function setHumanLOD(rig,high){if(rig.high===high)return;if(high&&!humanTemplates.has(rig.index+':true')){if(humanBuildBudget<=0)return;humanBuildBudget--;}let geo=humanTemplate(rig.index,high);for(let i=0;i<rig.meshes.length;i++)rig.meshes[i].geometry=geo[i];rig.high=high;}
 function humanRig(parent,i,seated=false){
  const actor=new T.Group(),body=new T.Group(),head=new T.Group(),legs=[],arms=[],joints=[body,head];parent.add(actor);actor.add(body);head.position.set(0,1.63,0);body.add(head);
  for(let side of [-1,1]){let hip=new T.Group(),knee=new T.Group();hip.position.set(side*.122,.86,0);body.add(hip);knee.position.y=-.39;hip.add(knee);legs.push({hip,knee});joints.push(hip,knee);}
@@ -104,8 +104,8 @@ function poseHuman(rig,now,dt){
 function animateHuman(actor,now,moving,offset=0){let rig=actor?.userData.human;if(!rig)return;rig.moving=!!moving;rig.offset=offset%100;}
 let lastHumanLOD=0;const humanLODPosition=new T.Vector3();
 let metroHumanAt348=0;function updateHumanModels(now,dt){
- if(metroMobile348&&perfMode!=='high'){if(now-metroHumanAt348<(autoRenderTier>=2?75:45))return;dt=Math.min(.1,(now-metroHumanAt348)/1000);metroHumanAt348=now;}let cabinVisible=zoom<5||renderer.xr.isPresenting,check=now-lastHumanLOD>250;if(check){lastHumanLOD=now;humanBuildBudget=1;}
- function visit(actor,inside=false){if(!actor?.visible)return;let rig=actor.userData.human;if(!rig||actor.userData.metroPedInjured489)return;if(check){let p=actor.getWorldPosition(humanLODPosition),distance=Math.hypot(p.x-x,p.z-z);setHumanLOD(rig,inside&&cabinVisible||distance<(perfFrameAverage>30?24:55));}poseHuman(rig,now,Math.min(.10,Math.max(.001,dt)));}
+ if(metroMobile348&&perfMode!=='high'){if(now-metroHumanAt348<(autoRenderTier>=2?75:45))return;dt=Math.min(.1,(now-metroHumanAt348)/1000);metroHumanAt348=now;}let cabinVisible=zoom<5||renderer.xr.isPresenting,check=now-lastHumanLOD>250;if(check){lastHumanLOD=now;humanBuildBudget=2;}
+ function visit(actor,inside=false){if(!actor?.visible)return;let rig=actor.userData.human;if(!rig||actor.userData.metroPedInjured489)return;if(check){let p=actor.getWorldPosition(humanLODPosition),distance=Math.hypot(p.x-x,p.z-z);setHumanLOD(rig,inside&&cabinVisible||distance<(perfFrameAverage>30?30:72));}poseHuman(rig,now,Math.min(.10,Math.max(.001,dt)));}
  for(let w of sidewalkWalkers)visit(w.actor);for(let g of cityEventVisitors)visit(g);for(let p of pedestrians)visit(p.person);for(let b of transitStops)for(let p of b.people)visit(p.actor);
  for(let g of waiting.children)visit(g);for(let g of busWaiting.children)visit(g);if(cabinVisible&&!busMode)for(let g of riders.children)visit(g,true);if(busMode&&busRiderGroup&&(cabinVisible||busAnimation))for(let g of busRiderGroup.children)visit(g,true);
 }
