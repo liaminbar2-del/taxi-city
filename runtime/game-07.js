@@ -141,7 +141,7 @@ async function buildMetropolis(){
  console.info('New mainland buildings',metropolisParcels.length,'distinct designs used',usedMetroDesigns.size,'catalog',architectureCatalog.length);window.taxiArchitectureStats={buildings:metropolisParcels.length,distinctDesigns:usedMetroDesigns.size,catalog:architectureCatalog.length};
 }
 await buildMetropolis();
-async function metroBuildRegions434(){let before=metropolisParcels.length,serial=100000,counts={};for(let R of window.metroUrbanGrids424||[]){let start=metropolisParcels.length,goal=R.kind==='city'?(R.key==='southmetro'?215:R.key.startsWith('miamiDistrict555_')?64:85):R.kind==='village'?23:45;let roads=edges.filter(e=>e.metroRegion434===R.key&&!e.bridge&&!e.high&&!e.ramp);for(let pass=0;pass<4&&metropolisParcels.length-start<goal;pass++){for(let e of roads){let dx=e.q.x-e.p.x,dz=e.q.z-e.p.z,L=Math.hypot(dx,dz)||1;for(let m=18;m<L-16&&metropolisParcels.length-start<goal;m+=R.kind==='city'?21:19)for(let side of [-1,1]){let t=m/L,off=e.w/2+18+pass*15+metroHash(serial,434)*9,x=e.p.x+dx*t-dz/L*off*side,z=e.p.z+dz*t+dx/L*off*side;if(Math.hypot(x-R.cx,z-R.cz)>R.r+100||metroJungle420(x,z))continue;let zone=R.kind==='city'?(Math.hypot(x-R.cx,z-R.cz)<R.r*.65?'downtown':'suburban'):R.kind==='coast'?'coastal':R.kind==='village'?'village':'suburban';metroParcel(x,z,serial++,true,R.kind==='village',zone);}}}counts[R.key]=metropolisParcels.length-start;await boot('Building regional towns '+Object.keys(counts).length+' / '+window.metroUrbanGrids424.length+'…');}
+async function metroBuildRegions434(){let before=metropolisParcels.length,serial=100000,counts={};for(let R of window.metroUrbanGrids424||[]){let start=metropolisParcels.length,goal=R.kind==='city'?(R.key==='southmetro'?215:R.key.startsWith('miamiDistrict555_')?88:85):R.kind==='village'?23:45;let roads=edges.filter(e=>e.metroRegion434===R.key&&!e.bridge&&!e.high&&!e.ramp);for(let pass=0;pass<4&&metropolisParcels.length-start<goal;pass++){for(let e of roads){let dx=e.q.x-e.p.x,dz=e.q.z-e.p.z,L=Math.hypot(dx,dz)||1;for(let m=18;m<L-16&&metropolisParcels.length-start<goal;m+=R.kind==='city'?21:19)for(let side of [-1,1]){let t=m/L,off=e.w/2+18+pass*15+metroHash(serial,434)*9,x=e.p.x+dx*t-dz/L*off*side,z=e.p.z+dz*t+dx/L*off*side;if(Math.hypot(x-R.cx,z-R.cz)>R.r+100||metroJungle420(x,z))continue;let zone=R.kind==='city'?(Math.hypot(x-R.cx,z-R.cz)<R.r*.65?'downtown':'suburban'):R.kind==='coast'?'coastal':R.kind==='village'?'village':'suburban';metroParcel(x,z,serial++,true,R.kind==='village',zone);}}}counts[R.key]=metropolisParcels.length-start;await boot('Building regional towns '+Object.keys(counts).length+' / '+window.metroUrbanGrids424.length+'…');}
 window.metroRegionalBuildings434={total:metropolisParcels.length-before,counts};}
 await metroBuildRegions434();
 // Expand the existing Miami neighborhoods along the existing local street network.
@@ -169,7 +169,7 @@ async function metroMiamiOrganicInfill553(){
  }
  window.metroMiamiDevelopment553={before,after:metropolisParcels.length,target,added:metropolisParcels.length-before,designs:usedMetroDesigns.size,streetSegments:roads.length};
  window.taxiArchitectureStats={buildings:metropolisParcels.length,distinctDesigns:usedMetroDesigns.size,catalog:architectureCatalog.length};
- console.info('Miami neighborhood infill',window.metroMiamiDevelopment553);
+ console.info('Miami neighborhood infill',JSON.stringify(window.metroMiamiDevelopment553));
 }
 await metroMiamiOrganicInfill553();
 // Low-cost urban landscaping around the new parcels, using the same geographic records.
