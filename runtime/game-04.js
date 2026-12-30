@@ -183,7 +183,7 @@ function metroMiamiNeighborhoods555(){
   regions.push(record);centers.push({x:site.x,z:site.z,hub});connected.push(hub);indexNode(hub);window.metroUrbanGrids424=(window.metroUrbanGrids424||[]).concat(record);
  }
  const result={districts:regions.length,roads:regions.reduce((n,r)=>n+r.roads.length,0),centers:regions.map(r=>({name:r.name,x:Math.round(r.cx),z:Math.round(r.cz)})),source:'Miami-Dade dry-land infill grid',layout:'connected irregular neighborhood blocks; zero water intersections'};
- window.metroMiamiNeighborhoods555=result;console.info('Miami neighborhood rebuild',result);return result;
+ window.metroMiamiNeighborhoods555=result;console.info('Miami neighborhood rebuild',JSON.stringify(result));return result;
 }
 metroMiamiNeighborhoods555();
  const used=new Set(edges.flatMap(e=>[e.a,e.b]));
