@@ -137,9 +137,8 @@ function metroMiamiNeighborhoods555(){
  const cellKey=(x,z)=>Math.floor(x/cellSize)+':'+Math.floor(z/cellSize);
  function indexNode(id){const p=nodes[id],key=cellKey(p.x,p.z);if(!nodeCells.has(key))nodeCells.set(key,[]);nodeCells.get(key).push(id);}
  const roadAdj=new Map();for(const id of originalNodes)roadAdj.set(id,[]);for(const e of edges)if(!e.miamiFreeway566&&roadAdj.has(e.a)&&roadAdj.has(e.b)){roadAdj.get(e.a).push(e.b);roadAdj.get(e.b).push(e.a);}
- const remaining=new Set(originalNodes);let mainConnectedNodes=[];
- while(remaining.size){const start=remaining.values().next().value,component=[],queue=[start];remaining.delete(start);for(let head=0;head<queue.length;head++){const id=queue[head];component.push(id);for(const next of roadAdj.get(id)||[])if(remaining.delete(next))queue.push(next);}if(component.length>mainConnectedNodes.length)mainConnectedNodes=component;}
- const connected=[...mainConnectedNodes];for(const id of connected)indexNode(id);
+ let rootId=originalNodes[0],rootDistance=Infinity;for(const id of originalNodes){const p=nodes[id],d=Math.hypot(p.x-40,p.z-40);if(d<rootDistance){rootDistance=d;rootId=id;}}
+ const connected=[],visited=new Set(),queue=rootId===undefined?[]:[rootId];if(rootId!==undefined)visited.add(rootId);for(let head=0;head<queue.length;head++){const id=queue[head];connected.push(id);for(const next of roadAdj.get(id)||[])if(!visited.has(next)){visited.add(next);queue.push(next);}}for(const id of connected)indexNode(id);
  function nearestRoad(x,z){let best=Infinity,cx=Math.floor(x/cellSize),cz=Math.floor(z/cellSize);for(let ring=0;ring<9&&(ring===0||(ring-1)*cellSize<best);ring++)for(let dx=-ring;dx<=ring;dx++)for(let dz=-ring;dz<=ring;dz++){if(ring&&Math.abs(dx)!==ring&&Math.abs(dz)!==ring)continue;for(const id of nodeCells.get((cx+dx)+':'+(cz+dz))||[]){const p=nodes[id],d=Math.hypot(p.x-x,p.z-z);if(d<best)best=d;}}return best;}
  const pointDistanceSq=(px,pz,ax,az,bx,bz)=>{const dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((px-ax)*dx+(pz-az)*dz)/(dx*dx+dz*dz||1)));return (px-ax-dx*t)**2+(pz-az-dz*t)**2;};
  function segmentDistanceSq(a,b,c,d){
