@@ -1,19 +1,19 @@
 // Miami 553: refine the original world in place without changing roads, controls or missions.
 const miamiGroundScratch553=new T.Color();
-const miamiGroundLawn553=new T.Color(0x78866c);
-const miamiGroundSand553=new T.Color(0xd9c49b);
-const miamiGroundLimestone553=new T.Color(0xb7ad95);
+const miamiGroundLawn553=new T.Color(0x89846d);
+const miamiGroundSand553=new T.Color(0xdcc9a7);
+const miamiGroundLimestone553=new T.Color(0xbfb5a2);
 function miamiGroundColor553(x,z,h,original){
  const gap=waterGap(x,z);if(gap<0)return original;
  const atlanticReach=smooth((x-930)/360),isBeach=atlanticReach*(1-smooth(gap/92))*smooth((5.6-h)/5.6),shore=1-smooth(gap/62);
- const color=miamiGroundScratch553.setHex(0xa9a48e);
+ const color=miamiGroundScratch553.setHex(0xb5aa96);
  const wide=.5+.5*Math.sin(x*.0026+z*.0021+Math.sin(z*.0014))*Math.cos(z*.0023-x*.0015);
  const blocks=.5+.5*Math.sin(x*.012+z*.009)*Math.cos(z*.011-x*.007);
- const lowland=smooth((-x-980)/1050)*smooth((5.8-h)/10),vegetation=.095+lowland*.105+blocks*.055+(wide-.5)*.035;
+ const lowland=smooth((-x-980)/1050)*smooth((5.8-h)/10),vegetation=.045+lowland*.105+blocks*.035+(wide-.5)*.025;
  color.lerp(miamiGroundLawn553,vegetation);
  color.lerp(miamiGroundLimestone553,smooth((h-2.5)/15)*.055);
- color.lerp(miamiGroundSand553,Math.max(isBeach*.88,shore*.085));
- color.multiplyScalar(.963+wide*.045+blocks*.018);
+ color.lerp(miamiGroundSand553,Math.max(isBeach*.94,shore*.12));
+ color.multiplyScalar(.955+wide*.055+blocks*.022);
  return color.lerp(original,.035);
 }
 
