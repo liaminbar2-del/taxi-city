@@ -100,8 +100,26 @@ for (const [key, material] of architectureMaterials) {
   material.needsUpdate = true;
 }
 
+// Keep the animated Biscayne water, while calming its overly bright horizon reflection.
+const miamiSeaMesh551 = scene.children.find(object => object.userData?.metroStormSea401);
+if (miamiSeaMesh551?.material?.onBeforeCompile) {
+  const seaMaterial = miamiSeaMesh551.material;
+  const originalCompile = seaMaterial.onBeforeCompile;
+  seaMaterial.onBeforeCompile = (shader, activeRenderer) => {
+    originalCompile(shader, activeRenderer);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('diffuseColor.rgb*=.87+.19*waves473;', 'diffuseColor.rgb*=.82+.12*waves473;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.055,.24,.28),.25);')
+      .replace('fres473*.58', 'fres473*.32');
+  };
+  seaMaterial.customProgramCacheKey = () => 'coastal-ocean-v551';
+  seaMaterial.roughness = .22;
+  seaMaterial.envMapIntensity = .55;
+  seaMaterial.needsUpdate = true;
+}
+
 window.metroMiamiSurface551 = {
   terrain: 'Miami-Dade DEM elevations and coast retained; natural surface texture refined',
+  water: 'animated Biscayne water retained; horizon reflection balanced',
   roads: 'existing road network and grades retained',
   buildings: 'existing footprints and meshes retained; façade materials refined'
 };
