@@ -144,6 +144,34 @@ await buildMetropolis();
 async function metroBuildRegions434(){let before=metropolisParcels.length,serial=100000,counts={};for(let R of window.metroUrbanGrids424||[]){let start=metropolisParcels.length,goal=R.kind==='city'?(R.key==='southmetro'?215:85):R.kind==='village'?23:45;let roads=edges.filter(e=>e.metroRegion434===R.key&&!e.bridge&&!e.high&&!e.ramp);for(let pass=0;pass<4&&metropolisParcels.length-start<goal;pass++){for(let e of roads){let dx=e.q.x-e.p.x,dz=e.q.z-e.p.z,L=Math.hypot(dx,dz)||1;for(let m=18;m<L-16&&metropolisParcels.length-start<goal;m+=R.kind==='city'?21:19)for(let side of [-1,1]){let t=m/L,off=e.w/2+18+pass*15+metroHash(serial,434)*9,x=e.p.x+dx*t-dz/L*off*side,z=e.p.z+dz*t+dx/L*off*side;if(Math.hypot(x-R.cx,z-R.cz)>R.r+100||metroJungle420(x,z))continue;let zone=R.kind==='city'?(Math.hypot(x-R.cx,z-R.cz)<R.r*.65?'downtown':'suburban'):R.kind==='coast'?'coastal':R.kind==='village'?'village':'suburban';metroParcel(x,z,serial++,true,R.kind==='village',zone);}}}counts[R.key]=metropolisParcels.length-start;await boot('Building regional towns '+Object.keys(counts).length+' / '+window.metroUrbanGrids424.length+'…');}
 window.metroRegionalBuildings434={total:metropolisParcels.length-before,counts};}
 await metroBuildRegions434();
+// Expand the existing Miami neighborhoods along the existing local street network.
+// Parcel spacing and setbacks vary by block so infill does not form a repeated grid.
+function metroAddMiamiArchitectureVariants553(){
+ let id=architectureCatalog.reduce((n,a)=>Math.max(n,a.id+1),0);
+ for(let family=0;family<18;family++)for(let i=0;i<54;i++){
+  let seed=i*37+family*101;
+  architectureCatalog.push({id:id++,category:'house',family,form:(seed+i)%8,palette:(seed*3+family)%8,profile:200+i,span:.82+((seed*7)%25)*.014,depth:.84+((seed*11)%23)*.015,rise:.84+((seed*13)%21)*.016});
+ }
+ metroDesignPools.clear();window.metroArchitectureCatalog362=architectureCatalog.map(a=>({...a}));
+}
+metroAddMiamiArchitectureVariants553();
+async function metroMiamiOrganicInfill553(){
+ const before=metropolisParcels.length,target=Math.min(7600,Math.ceil(before*3)),roads=edges.filter(e=>!e.high&&!e.ramp&&!e.bridge&&!e.dirt&&!e.parking&&!e.oneWay&&!e.cloudRoad&&e.roadClass!=='scenic'&&e.len>54&&!e.metroToll420&&metroJungleGap422((e.p.x+e.q.x)/2,(e.p.z+e.q.z)/2)<0).sort((a,b)=>metroHash(a.a+435,a.b)-metroHash(b.a+435,b.b));
+ let serial=553000,placed=0;
+ for(let pass=0;pass<12&&metropolisParcels.length<target;pass++){
+  for(let e of roads){if(metropolisParcels.length>=target)break;let dx=e.q.x-e.p.x,dz=e.q.z-e.p.z,L=Math.hypot(dx,dz)||1,nx=-dz/L,nz=dx/L,seed=metroHash(e.a+pass*991,e.b+553),m=12+seed*24;
+   while(m<L-12&&metropolisParcels.length<target){let local=metroHash(Math.floor(m*7)+e.a,Math.floor(pass*131+e.b)),step=25+local*39;
+    if(local>.13){let side=metroHash(Math.floor(m*3)+e.b,pass+553)>.5?1:-1;for(let sign of [side,-side]){let setback=e.w/2+16+pass*10+metroHash(Math.floor(m)+e.a,pass*37+e.b)*22,x=e.p.x+dx*m/L+nx*setback*sign,z=e.p.z+dz*m/L+nz*setback*sign;if(waterGap(x,z)<38||metroJungleGap422(x,z)>0)continue;let zone=metroZone(x,z);if(zone==='wetland')continue;if(metroParcel(x,z,serial++,true,false,zone))placed++;if(metropolisParcels.length>=target)break;}}
+    m+=step;
+   }
+  }
+  await boot('Growing Miami neighborhoods '+metropolisParcels.length+' / '+target+'…');await new Promise(resolve=>setTimeout(resolve,0));
+ }
+ window.metroMiamiDevelopment553={before,after:metropolisParcels.length,target,added:metropolisParcels.length-before,designs:usedMetroDesigns.size,streetSegments:roads.length};
+ window.taxiArchitectureStats={buildings:metropolisParcels.length,distinctDesigns:usedMetroDesigns.size,catalog:architectureCatalog.length};
+ console.info('Miami neighborhood infill',window.metroMiamiDevelopment553);
+}
+await metroMiamiOrganicInfill553();
 // Low-cost urban landscaping around the new parcels, using the same geographic records.
 function landscapeMetropolis(){
  const shadowCanvas=document.createElement('canvas');shadowCanvas.width=shadowCanvas.height=64;let c=shadowCanvas.getContext('2d'),grad=c.createRadialGradient(32,32,11,32,32,31);grad.addColorStop(0,'rgba(25,36,35,.43)');grad.addColorStop(1,'rgba(25,36,35,0)');c.fillStyle=grad;c.fillRect(0,0,64,64);
