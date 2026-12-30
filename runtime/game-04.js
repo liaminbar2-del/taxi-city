@@ -132,7 +132,7 @@ function metroMiamiNeighborhoods555(){
  if(window.metroMiamiNeighborhoods555)return window.metroMiamiNeighborhoods555;
  const land=(x,z,margin=48)=>miamiSampleGap536(x,z)>margin&&miamiSampleHeight536(x,z)>.15&&miamiSampleHeight536(x,z)<18;
  const dryLink=(a,b)=>{const len=Math.hypot(b.x-a.x,b.z-a.z),steps=Math.max(3,Math.ceil(len/24));for(let i=0;i<=steps;i++){const t=i/steps,x=a.x+(b.x-a.x)*t,z=a.z+(b.z-a.z)*t;if(miamiSampleGap536(x,z)<12)return false;}return true;};
- const originalNodes=[...new Set(edges.flatMap(e=>[e.a,e.b]))],sites=[],cellSize=220,nodeCells=new Map();
+ const freewayNodes=new Set(edges.filter(e=>e.miamiFreeway566).flatMap(e=>[e.a,e.b])),originalNodes=[...new Set(edges.flatMap(e=>[e.a,e.b]))].filter(id=>!freewayNodes.has(id)),sites=[],cellSize=220,nodeCells=new Map();
  const cellKey=(x,z)=>Math.floor(x/cellSize)+':'+Math.floor(z/cellSize);
  function indexNode(id){const p=nodes[id],key=cellKey(p.x,p.z);if(!nodeCells.has(key))nodeCells.set(key,[]);nodeCells.get(key).push(id);}
  for(const id of originalNodes)indexNode(id);
@@ -192,7 +192,7 @@ metroMiamiNeighborhoods555();
  for(const e of edges){
   const dx=e.q.x-e.p.x,dz=e.q.z-e.p.z,length=Math.hypot(dx,dz),samples=Math.max(2,Math.ceil(length/12));
   e.bridge=Array.from({length:samples+1},(_,i)=>i/samples).some(t=>waterGap(e.p.x+dx*t,e.p.z+dz*t)<0);
-  e.riverBridge=e.bridge;e.high=false;e.ramp=null;e.controlledMotorway=false;e.metroToll420=false;
+  e.riverBridge=e.bridge;e.high=!!e.miamiFreeway566;e.ramp=e.miamiFreewayRamp566||null;e.rampFlow=e.ramp?1:undefined;e.motorwayConnector=!!e.miamiFreewayAccess566;e.motorwayApproach=!!e.miamiFreewayAccess566||!!e.ramp;e.controlledMotorway=!!e.miamiFreeway566;e.metroToll420=false;
   delete e.level327;delete e.verticalGrade;e.len=e.p.distanceTo(e.q);
   if(e.bridge)bridges++;
  }
@@ -209,7 +209,7 @@ metroMiamiNeighborhoods555();
   }
   if(removedWaterEdges.size){for(let i=edges.length-1;i>=0;i--)if(removedWaterEdges.has(edges[i]))edges.splice(i,1);for(const region of window.metroUrbanGrids424||[])region.roads=region.roads.filter(e=>!removedWaterEdges.has(e));}
   bridges=edges.filter(e=>e.bridge).length;
-  window.metroMiamiRoads549={streets:edges.length,bridges,bridgeCrossings:keptBridgeComponents,removedWaterEdges:removedWaterEdges.size,highways:0};
+  const freewayEdges=edges.filter(e=>e.miamiFreeway566),freewayAccess=edges.filter(e=>e.miamiFreewayAccess566),badFreewayJunctions=nodes.map((p,id)=>({id,arms:edges.filter(e=>e.a===id||e.b===id)})).filter(q=>q.arms.some(e=>e.miamiFreeway566)&&q.arms.some(e=>!e.miamiFreeway566&&!e.miamiFreewayAccess566)).length;window.metroMiamiRoads549={streets:edges.length,bridges,bridgeCrossings:keptBridgeComponents,removedWaterEdges:removedWaterEdges.size,highways:freewayEdges.length,freewayAccess:freewayAccess.length,badFreewayJunctions};
 }
 await miamiGroundRoads549();
 // Cache only generated terrain data, keyed to the exact road and nature configuration.
