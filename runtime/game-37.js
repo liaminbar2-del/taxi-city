@@ -5,19 +5,16 @@ const miamiGroundSand553=new T.Color(0xd9c49b);
 const miamiGroundLimestone553=new T.Color(0xb7ad95);
 function miamiGroundColor553(x,z,h,original){
  const gap=waterGap(x,z);if(gap<0)return original;
- const zone=metroZone(x,z),isBeach=x>1660&&gap<92&&h<4.9,shore=gap<54?1-smooth(gap/54):0;
- let base=zone==='downtown'?0xaaa79b:zone==='industrial'?0x9f9f94:zone==='coastal'?0xaca894:0xa9a48e;
- const color=miamiGroundScratch553.setHex(base);
+ const atlanticReach=smooth((x-930)/360),isBeach=atlanticReach*(1-smooth(gap/92))*smooth((5.6-h)/5.6),shore=1-smooth(gap/62);
+ const color=miamiGroundScratch553.setHex(0xa9a48e);
  const wide=.5+.5*Math.sin(x*.0026+z*.0021+Math.sin(z*.0014))*Math.cos(z*.0023-x*.0015);
  const blocks=.5+.5*Math.sin(x*.012+z*.009)*Math.cos(z*.011-x*.007);
- color.lerp(miamiGroundLawn553,(zone==='wetland'?.32:.105)+blocks*(zone==='downtown'?.035:.105));
- color.lerp(miamiGroundLimestone553,Math.max(0,h-8)*.018);
- const westLowland=x< -2100&&h<4.7?Math.min(.34,(4.7-h)*.10):0;
- if(westLowland)color.lerp(miamiGroundLawn553,westLowland);
- if(isBeach)color.lerp(miamiGroundSand553,.90);
- else if(shore>.02)color.lerp(miamiGroundSand553,shore*.50);
+ const lowland=smooth((-x-980)/1050)*smooth((5.8-h)/10),vegetation=.095+lowland*.105+blocks*.055+(wide-.5)*.035;
+ color.lerp(miamiGroundLawn553,vegetation);
+ color.lerp(miamiGroundLimestone553,smooth((h-2.5)/15)*.055);
+ color.lerp(miamiGroundSand553,Math.max(isBeach*.88,shore*.085));
  color.multiplyScalar(.963+wide*.045+blocks*.018);
- return color.lerp(original,.17);
+ return color.lerp(original,.035);
 }
 
 // The Miami-Dade elevation surface remains intact; only the land-cover palette changes.
@@ -105,5 +102,5 @@ scene.traverse(object=>{
  const signature=[object.name,object.userData?.kind,object.userData?.type,object.userData?.name,object.userData?.landmark].filter(Boolean).join(' ').toLowerCase();
  if(/\b(statue|sculpture|monument|bust)\b/.test(signature)&&object!==scene){object.visible=false;removedMiamiStatues553++;}
 });
-window.metroMiamiWorld553={terrain:'Miami-Dade elevation data retained with limestone, sand and lowland palette',phoneMap:'fictional jungle canopy and labels removed',buildings:window.metroMiamiDevelopment553,trafficModels:'existing 35-shape catalog retained with refined paint response',pedestrians:'existing articulated people models show high detail closer to the player',bicycles:(nav306Bikes||[]).length,decorativeStatuesHidden:removedMiamiStatues553};
+window.metroMiamiWorld553={terrain:'one continuous Miami limestone palette with soft lowland, vegetation and beach transitions',phoneMap:'continuous land palette; no west/east split; fictional jungle labels removed',buildings:window.metroMiamiDevelopment553,trafficModels:'existing 35-shape catalog retained with refined paint response',pedestrians:'existing articulated people models show high detail closer to the player',bicycles:(nav306Bikes||[]).length,decorativeStatuesHidden:removedMiamiStatues553};
 console.info('Miami world refresh',window.metroMiamiWorld553);
