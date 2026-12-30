@@ -117,7 +117,7 @@ async function buildMetropolis(){
   }
  }
  // Fill additional residential plots near existing streets, not random remote skyscrapers.
- for(let i=0;i<36000&&metropolisParcels.length<target;i++){let x=-2450+metroHash(i,83)*4900,z=-1950+metroHash(i,131)*3900;let nearest=Infinity;for(let e of spatialAt(footprintGrid,x,z)){if(e.high||e.bridge||e.parking)continue;let d=dist(x,z,e).d;if(d<nearest)nearest=d;}if(nearest<(x< -1480?70:110))metroParcel(x,z,serial++);if(i%800===0)await boot('Finishing neighborhoods '+metropolisParcels.length+' / '+target+'…');}
+ for(let i=0;i<72000&&metropolisParcels.length<target;i++){let x=-4450+metroHash(i,83)*8900,z=-3950+metroHash(i,131)*7900;let nearest=Infinity;for(let e of spatialAt(footprintGrid,x,z)){if(e.high||e.bridge||e.parking)continue;let d=dist(x,z,e).d;if(d<nearest)nearest=d;}if(nearest<(x< -3100?85:110))metroParcel(x,z,serial++);if(i%800===0)await boot('Finishing neighborhoods '+metropolisParcels.length+' / '+target+'…');}
  // Additional development: count actual successful parcels, not attempted models.
  const originalTotal=metropolisParcels.length,extraTarget=Math.max(1500,originalTotal);
  const extraRoadSet=new Set(local);
@@ -156,12 +156,12 @@ function metroAddMiamiArchitectureVariants553(){
 }
 metroAddMiamiArchitectureVariants553();
 async function metroMiamiOrganicInfill553(){
- const before=metropolisParcels.length,target=Math.min(7600,Math.ceil(before*3)),roads=edges.filter(e=>!e.high&&!e.ramp&&!e.bridge&&!e.dirt&&!e.parking&&!e.oneWay&&!e.cloudRoad&&e.roadClass!=='scenic'&&e.len>54&&!e.metroToll420&&metroJungleGap422((e.p.x+e.q.x)/2,(e.p.z+e.q.z)/2)<0).sort((a,b)=>metroHash(a.a+435,a.b)-metroHash(b.a+435,b.b));
+ const before=metropolisParcels.length,target=Math.min(7600,Math.ceil(before*3)),roads=edges.filter(e=>!e.high&&!e.ramp&&!e.bridge&&!e.dirt&&!e.parking&&!e.oneWay&&!e.cloudRoad&&e.roadClass!=='scenic'&&e.len>54&&!e.metroToll420).sort((a,b)=>metroHash(a.a+435,a.b)-metroHash(b.a+435,b.b));
  let serial=553000,placed=0;
  for(let pass=0;pass<12&&metropolisParcels.length<target;pass++){
   for(let e of roads){if(metropolisParcels.length>=target)break;let dx=e.q.x-e.p.x,dz=e.q.z-e.p.z,L=Math.hypot(dx,dz)||1,nx=-dz/L,nz=dx/L,seed=metroHash(e.a+pass*991,e.b+553),m=12+seed*24;
    while(m<L-12&&metropolisParcels.length<target){let local=metroHash(Math.floor(m*7)+e.a,Math.floor(pass*131+e.b)),step=25+local*39;
-    if(local>.13){let side=metroHash(Math.floor(m*3)+e.b,pass+553)>.5?1:-1;for(let sign of [side,-side]){let setback=e.w/2+16+pass*10+metroHash(Math.floor(m)+e.a,pass*37+e.b)*22,x=e.p.x+dx*m/L+nx*setback*sign,z=e.p.z+dz*m/L+nz*setback*sign;if(waterGap(x,z)<38||metroJungleGap422(x,z)>0)continue;let zone=metroZone(x,z);if(zone==='wetland')continue;if(metroParcel(x,z,serial++,true,false,zone))placed++;if(metropolisParcels.length>=target)break;}}
+    if(local>.13){let side=metroHash(Math.floor(m*3)+e.b,pass+553)>.5?1:-1;for(let sign of [side,-side]){let setback=e.w/2+16+pass*10+metroHash(Math.floor(m)+e.a,pass*37+e.b)*22,x=e.p.x+dx*m/L+nx*setback*sign,z=e.p.z+dz*m/L+nz*setback*sign;if(waterGap(x,z)<38)continue;let zone=metroZone(x,z);if(zone==='wetland')zone='suburban';if(metroParcel(x,z,serial++,true,false,zone))placed++;if(metropolisParcels.length>=target)break;}}
     m+=step;
    }
   }
