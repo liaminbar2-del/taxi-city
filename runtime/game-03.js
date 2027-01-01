@@ -247,15 +247,15 @@ function pavementEnd(e){return 1-mouth(e,e.b)/flat(e.p,e.q);}
 // Regional stops are planned on real local road segments before terrain and scenery.
 // Keep the original stop IDs and reuse existing bays where they already serve a district.
 const regionalDistricts=[
- ['downtown','Downtown Miami',325,510,380],['east','Miami Beach',1510,475,380],
- ['desertGate','Midtown Miami',315,-590,380],['eastDesert','Upper Eastside',770,-760,350],
- ['oasis','Allapattah',-610,-815,400],['westDesert','West Flagler',-1260,-215,400],
- ['farWest','Doral',-1210,-1280,400],['northRidge','Miami Springs',-105/1.23,-1838/1.23,200/1.23],['westSummit','Hialeah',-705/1.23,-1380/1.23,190/1.23],['ridgeTown','Wynwood',318/1.23,-1472/1.23,200/1.23],['eastSummit','Edgewater',873/1.23,-1433/1.23,180/1.23],['market','Little Haiti',120,-1220,390],
- ['obsidian','Overtown',395,-875,360],['ember','North Beach',1400,-265,360],
- ['basalt','Mid-Beach',1600,250,350],['geothermal','South Beach',1450,920,350],
- ['coast','Brickell',650,780,350],['port','PortMiami',910,550,350],
- ['snow','Doral',-1450,-1010,400],['forest','Coral Gables',-1180,795,400],
- ['village','Coconut Grove',-310,1080,360],['farm','Little Havana',-690,300,350],['keys','South Miami',260,1500,350],['pineHollow','West Miami',-1630/1.23,-810/1.23,185/1.23],['cedarRidge','Miami Springs',-1390/1.23,-1300/1.23,180/1.23],['mapleCreek','Flagami',-1060/1.23,-1350/1.23,185/1.23]
+ ['downtown','Alder Bay',325,510,380],['east','Saltmere',1510,475,380],
+ ['desertGate','Highwater',315,-590,380],['eastDesert','Northbank',770,-760,350],
+ ['oasis','Rivermark',-610,-815,400],['westDesert','Westhaven',-1260,-215,400],
+ ['farWest','Briarfield',-1210,-1280,400],['northRidge','Stonebridge',-105/1.23,-1838/1.23,200/1.23],['westSummit','Bellford',-705/1.23,-1380/1.23,190/1.23],['ridgeTown','Market Quarter',318/1.23,-1472/1.23,200/1.23],['eastSummit','East Quay',873/1.23,-1433/1.23,180/1.23],['market','Maple Hollow',120,-1220,390],
+ ['obsidian','Old Market',395,-875,360],['ember','Clearwater Point',1400,-265,360],
+ ['basalt','Shoreline',1600,250,350],['geothermal','Sunward',1450,920,350],
+ ['coast','Civic Quay',650,780,350],['port','Port Alder',910,550,350],
+ ['snow','Briarfield',-1450,-1010,400],['forest','Oakridge',-1180,795,400],
+ ['village','Southgrove',-310,1080,360],['farm','Lantern Quarter',-690,300,350],['keys','Brookfield',260,1500,350],['pineHollow','Westhaven',-1630/1.23,-810/1.23,185/1.23],['cedarRidge','Stonebridge',-1390/1.23,-1300/1.23,180/1.23],['mapleCreek','Flagami',-1060/1.23,-1350/1.23,185/1.23]
 ].map(([key,name,x,z,r])=>[key,name,Math.round(x*1.23),Math.round(z*1.23),Math.round(r*1.23)]);regionalDistricts.push(...metroNewDistricts420);
 function planRegionalStops(){
  let reserved=new Set();
@@ -398,7 +398,7 @@ const miamiFloridaBayV2=[[-4700,-4200],[-4700,-3110],[-4220,-2960],[-3650,-3080]
 const miamiBiscayneBayV2=[[1040,-4200],[1650,-3520],[1620,-2670],[1880,-1830],[1700,-950],[1950,-80],[1730,830],[1930,1710],[1720,2630],[1990,3520],[2230,4200],[3050,4200],[3210,3440],[3020,2570],[3190,1680],[2980,730],[3080,-260],[2910,-1240],[3040,-2220],[2800,-3230],[2480,-4200]];
 const miamiEllipseV2=(cx,cz,rx,rz,seed)=>Array.from({length:48},(_,i)=>{let a=i*Math.PI*2/48,w=1+.035*Math.sin(a*3+seed)+.022*Math.cos(a*5-seed);return [cx+Math.cos(a)*rx*w,cz+Math.sin(a)*rz*w];});
 const miamiIslandsV2=[
- miamiEllipseV2(2990,1180,190,2340,1.4), // Miami Beach barrier island
+ miamiEllipseV2(2990,1180,190,2340,1.4), // Saltmere barrier island
  miamiEllipseV2(2380,-2470,250,1080,2.1), // Key Biscayne
  miamiEllipseV2(2640,-900,85,190,.8), // Virginia Key
  miamiEllipseV2(2350,2820,72,115,1.2),
@@ -410,17 +410,17 @@ const miamiIslandsV2=[
  miamiEllipseV2(-3700,-3650,110,160,3.8)
 ];
 const miamiWaterPathsV2=[
- {name:'Miami River',width:44,points:[[-2210,1320],[-1850,1190],[-1500,1080],[-1190,980],[-870,850],[-560,740],[-240,650],[70,535],[360,420],[650,310],[930,210],[1160,100],[1430,30]]},
+ {name:'Alder River',width:44,points:[[-2210,1320],[-1850,1190],[-1500,1080],[-1190,980],[-870,850],[-560,740],[-240,650],[70,535],[360,420],[650,310],[930,210],[1160,100],[1430,30]]},
  {name:'Little River',width:29,points:[[-570,2780],[-330,2580],[-120,2370],[120,2180],[390,2000],[660,1850],[920,1680],[1200,1570],[1480,1510]]},
- {name:'Everglades slough north',width:54,points:[[-3710,4100],[-3410,3420],[-3560,2750],[-3190,2110],[-3380,1430],[-3020,760],[-3230,80],[-2860,-600],[-3070,-1310],[-2670,-2040],[-2860,-2770],[-2490,-3510],[-2580,-4200]]},
- {name:'Everglades slough west',width:37,points:[[-1880,4100],[-2210,3440],[-1970,2740],[-2310,2040],[-1980,1320],[-2270,590],[-1970,-160],[-2210,-920],[-1840,-1660],[-2110,-2420],[-1740,-3180],[-1810,-4200]]}
+ {name:'Northglass River',width:54,points:[[-3710,4100],[-3410,3420],[-3560,2750],[-3190,2110],[-3380,1430],[-3020,760],[-3230,80],[-2860,-600],[-3070,-1310],[-2670,-2040],[-2860,-2770],[-2490,-3510],[-2580,-4200]]},
+ {name:'Westmere Run',width:37,points:[[-1880,4100],[-2210,3440],[-1970,2740],[-2310,2040],[-1980,1320],[-2270,590],[-1970,-160],[-2210,-920],[-1840,-1660],[-2110,-2420],[-1740,-3180],[-1810,-4200]]}
 ];
 const miamiTreeIslandsV2=[
  [-3650,2980,180,240,2.2],[-3150,2150,150,180,2.6],[-2780,1280,210,145,2.4],[-3480,500,160,230,2.8],[-2950,-380,190,175,2.6],[-3400,-1440,220,160,2.4],[-2550,-2200,150,250,2.2],[-3050,-3110,190,140,2.5],[-1600,3120,130,180,2.1],[-1320,1510,100,145,2.0],[-1640,-420,135,180,2.0],[-1280,-2180,150,130,2.1]
 ];
 function miamiRiverDistanceV2(x,z){let best=Infinity;for(const r of miamiWaterPathsV2){for(let i=1;i<r.points.length;i++){let [ax,az]=r.points[i-1],[bx,bz]=r.points[i],dx=bx-ax,dz=bz-az,den=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/den));best=Math.min(best,Math.hypot(x-ax-dx*t,z-az-dz*t)-r.width/2);}}return best;}
-metroNature435={lakes:[],rivers:[],ranges:[],peaks:[],waterCells:new Map()};
-window.metroNature435={lakes:0,rivers:0,ranges:0,terrain:'Miami V2'};
+metroNature435=metroNature435||{lakes:[],rivers:[],ranges:[],peaks:[],waterCells:new Map()};
+window.metroNature435={name:'Alder Reach',lakes:metroNature435.lakes.length,rivers:metroNature435.rivers.length,ranges:metroNature435.ranges.length,terrain:'fictional coastal highlands'};
 const miamiTerrainGridWidth536=921,miamiTerrainGridHeight536=821,miamiTerrainHeightMin536=-6,miamiTerrainHeightMax536=28;
 let miamiTerrainData536=null;
 function miamiGridCoords536(x,z){let gx=Math.max(0,Math.min(920,(x+4600)/10)),gz=Math.max(0,Math.min(820,(z+4100)/10)),x0=Math.min(919,Math.floor(gx)),z0=Math.min(819,Math.floor(gz));return{x0,x1:x0+1,z0,z1:z0+1,u:gx-x0,v:gz-z0};}
