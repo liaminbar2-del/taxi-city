@@ -254,8 +254,8 @@ const regionalDistricts=[
  ['obsidian','Old Market',395,-875,360],['ember','Clearwater Point',1400,-265,360],
  ['basalt','Shoreline',1600,250,350],['geothermal','Sunward',1450,920,350],
  ['coast','Civic Quay',650,780,350],['port','Port Alder',910,550,350],
- ['snow','Briarfield',-1450,-1010,400],['forest','Oakridge',-1180,795,400],
- ['village','Southgrove',-310,1080,360],['farm','Lantern Quarter',-690,300,350],['keys','Brookfield',260,1500,350],['pineHollow','Westhaven',-1630/1.23,-810/1.23,185/1.23],['cedarRidge','Stonebridge',-1390/1.23,-1300/1.23,180/1.23],['mapleCreek','Flagami',-1060/1.23,-1350/1.23,185/1.23]
+ ['snow','Frostvale',-1450,-1010,400],['forest','Oakridge',-1180,795,400],
+ ['village','Southgrove',-310,1080,360],['farm','Lantern Quarter',-690,300,350],['keys','Brookfield',260,1500,350],['pineHollow','Pine Hollow',-1630/1.23,-810/1.23,185/1.23],['cedarRidge','Cedar Ridge',-1390/1.23,-1300/1.23,180/1.23],['mapleCreek','Millbrook',-1060/1.23,-1350/1.23,185/1.23]
 ].map(([key,name,x,z,r])=>[key,name,Math.round(x*1.23),Math.round(z*1.23),Math.round(r*1.23)]);regionalDistricts.push(...metroNewDistricts420);
 function planRegionalStops(){
  let reserved=new Set();
