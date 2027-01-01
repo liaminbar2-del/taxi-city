@@ -16,20 +16,36 @@ const npcSolidMaterial=new T.MeshStandardMaterial({vertexColors:true,roughness:.
 function batchNpcModel(g){let buckets=new Map();for(let o of [...g.children]){let m=o.material;if(!o.isMesh||!m||Array.isArray(m)||!m.color||m.map||m.transparent||m.vertexColors||m===trafficFront||m===trafficRear||m===trafficBrake||m.emissiveIntensity>0&&m.emissive?.getHex()!==0||!o.geometry.attributes.normal)continue;let key=m.isMeshPhysicalMaterial?npcPaintMaterial:npcSolidMaterial;let bucket=buckets.get(key);if(!bucket)buckets.set(key,bucket=[]);bucket.push(o);}for(let [mat,parts] of buckets){let v=[],norm=[],col=[],ix=[],p=new T.Vector3(),normal=new T.Vector3(),nm=new T.Matrix3();for(let o of parts){o.updateMatrix();let geo=o.geometry,pa=geo.attributes.position,na=geo.attributes.normal,base=v.length/3,color=o.material.color;nm.getNormalMatrix(o.matrix);for(let i=0;i<pa.count;i++){p.fromBufferAttribute(pa,i).applyMatrix4(o.matrix);normal.fromBufferAttribute(na,i).applyMatrix3(nm).normalize();v.push(p.x,p.y,p.z);norm.push(normal.x,normal.y,normal.z);col.push(color.r,color.g,color.b);}if(geo.index)for(let i=0;i<geo.index.count;i++)ix.push(base+geo.index.getX(i));else for(let i=0;i<pa.count;i++)ix.push(base+i);g.remove(o);geo.dispose();}let geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(v,3));geo.setAttribute('normal',new T.Float32BufferAttribute(norm,3));geo.setAttribute('color',new T.Float32BufferAttribute(col,3));geo.setIndex(ix);geo.computeBoundingSphere();g.add(new T.Mesh(geo,mat));}return g;}
 function cloneTrafficModel(key,make){let model=trafficModels.get(key);if(!model){model=batchNpcModel(mergeVehicleParts(make()));trafficModels.set(key,model);}let g=new T.Group();g.userData={...model.userData};for(let o of model.children){let m=o.clone(true);g.add(m);}g.userData.rearLights=g.children.filter(o=>o.material===trafficRear);installNpcIndicators(g);scene.add(g);return g;}
 // Distinct body proportions, rooflines, front fascias and lamp signatures.
+const trafficCabinMaterial573=new T.MeshStandardMaterial({color:0x222930,roughness:.78});
+const trafficSeatMaterial573=new T.MeshStandardMaterial({color:0x30363a,roughness:.82});
+const trafficTrimMaterial573=new T.MeshStandardMaterial({color:0x70797c,metalness:.38,roughness:.48});
+function metroTrafficCabin573(g,w,l,H,kind='car',shape='sedan'){
+ const floor=.73,seat=(x,z,scale=1)=>{box(.62*scale,.18*scale,.68*scale,trafficSeatMaterial573,x,floor+.18,z,g);box(.60*scale,.78*scale,.20*scale,trafficSeatMaterial573,x,floor+.60*scale,z+.22*scale,g);box(.34*scale,.28*scale,.13*scale,trafficTrimMaterial573,x,floor+1.02*scale,z+.30*scale,g);};
+ if(kind==='bus'){
+  box(w*1.55,.14,l*1.72,trafficCabinMaterial573,0,floor,0,g);
+  for(let z=-l+2.5;z<l-1;z+=2.25)for(let side of [-1,1])seat(side*w*.43,z,.86);
+  box(w*1.38,.32,.54,trafficCabinMaterial573,0,1.58,-l+.85,g);
+ }else{
+  box(w*1.45,.12,l*1.34,trafficCabinMaterial573,0,floor,0,g);
+  const frontZ=-l*.27,rearZ=l*.37,seatScale=kind==='truck'||kind==='van'?1.12:.94;
+  seat(-w*.28,frontZ,seatScale);seat(w*.28,frontZ,seatScale);
+  if(kind==='car'&&!['pickup'].includes(shape)){seat(-w*.28,rearZ,.86);seat(w*.28,rearZ,.86);}
+  box(w*1.24,.22,.48,trafficCabinMaterial573,0,1.28,-l*.38,g);
+  box(w*.78,.075,.38,trafficTrimMaterial573,0,1.42,-l*.39,g);
+  const steering=new T.Mesh(new T.TorusGeometry(.23,.027,8,22),trafficTrimMaterial573);
+  steering.position.set(-w*.22,1.38,-l*.30);g.add(steering);
+  box(.07,.32,.25,trafficCabinMaterial573,-w*.22,1.18,-l*.30,g);
+  box(.20,.14,.26,0x152a35,w*.27,1.49,-l*.35,g);
+ }
+ g.userData.cabinDetail573=kind;
+}
 const roadCarCatalog=[
  ['City Hatch','hatch',7.0,3.35,2.78,0,0,0],['Compact Sedan','sedan',8.15,3.55,2.90,1,1,1],
  ['Executive Sedan','sedan',9.65,3.80,3.05,2,2,2],['Sport Coupe','coupe',8.65,3.78,2.43,3,3,3],
  ['Urban Crossover','suv',8.15,3.65,3.35,4,4,0],['Family SUV','suv',9.25,3.90,3.63,0,1,2],
  ['Touring Wagon','wagon',9.25,3.72,3.12,1,2,1],['Electric Fastback','fastback',9.1,3.78,2.88,5,5,4],
  ['Luxury SUV','suv',10.2,4.04,3.82,2,3,5],['Mini City Car','hatch',6.35,3.15,2.75,4,0,3],
- ['Roadster','coupe',7.9,3.65,2.32,3,4,2],['Sport Sedan','fastback',9.3,3.82,2.75,0,5,4],
- ['Adventure Wagon','wagon',9.8,3.95,3.46,4,2,0],['Double Cab Pickup','pickup',10.4,4.02,3.60,2,1,5],
- ['Compact MPV','mpv',8.35,3.64,3.52,1,4,1],['Electric SUV','suv',9.4,3.92,3.48,5,5,4],
- ['Grand Tourer','coupe',9.3,3.91,2.60,3,2,5],['Classic Saloon','sedan',9.05,3.6,3.14,4,0,3],
- ['Sport Utility Coupe','fastback',9.45,3.95,3.37,2,3,2],['Supermini','hatch',7.45,3.4,2.85,0,4,1],
- ['Family Minivan','mpv',9.85,3.94,3.65,1,1,0],['Utility Pickup','pickup',10.6,4.05,3.73,4,2,3],
- ['Luxury Fastback','fastback',10.0,3.98,3.02,5,3,5],['Performance Hatch','hatch',7.8,3.61,2.71,3,5,4],
- ['Micro EV','hatch',6.1,3.10,2.9,5,0,1],['Long Wheelbase Saloon','sedan',10.65,3.95,3.13,2,1,5],['Retro Coupe','coupe',8.7,3.65,2.65,1,0,2],['Compact Utility Pickup','pickup',9.1,3.76,3.37,4,3,0],['High Roof MPV','mpv',10.25,3.97,4.02,0,2,1],['Low Electric Sedan','fastback',9.8,3.94,2.62,5,4,3],['Urban Taxi Saloon','sedan',9.36,3.77,3.29,3,2,0],['Premium Estate','wagon',10.3,4.01,3.27,2,5,5],['Short Wheelbase SUV','suv',7.4,3.82,3.72,4,0,4],['Large Family Crossover','suv',10.5,4.15,3.83,1,3,1],['Compact Liftback','fastback',8.5,3.51,2.92,0,4,2]
+ ['Roadster','coupe',7.9,3.65,2.32,3,4,2],['Sport Sedan','fastback',9.3,3.82,2.75,0,5,4]
 ];
 const roadCarColors=[0xe5e7e5,0x30363d,0x8d969e,0x234971,0x973943,0x506458,0xb4a390,0x52677a,0xc8cbd0,0x24252a,0x356f72,0xb57336];
 
@@ -53,7 +69,7 @@ function cityServiceVehicle(id){
 function cityServiceCount(){return ai.filter(a=>a.index>=17000&&a.index<17015).length+recycledTraffic.filter(r=>r.a.index>=17000&&r.a.index<17015).length;}
 
 function trafficCar(i,force,paintOverride=null){if(i>=17000&&i<17015)return cityServiceVehicle(i);let type=force||(i%7===0?'bus':i%11===0?'truck':i%13===0?'van':null);if(type&&type!=='car')return heavyVehicle(i,type);
- let id=Math.abs(i),exotic=id>=9000&&id<10000,kind=exotic?[3,10,16,11,22,8,2,15,16,22,8,11][id%12]:id%roadCarCatalog.length,wedge=exotic&&id%6<2,[name,shape,L,W,H,grille,lamps,trimStyle]=wedge?[id%6===0?'Aureus V12':'Aureus Spyder','coupe',9.1,4.02,2.22,3,5,3]:roadCarCatalog[kind],c=paintOverride??(exotic?[0xd4af37,0xf5c842,0x171d24,0xa7bdc7,0xe63f29,0x68ad36,0xf4f0e5,0x1e2331,0x9d8051,0x681c32,0x294853,0xc5c8c9][id%12]:roadCarColors[(Math.floor(id/roadCarCatalog.length)*5+kind*7)%roadCarColors.length]);
+ let id=Math.abs(i),exotic=id>=9000&&id<10000,kind=exotic?[3,10,6,11,1,8,2,5,9,4,0,7][id%12]:id%roadCarCatalog.length,wedge=exotic&&id%6<2,[name,shape,L,W,H,grille,lamps,trimStyle]=wedge?[id%6===0?'Aureus V12':'Aureus Spyder','coupe',9.1,4.02,2.22,3,5,3]:roadCarCatalog[kind],c=paintOverride??(exotic?[0xd4af37,0xf5c842,0x171d24,0xa7bdc7,0xe63f29,0x68ad36,0xf4f0e5,0x1e2331,0x9d8051,0x681c32,0x294853,0xc5c8c9][id%12]:roadCarColors[(Math.floor(id/roadCarCatalog.length)*5+kind*7)%roadCarColors.length]);
  return cloneTrafficModel('car-v366:'+kind+':'+c+':'+wedge,()=>{
   let g=new T.Group(),w=W/2,l=L/2,utility=['suv','pickup','mpv'].includes(shape),sport=shape==='coupe',hatch=shape==='hatch',pickup=shape==='pickup',wagon=shape==='wagon',fastback=shape==='fastback',r=utility?.88:sport?.78:.76,frontAx=-l*.62,rearAx=l*.63,hood=wedge?1.32:utility?1.94:sport?1.58:1.78,belt=wedge?1.56:utility?2.14:sport?1.74:1.95,lo=wedge?.43:.57;
   g.userData={hitW:w,hitL:l,bodyColor:c,bodyHeight:H,bodyType:shape==='mpv'||pickup?'suv':shape==='fastback'?'sedan':shape,modelName:name,bodyShape:shape};
@@ -89,11 +105,11 @@ function trafficCar(i,force,paintOverride=null){if(i>=17000&&i<17015)return city
   if(pickup){let z0=l*.27,z1=l*.91,bedL=z1-z0;box(w*1.51,.12,bedL,0x30383e,0,belt+.05,(z0+z1)/2,g);for(let side of [-1,1])box(.19,.38,bedL,c,side*w*.82,belt+.19,(z0+z1)/2,g);box(w*1.65,.34,.16,c,0,belt+.18,z1,g);for(let k=0;k<5;k++)box(.035,.025,bedL*.85,0x58636a,(k-2)*w*.25,belt+.12,(z0+z1)/2,g);}
   else if(sport||trimStyle===3)box(w*1.35,.095,.43,c,0,belt+.05,l*.82,g);
   if(trimStyle===4||fastback){box(cw*1.15,.035,Math.max(.4,(roofBack-roofFront)*.65),0x263943,0,H+.019,(roofBack+roofFront)/2,g);}if(wedge){for(let side of [-1,1]){panel([[side*w*.98,belt-.10,l*.12],[side*w*.99,belt-.12,l*.43],[side*w*.99,belt-.51,l*.52],[side*w*.98,belt-.39,l*.12]],0x20252a);box(.10,.11,L*.29,0x222930,side*w,.61,-l*.25,g);box(.12,.28,.25,0x20252a,side*w*.62,belt+.08,l*.76,g);}box(w*1.72,.105,.47,0x252a2f,0,belt+.37,l*.76,g);for(let j=0;j<5;j++)box(w*.75,.045,.10,0x252a2f,0,belt+.065,l*.33+j*.23,g);}
-  vehicleExteriorDetails(g,w,l,H,'car',kind);return g;
+  metroTrafficCabin573(g,w,l,H,'car',shape);vehicleExteriorDetails(g,w,l,H,'car',kind);return g;
  });
 }
 function busSignMaterial(line){if(!busSigns.has(line)){let cv=document.createElement('canvas');cv.width=384;cv.height=80;let c=cv.getContext('2d');c.fillStyle='#141b20';c.fillRect(0,0,384,80);c.fillStyle='#ffc34c';c.font='bold 43px Arial';c.fillText(line+(line===71?' GOLDEN CITY':' CITY LINK'),12,55,360);busSigns.set(line,new T.MeshBasicMaterial({map:new T.CanvasTexture(cv),toneMapped:false}));}return busSigns.get(line);}
-function heavyVehicle(i,kind){let bus=kind==='bus',van=kind==='van',luxBus=bus&&i>=9300&&i<9400,bodyProfile=Math.abs(i)%15,variant=bodyProfile%3,L=bus?[12.8,14.2,15.1,15.8,16.5,17.2,18.1,19,20.5,21.8,22.5,23.1,24.4,25,26][bodyProfile]:van?(8.8+bodyProfile*.19):(13+bodyProfile*.27),W=bus?(3.65+bodyProfile%5*.11):van?[3.6,3.8,3.85][variant]:[4,4.2,4.3][variant],H=bus?(4.05+bodyProfile%5*.17):van?[3.35,3.65,3.9][variant]:[4.05,4.35,4.6][variant],color=bus?(luxBus?[0xd4af37,0xc5a360,0xf4cd65][variant]:[0x236f9e,0x218b80,0x315a88][variant]):van?[0xeee9de,0xc4cbd4,0x8c9eac][variant]:[0x536d89,0xe1e4e6,0x9b3a32][variant];
+function heavyVehicle(i,kind){let bus=kind==='bus',van=kind==='van',luxBus=bus&&i>=9300&&i<9400,bodyProfile=bus?Math.abs(i)%5:kind==='truck'?Math.abs(i)%3:Math.abs(i)%15,variant=bodyProfile%3,L=bus?[12.8,14.2,15.1,15.8,16.5,17.2,18.1,19,20.5,21.8,22.5,23.1,24.4,25,26][bodyProfile]:van?(8.8+bodyProfile*.19):(13+bodyProfile*.27),W=bus?(3.65+bodyProfile%5*.11):van?[3.6,3.8,3.85][variant]:[4,4.2,4.3][variant],H=bus?(4.05+bodyProfile%5*.17):van?[3.35,3.65,3.9][variant]:[4.05,4.35,4.6][variant],color=bus?(luxBus?[0xd4af37,0xc5a360,0xf4cd65][variant]:[0x236f9e,0x218b80,0x315a88][variant]):van?[0xeee9de,0xc4cbd4,0x8c9eac][variant]:[0x536d89,0xe1e4e6,0x9b3a32][variant];
  return cloneTrafficModel('v366:'+kind+':'+bodyProfile+':'+luxBus,()=>{let g=new T.Group(),l=L/2,w=W/2;g.userData={kind,hitW:w,hitL:l,bodyColor:color,bodyHeight:H,bodyType:kind,line:bus?(luxBus?71:[12,24,36][variant]):null};
  box(W*.86,.55,L*.94,0x222931,0,.72,0,g);
  if(bus){formed(g,color,[[-l,w*.82,.83,1.7],[-l+.48,w,.66,1.88],[l-.45,w,.66,1.88],[l,w*.82,.83,1.7]],[[-l*.70,.86],[l*.45,.86],[l*.70,.86]]);formed(g,luxBus?color:0xe5ecef,[[-l,w*.80,1.76,H-.48],[-l+.22,w*.93,1.76,H-.22],[-l+.60,w,1.76,H],[l-.60,w,1.76,H],[l-.22,w*.93,1.76,H-.20],[l,w*.80,1.76,H-.39]]);
@@ -106,7 +122,7 @@ function heavyVehicle(i,kind){let bus=kind==='bus',van=kind==='van',luxBus=bus&&
  }else{let cab=4.6,z=-l+cab;formed(g,color,[[-l,w*.80,.90,H-.48],[-l+.22,w*.92,.84,H-.27],[-l+.48,w,.78,H-.13],[-l+1.25,w,.78,H],[z-.35,w,.78,H],[z,w*.92,.83,H-.12]],[[-l*.67,.83]]);let cargoStart=z+.32,cargoColor=[0xd6dde2,0xb5b9b1,0x71899c][variant];g.userData.cargoColor=cargoColor;box(W*.98,H-1.67,l-cargoStart,cargoColor,0,(H+1.67)/2,(cargoStart+l)/2,g);box(W,.13,l-cargoStart+.05,0x9faab1,0,H+.03,(cargoStart+l)/2,g);for(let side of [-1,1]){box(.13,.20,l-cargoStart,0x697883,side*w,1.66,(cargoStart+l)/2,g);for(let zz of [l*.39,l*.66])carArchTrim(g,side*(w+.03),zz,.83,0x384550);box(.14,.50,l-cargoStart,0x323d47,side*w*.83,1.15,(cargoStart+l)/2,g);}for(let side of [-1,1]){box(.065,1.20,1.85,0x354c5d,side*(w+.025),H-1.00,-l+1.64,g);box(.27,.18,.70,0x242f38,side*(w+.20),3.25,-l+.25,g);box(.22,.56,.35,0x29343c,side*(w+.45),3.24,-l+.20,g);box(.32,.18,1.20,0x727e87,side*(w-.13),.88,z-1.2,g);box(.35,.20,1.20,0x919ea7,side*(w-.13),1.12,z-1.2,g);box(.22,.55,2.0,0x9aa8b1,side*(w-.2),1.0,z+1.8,g);for(let zz=cargoStart+.8;zz<l-.4;zz+=1.35)box(.04,H-1.3,.065,0xb4bec6,side*w,2.60,zz,g);box(.07,.13,l-cargoStart,0x727f89,side*w,1.04,(cargoStart+l)/2,g);}
  box(W*.82,1.23,.08,0x30495b,0,H-1.1,-l-.06,g);box(W*.75,.95,.13,0x252e36,0,1.64,-l-.09,g);for(let k=0;k<5;k++)box(W*.68,.075,.14,0x8a9aa8,0,1.24+k*.19,-l-.14,g);box(W*.89,.19,.15,0x343e45,0,.92,-l-.12,g);box(.055,H-1.0,.08,0x8c99a3,0,(H+1)/2,l+.06,g);for(let side of [-1,1]){box(.095,H-1.35,.08,0x657580,side*w*.64,(H+1.35)/2,l+.08,g);for(let yy of [1.4,2.7,3.8])box(.38,.10,.12,0x8695a1,side*w*.65,yy,l+.09,g);}}
  for(let side of [-1,1]){for(let zz of (van?[-l*.64,l*.64]:bus?[-l*.70,l*.45,l*.70]:[-l*.67,l*.39,l*.66]))vehicleWheel(g,side*(w-.12),zz,bus?.86:.83,.66);}
- for(let side of [-1,1]){box(.085,.18,L*.68,0x566570,side*(w+.035),.86,.15,g);for(let zz of [-l*.55,0,l*.55])box(.09,.14,.38,0xe2ad54,side*(w+.045),1.05,zz,g);}vehicleLight(g,W,1.40,-l-.10,true);vehicleLight(g,W,1.47,l+.08,false);box(W*.75,.20,.16,0x303a43,0,.82,l+.08,g);box(.90,.25,.12,0xf4f4ef,0,1.13,l+.10,g);vehicleExteriorDetails(g,w,l,H,kind,variant);return g;});}
+ for(let side of [-1,1]){box(.085,.18,L*.68,0x566570,side*(w+.035),.86,.15,g);for(let zz of [-l*.55,0,l*.55])box(.09,.14,.38,0xe2ad54,side*(w+.045),1.05,zz,g);}vehicleLight(g,W,1.40,-l-.10,true);vehicleLight(g,W,1.47,l+.08,false);box(W*.75,.20,.16,0x303a43,0,.82,l+.08,g);box(.90,.25,.12,0xf4f4ef,0,1.13,l+.10,g);metroTrafficCabin573(g,w,l,H,kind);vehicleExteriorDetails(g,w,l,H,kind,variant);return g;});}
 // Replace the old parked-car placeholders without changing parking positions.
  for(let i=0;i<parkedCars.length;i++){let old=parkedCars[i],g=trafficCar(200+i*3,'car');g.position.copy(old.position);g.rotation.copy(old.rotation);scene.remove(old);parkedCars[i]=g;}
 function regularLane(e){return 0;}
