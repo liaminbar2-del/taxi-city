@@ -1,4 +1,4 @@
-// Fictional terrain materials for Alder Reach.
+// Fictional terrain materials for Miami.
 // The existing map, road graph, vehicle controls, accounts and gameplay stay in place.
 const fictionalSurfaceTexture551 = (() => {
   const canvas = document.createElement('canvas');
@@ -80,7 +80,7 @@ if(fictionalSeaMesh551?.material?.onBeforeCompile){
 }
 
 window.metroFictionalSurface551={
-  terrain:'Alder Reach: fictional mountain ridge, green valleys, forest belts and shoreline',
+  terrain:'Miami: fictional mountain ridge, green valleys, forest belts and shoreline',
   water:'shared fictional rivers, lakes and animated coastal water',
   roads:'existing connected road graph and grades fitted to the new terrain',
   buildings:'existing footprints and meshes retained; façade materials refined'
