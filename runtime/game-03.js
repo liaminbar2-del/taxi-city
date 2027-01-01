@@ -420,7 +420,7 @@ const miamiTreeIslandsV2=[
 ];
 function miamiRiverDistanceV2(x,z){let best=Infinity;for(const r of miamiWaterPathsV2){for(let i=1;i<r.points.length;i++){let [ax,az]=r.points[i-1],[bx,bz]=r.points[i],dx=bx-ax,dz=bz-az,den=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/den));best=Math.min(best,Math.hypot(x-ax-dx*t,z-az-dz*t)-r.width/2);}}return best;}
 metroNature435=metroNature435||{lakes:[],rivers:[],ranges:[],peaks:[],waterCells:new Map()};
-window.metroNature435={name:'Alder Reach',lakes:metroNature435.lakes.length,rivers:metroNature435.rivers.length,ranges:metroNature435.ranges.length,terrain:'fictional coastal highlands'};
+window.metroNature435={name:'Miami',lakes:metroNature435.lakes.length,rivers:metroNature435.rivers.length,ranges:metroNature435.ranges.length,terrain:'fictional coastal highlands'};
 const miamiTerrainGridWidth536=921,miamiTerrainGridHeight536=821,miamiTerrainHeightMin536=-6,miamiTerrainHeightMax536=28;
 let miamiTerrainData536=null;
 function miamiGridCoords536(x,z){let gx=Math.max(0,Math.min(920,(x+4600)/10)),gz=Math.max(0,Math.min(820,(z+4100)/10)),x0=Math.min(919,Math.floor(gx)),z0=Math.min(819,Math.floor(gz));return{x0,x1:x0+1,z0,z1:z0+1,u:gx-x0,v:gz-z0};}
