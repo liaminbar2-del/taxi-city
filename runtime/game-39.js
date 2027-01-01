@@ -47,9 +47,10 @@ function metroRepairRoadGraph608(){
  const before=metroRoadComponents608(metroRoadIncidence608()).length;
  let danglingFixed=0,componentLinks=0;
  for(let pass=0;pass<45;pass++){
-  const adj=metroRoadIncidence608();let best=null;
+  const adj=metroRoadIncidence608(),byRegion=new Map();let best=null;
+  for(const [other,otherArms] of adj){if(otherArms.length<2)continue;for(const owner of new Set(otherArms.map(e=>e.metroRegion434).filter(Boolean))){if(!byRegion.has(owner))byRegion.set(owner,[]);byRegion.get(owner).push(other);}}
   for(const [id,arms] of adj){if(arms.length!==1||!arms[0].miamiRebuilt555||miamiSampleGap536(nodes[id].x,nodes[id].z)<90)continue;
-   const owner=arms[0].metroRegion434;for(const [other,otherArms] of adj){if(other===id||otherArms.length<2||Math.hypot(nodes[id].x-nodes[other].x,nodes[id].z-nodes[other].z)>230)continue;if(owner&&otherArms.some(e=>e.metroRegion434&&e.metroRegion434!==owner))continue;const d=Math.hypot(nodes[id].x-nodes[other].x,nodes[id].z-nodes[other].z);if(d<38||!metroLandLink608(nodes[id],nodes[other],18)||!metroRoadJoinClear608(id,other))continue;if(!best||d<best.d)best={id,other,d,owner};}
+   const owner=arms[0].metroRegion434;for(const other of byRegion.get(owner)||[]){if(other===id)continue;const d=Math.hypot(nodes[id].x-nodes[other].x,nodes[id].z-nodes[other].z);if(d>230||d<38||!metroLandLink608(nodes[id],nodes[other],18)||!metroRoadJoinClear608(id,other))continue;if(!best||d<best.d)best={id,other,d,owner};}
   }
   if(!best||!metroAddLocalJoin608(best.id,best.other,best.owner))break;
   danglingFixed++;
@@ -96,10 +97,11 @@ function metroAddMiamiFreeways608(){
  window.metroMiamiFreewaysAdded608=report;return report;
 }
 
+let metroVehicleMaterials608=null;
 function metroRefreshVehicle608(g,kind='car',id=0){
  if(!g||!g.userData||g.userData.metroVehicleRefresh608)return g;
  const u=g.userData,bus=kind==='bus',truck=kind==='truck',van=kind==='van',carKind=kind==='car',w=u.hitW||1.65,l=u.hitL||3.4,h=u.bodyHeight||2.6,side=w*1.015;
- const seam=new T.MeshStandardMaterial({color:0x263139,roughness:.82}),bright=new T.MeshStandardMaterial({color:0xdce4e7,metalness:.58,roughness:.32}),rubber=new T.MeshStandardMaterial({color:0x30363b,roughness:.78});
+ const mats=metroVehicleMaterials608||(metroVehicleMaterials608={seam:new T.MeshStandardMaterial({color:0x263139,roughness:.82}),bright:new T.MeshStandardMaterial({color:0xdce4e7,metalness:.58,roughness:.32}),rubber:new T.MeshStandardMaterial({color:0x30363b,roughness:.78})}),seam=mats.seam,bright=mats.bright,rubber=mats.rubber;
  const put=(sx,sy,sz,color,x,y,z)=>box(sx,sy,sz,color,x,y,z,g);
  if(carKind){
   for(const s of [-1,1]){
