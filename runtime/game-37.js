@@ -1,12 +1,12 @@
 // Miami 553: refine the original world in place without changing roads, controls or missions.
 const fictionGroundScratch553=new T.Color();
-const fictionGroundMeadow553=new T.Color(0x71875c);
+const fictionGroundMeadow553=new T.Color(0xa3aa8e);
 const fictionGroundShore553=new T.Color(0xbcae88);
 const fictionGroundRock553=new T.Color(0x8b8e85);
 function fictionGroundColor553(x,z,h,original){
  const gap=waterGap(x,z);if(gap<0)return original;
  const forest=fictionalForestStrength543(x,z),ridge=fictionalRangeStrength543(x,z);
- const color=fictionGroundScratch553.setHex(0x89966f);
+ const color=fictionGroundScratch553.setHex(0xb5b09d);
  color.lerp(fictionGroundMeadow553,Math.min(.72,.18+forest*.44));
  color.lerp(fictionGroundRock553,smooth((h-55)/110)*(.24+ridge*.25));
  color.lerp(fictionGroundShore553,(1-smooth(gap/38))*.30);
