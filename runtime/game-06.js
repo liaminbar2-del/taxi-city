@@ -309,16 +309,16 @@ function paintParkingDriveways(){for(let p of parkingDriveways){
  urbanGroundPatches.push({x:(p.a.x+p.b.x)/2,z:(p.a.z+p.b.z)/2,w:Math.abs(p.a.x-p.b.x)+p.width,d:Math.abs(p.a.z-p.b.z)+p.width,color:0x42474d,kind:'parkingAccess',points});
 }flushRoads();}
 function metroHash(a,b=0){let n=Math.sin(a*12.9898+b*78.233)*43758.5453;return n-Math.floor(n);}
-function metroZone(x,z){if(miamiTerrainData536){if(x>2700)return 'coastal';if(x>650&&x<1900&&z>-1150&&z<2350)return 'downtown';if(x>1200&&waterGap(x,z)<240)return 'coastal';if(x< -2100&&waterGap(x,z)<600)return 'wetland';if(x< -1350)return 'suburban';if(z>1800&&x> -500)return 'industrial';if(x> -400&&x<850&&z< -900)return 'luxury';return 'suburban';}if(metroJungle420(x,z))return 'village';if(z>2300&&Math.abs(x-420)<1300)return 'downtown';if(x>2550&&x<3500&&z>-850&&z<100)return 'downtown';if(metroOuter420(x,z)&&waterGap(x,z)>38)return 'suburban';if(northwestVillageAreas.some(([vx,vz,level,r])=>Math.hypot(x-vx,z-vz)<r+35))return 'village';x/=1.23;z/=1.23;
- if(z< -680&&x< -480||z<-950&&x<1020)return 'mountain';
- if(z>390&&x< -430)return 'wetland';
- if(z< -400&&x> -250&&x<950)return 'industrial';
- if(x>1200&&z<1100)return 'coastal';
- if(z>1300)return 'island';
- if(x>260&&x<1000&&z> -330&&z<750)return 'downtown';
- if(x>=-200&&x<=260&&z>-360&&z<950)return 'suburban';
- if(x<-850&&z<370)return 'suburban';
- if(x> -700&&x< -220&&z<400)return 'luxury';
+function metroZone(x,z){
+ const forest=fictionalForestStrength543(x,z),range=fictionalRangeStrength543(x,z);
+ if(Math.hypot(x-325,z-510)<610||Math.hypot(x-420,z-2630)<520)return 'downtown';
+ if(Math.hypot(x-2860,z-730)<470)return 'coastal';
+ if(Math.hypot(x-2660,z+390)<420)return 'industrial';
+ if(range>.38)return 'mountain';
+ if(forest>.48)return 'wetland';
+ if(Math.hypot(x+2860,z-740)<370||Math.hypot(x-1870,z-2020)<320||Math.hypot(x+1850,z-1980)<320)return 'village';
+ if(x>1800&&z>1500)return 'coastal';
+ if(x<-1600&&z>-700&&z<1400)return 'luxury';
  return 'suburban';
 }
 function metroParcel(x,z,serial,frontage=true,forcedRural=false,regionalZone=null){

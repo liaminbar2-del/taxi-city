@@ -119,11 +119,31 @@ function metroNatureWater435(x,z){
 function metroNatureHill435(x,z){if(!metroNature435)return 0;let h=0;for(let q of metroNature435.peaks){if(Math.abs(x-q.x)>q.bound||Math.abs(z-q.z)>q.bound)continue;let dx=x-q.x,dz=z-q.z,u=(dx*q.cs+dz*q.sn)/q.rx,v=(-dx*q.sn+dz*q.cs)/q.rz,r=Math.hypot(u,v),a=Math.atan2(v,u),shape=1+.13*Math.cos(a*3+q.seed)+.07*Math.sin(a*5);if(r>2.2)continue;let fall=Math.exp(-Math.pow(r/shape,1.72))*smooth((2.2-r)/.65),ridge=1+.08*Math.sin(x*.024+z*.019)+.045*Math.sin(x*.048-z*.031);h=Math.max(h,q.h*fall*ridge);}return h;}
 var metroShoreGrid433=null,metroIslandMask465=null;
 function waterGap(x,z){if(metroShoreGrid433){let i=(x+4600)/10,j=(z+4100)/10;if(Number.isInteger(i)&&Number.isInteger(j)&&i>=0&&i<=920&&j>=0&&j<=820){let k=j*921+i,v=metroShoreGrid433[k];if(!Number.isNaN(v))return v;v=metroCleanWaterGap465(x,z);metroShoreGrid433[k]=v;return v;}}return metroCleanWaterGap465(x,z);}
-function metroRawWaterGap433(x,z){let wx=x,wz=z,extension=metroOuterGap420(x,z);x/=1.23;z/=1.23;let v=Math.max(polyGap(x,z,mainland),polyGap(x,z,beach));/* Small offshore islets removed; keep the mainland and inhabited beach peninsula. */let noise=2.8*Math.sin(x*.021+z*.019)+1.6*Math.cos(z*.047)+.7*Math.sin(x*.083-z*.062);let land=Math.max(extension,1.23*(v+noise));for(let [a,b,rx,rz] of inlandLakes){let d=(Math.hypot((x-a)/rx,(z-b)/rz)-1)*Math.min(rx,rz)*1.23;land=Math.min(land,d+noise*.65);}return Math.min(land,metroRiverGap427(wx,wz),metroBoundary427(wx,wz),metroNatureWater435(wx,wz));}
-
- // Remove disconnected, unused land components from the actual terrain, not just the map.
- // A 20 m topology grid is built after final roads and natural waterways are generated.
- function metroCleanWaterGap465(x,z){
+const fictionalMainland543=[[-4580,-2670],[-4300,-3440],[-3380,-3950],[-2130,-4080],[-1120,-3820],[-180,-4020],[980,-4100],[2170,-3650],[3210,-3040],[3890,-2170],[4160,-1110],[4080,-260],[4270,720],[4090,1660],[3720,2640],[2870,3310],[1820,3790],[760,4040],[-430,3890],[-1540,4030],[-2700,3660],[-3690,3070],[-4300,2140],[-4510,1050],[-4390,-180]];
+const fictionalLagoon543=[[3790,-520],[3970,-430],[4100,-170],[4110,160],[3970,430],[3780,520],[3660,270],[3690,10]];
+function fictionalEllipse543(cx,cz,rx,rz,seed){return Array.from({length:44},(_,i)=>{let a=i*Math.PI*2/44,w=1+.052*Math.sin(a*3+seed)+.027*Math.cos(a*5-seed);return[cx+Math.cos(a)*rx*w,cz+Math.sin(a)*rz*w];});}
+const fictionalLakes543=[fictionalEllipse543(-3650,1010,190,122,.8),fictionalEllipse543(3370,-2720,225,145,1.7),fictionalEllipse543(520,3500,245,158,2.4)];
+const fictionalRivers543=[
+ {name:'Westmere Run',width:42,points:[[-4230,-2200],[-4020,-1660],[-4140,-1110],[-3960,-540],[-4070,10],[-3900,640],[-4040,1220],[-3790,1830],[-3500,2380]]},
+ {name:'Northglass River',width:48,points:[[3400,-2860],[3300,-2290],[3450,-1680],[3270,-1050],[3400,-420],[3240,250],[3370,890],[3180,1520],[3200,2130],[2950,2780]]},
+ {name:'Alder River',width:64,points:[[1120,-500],[1160,-200],[1170,100],[1190,450],[1210,700],[1245,950],[1260,1200],[1460,1500],[1730,1770],[2050,2050],[2400,2300],[2700,2600],[2950,2780]]}
+];
+const fictionalRidge543=[[-3650,-3190],[-3200,-2760],[-2780,-2250],[-2370,-1880],[-1930,-1510],[-1480,-1260],[-990,-1080]];
+function fictionalSegmentDistance543(x,z,a,b){let dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));return Math.hypot(x-a[0]-t*dx,z-a[1]-t*dz);}
+function fictionalRiverGap543(x,z){let best=Infinity;for(const river of fictionalRivers543)for(let i=1;i<river.points.length;i++){let d=fictionalSegmentDistance543(x,z,river.points[i-1],river.points[i]),w=river.width*(.88+.12*Math.sin(i*1.7+x*.001));best=Math.min(best,d-w*.5);}return best;}
+function fictionalRangeStrength543(x,z){let d=Infinity;for(let i=1;i<fictionalRidge543.length;i++)d=Math.min(d,fictionalSegmentDistance543(x,z,fictionalRidge543[i-1],fictionalRidge543[i]));return Math.exp(-Math.pow(d/760,2));}
+function fictionalForestStrength543(x,z){let a=Math.exp(-(((x+3330)/970)**2+((z-1280)/1060)**2)),b=Math.exp(-(((x+2910)/1030)**2+((z+2850)/760)**2)),c=.74*Math.exp(-(((x-3360)/830)**2+((z-2680)/680)**2));return Math.max(a,b,c);}
+function fictionalForest543(x,z){return fictionalForestStrength543(x,z)>.43;}
+function fictionalTerrainHeight543(x,z){let ridge=fictionalRangeStrength543(x,z),fold=.5+.5*Math.sin(x*.006+z*.004+Math.sin(z*.002)),h=4.5+3.2*Math.sin(x*.0031+z*.0018)+2.3*Math.cos(z*.0042-x*.0021);h+=ridge*(118+82*fold);h+=64*Math.exp(-(((x+3050)/520)**2+((z+2540)/460)**2));h+=53*Math.exp(-(((x+2020)/560)**2+((z+1550)/510)**2));h+=34*Math.exp(-(((x+1150)/630)**2+((z+1120)/720)**2));h+=24*Math.exp(-(((x-2110)/850)**2+((z-2380)/700)**2));h-=fictionalForestStrength543(x,z)*1.7;if(typeof metroNatureHill435==='function')h+=metroNatureHill435(x,z);return Math.max(2.4,h);}
+function fictionalWaterGap543(x,z){let land=Math.min(polyGap(x,z,fictionalMainland543),-polyGap(x,z,fictionalLagoon543));for(const lake of fictionalLakes543)land=Math.min(land,-polyGap(x,z,lake));land=Math.min(land,fictionalRiverGap543(x,z));if(typeof metroNatureWater435==='function')land=Math.min(land,metroNatureWater435(x,z));return land;}
+function fictionalTerrain543(x,z){let gap=waterGap(x,z);if(gap<=0)return -15+Math.max(0,1+gap/42)*3;let h=fictionalTerrainHeight543(x,z);return T.MathUtils.lerp(-1.8,h,smooth(gap/30));}
+function fictionalTerrainTint543(x,z,h){let gap=waterGap(x,z);if(gap<=0)return new T.Color(0x566c6d);let color=new T.Color(0x87956d),forest=fictionalForestStrength543(x,z),ridge=fictionalRangeStrength543(x,z);color.lerp(new T.Color(0x526f4f),Math.min(.67,forest*.60));color.lerp(new T.Color(0x8b8d83),smooth((h-62)/95)*(.34+ridge*.28));color.lerp(new T.Color(0xb8bdb0),smooth((h-175)/70)*.50);color.lerp(new T.Color(0xc7b996),(1-smooth(gap/42))*.24);let grain=.97+.025*Math.sin(x*.012+z*.008)+.018*Math.cos(z*.019-x*.013);return color.multiplyScalar(grain);}
+metroBoundary427=(x,z)=>fictionalWaterGap543(x,z);
+metroRiverGap427=(x,z)=>Math.min(fictionalRiverGap543(x,z),typeof metroNatureWater435==='function'?metroNatureWater435(x,z):Infinity);
+metroRawWaterGap433=(x,z)=>fictionalWaterGap543(x,z);
+metroTerrainTint432=(x,z,h)=>fictionalTerrainTint543(x,z,h);
+function metroRawWaterGap433(x,z){return fictionalWaterGap543(x,z);}
+function metroCleanWaterGap465(x,z){
   let raw=metroRawWaterGap433(x,z),mask=metroIslandMask465;if(raw<=0||!mask)return raw;
   let gx=(x+4600)/20,gz=(z+4100)/20,ix=Math.round(gx),iz=Math.round(gz),best=Infinity,kind=0;
   if(ix<0||ix>460||iz<0||iz>410)return raw;
@@ -162,16 +182,7 @@ const northwestVillageAreas=[[-1630,-810,60,155],[-1390,-1300,108,155],[-1060,-1
 // Northern ridge: several distinct peaks, with a lower valley separating them.
 const northernRangePeaks=[[-1740,-1500,95,155,190],[-1440,-1750,100,170,130],[-1020,-1710,125,155,125],[-680,-1765,142,128,116],[-490,-1520,124,130,110],[-105,-1838,155,151,88],[90,-1680,175,160,105],[365,-1615,188,145,110],[535,-1510,147,135,105],[750,-1705,156,125,112],[1020,-1510,139,110,140],[1070,-1260,107,100,120]];
 function northRangeRise(x,z){if(z>-1050||x<-2200||x>1350)return 0;let v=0;for(let [px,pz,h,rx,rz] of northernRangePeaks){let dx=(x-px)/rx,dz=(z-pz)/rz,az=Math.atan2(dz,dx),radius=Math.hypot(dx,dz),ridge=1+.15*Math.cos(az*3+px*.01)+.09*Math.cos(az*5+pz*.01);v+=h*1.19*Math.exp(-Math.pow(radius/ridge,1.67));}let gate=Math.min(1,Math.hypot(x+344,z+1775)/115,Math.hypot(x-148,z+1750)/115);return v*smooth(gate)*smooth((-z-1050)/130)*(1+.075*Math.sin(x*.041+z*.026)+.045*Math.cos(z*.069-x*.033));}
-function coastalTerrain(x,z){
- let g=waterGap(x,z),worldX=x,worldZ=z;if(g<=0)return -15+Math.max(0,1+g/40)*3;let outerMix=smooth((Math.max(Math.abs(x)-2600,Math.abs(z)-2100)+180)/360),outerH=Math.max(metroJungle420(x,z)?metroJungleHeight423(x,z):4.1+1.8*Math.sin(x*.009/1.23)*Math.cos(z*.006/1.23),165*Math.pow(metroEastRidge426(x,z),.85));outerH+=metroNatureHill435(worldX,worldZ);if(outerMix>=1)return T.MathUtils.lerp(-12,outerH,smooth(g/29));x/=1.23;z/=1.23;let h=4.1+1.8*Math.sin(x*.009)*Math.cos(z*.006);
- let mountain=132*Math.exp(-((x+1230)**2/175000+(z+1210)**2/139000))+73*Math.exp(-((x+1510)**2/95000+(z+820)**2/135000))+46*Math.exp(-((x+900)**2/110000+(z+1380)**2/68000));
- let ridges=smooth((-z-580)/540)*smooth((-x-340)/540)*(13*Math.sin(x*.013+z*.014)**2+9*Math.cos(z*.032-x*.019)**2+4*Math.sin(x*.055+z*.041)**2);
- let wetland=smooth((z-350)/180)*smooth((-x-350)/270);h=h*(1-.74*wetland)+mountain+ridges;h+=wetland*.8*Math.sin(x*.04)*Math.cos(z*.031);h+=northRangeRise(worldX,worldZ);let alpine=smooth((h-45)/75),fold=.5+.5*Math.sin(x*.017+z*.028+1.35*Math.sin(z*.009));h+=alpine*(7.5*Math.pow(fold,2)-3.4+3.1*Math.sin(x*.052+z*.037)*Math.cos(z*.041-x*.018)+1.25*Math.sin(x*.12-z*.081));h+=smooth((g-20)/45)*(1-alpine)*(.65*Math.sin(x*.033+z*.025)*Math.cos(z*.027-x*.019)+.24*Math.sin(x*.083-z*.067));
- if(x>1200||z>1350)h=2.15+1.15*Math.sin(z*.016+x*.008)+.36*Math.cos(x*.06-z*.05);
- if(Math.hypot(worldX+90,worldZ-122)<95)h*=smooth((Math.hypot(worldX+90,worldZ-122)-42)/53);
- for(let [vx,vz,level,r] of northwestVillageAreas){let d=Math.hypot(worldX-vx,worldZ-vz);h=T.MathUtils.lerp(h,level,1-smooth((d-r)/145));}
- if(metroJungle420(worldX,worldZ))h=Math.max(h,metroJungleHeight423(worldX,worldZ)+metroNatureHill435(worldX,worldZ));h=Math.max(h,165*Math.pow(metroEastRidge426(worldX,worldZ),.85));return T.MathUtils.lerp(-12,T.MathUtils.lerp(h,outerH,outerMix),smooth(g/29));
-}
+function coastalTerrain(x,z){return fictionalTerrain543(x,z);}
 const naturalGround=(x,z)=>coastalWorldActive?coastalTerrain(x,z):baseGround(x,z)+mountain(x,z)+volcanicHeight(x,z);
 const skiResort={x:-1650,z:450,w:164,d:98};
 const skiTrails=[

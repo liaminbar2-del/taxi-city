@@ -1,55 +1,27 @@
 function miamiSampleHeight536(x,z){if(!miamiTerrainData536)return NaN;let d=miamiTerrainData536,q=miamiGridCoords536(x,z),items=[[q.z0*921+q.x0,(1-q.u)*(1-q.v)],[q.z0*921+q.x1,q.u*(1-q.v)],[q.z1*921+q.x0,(1-q.u)*q.v],[q.z1*921+q.x1,q.u*q.v]],sum=0,total=0;for(const[k,w]of items)if(w>0&&d.gap[k]>=0){sum+=d.height[k]*w;total+=w;}if(total>.001)return sum/total;let best=-1,dist=Infinity;for(let j=Math.max(0,q.z0-2);j<=Math.min(820,q.z1+2);j++)for(let i=Math.max(0,q.x0-2);i<=Math.min(920,q.x1+2);i++){let k=j*921+i;if(d.gap[k]>=0){let r=(i-q.x0-q.u)**2+(j-q.z0-q.v)**2;if(r<dist){dist=r;best=k;}}}return best>=0?d.height[best]:NaN;}
 async function miamiLoadTerrain536(){if(miamiTerrainData536)return true;try{const terrainParts=await Promise.all(Array.from({length:22},(_,part)=>fetch(new URL('runtime/miami-dem-2021.part-'+String(part).padStart(2,'0')+'.bin?v=546',document.baseURI),{cache:'force-cache'}).then(response=>{if(!response.ok)throw new Error('DEM tile unavailable: '+response.status);return response.arrayBuffer();})));const bitmap=await createImageBitmap(new Blob(terrainParts,{type:'image/png'}));if(bitmap.width!==921||bitmap.height!==821)throw new Error('Unexpected DEM grid dimensions');const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;const context=canvas.getContext('2d',{willReadFrequently:true});context.drawImage(bitmap,0,0);bitmap.close?.();const pixels=context.getImageData(0,0,canvas.width,canvas.height).data,height=new Float32Array(921*821),gap=new Float32Array(921*821);for(let i=0;i<height.length;i++){const k=i*4,value=pixels[k]*256+pixels[k+1],edge=pixels[k+2],distance=edge&127;height[i]=miamiTerrainHeightMin536+value/65535*(miamiTerrainHeightMax536-miamiTerrainHeightMin536);gap[i]=edge&128?distance:-Math.max(.1,distance);}miamiTerrainData536={height,gap};window.metroMiamiTerrain536={source:'Miami-Dade County and GPI Geospatial, 2021 5-ft hydro-enforced DEM',grid:[921,821],sampleSpacingGameMeters:10,extent:{west:-80.2866666667,east:-80.1266666667,south:25.705,north:25.835},heightMeters:[miamiTerrainHeightMin536,miamiTerrainHeightMax536]};console.info('Loaded measured Miami terrain',window.metroMiamiTerrain536);return true;}catch(error){console.warn('Measured Miami terrain could not be loaded; using fallback terrain',error);window.metroMiamiTerrain536={source:'fallback',error:String(error)};return false;}}
-metroJungle420=()=>false;
-metroEastRidge426=()=>0;
-metroBoundary427=(x,z)=>Math.min(4600-Math.abs(x),4100-Math.abs(z));
-metroRiverGap427=(x,z)=>miamiTerrainData536?miamiSampleGap536(x,z):miamiRiverDistanceV2(x,z);
-metroRawWaterGap433=function(x,z){
- if(miamiTerrainData536)return miamiSampleGap536(x,z);
- const mainland=polyGap(x,z,miamiMainlandV2),bay=-polyGap(x,z,miamiBiscayneBayV2);
- let land=Math.min(mainland,bay,-polyGap(x,z,miamiFloridaBayV2));
- for(const island of miamiIslandsV2)land=Math.max(land,polyGap(x,z,island));
- const bankNoise=3.2*Math.sin(x*.019+z*.013)+2.1*Math.sin(x*.041-z*.027)+1.2*Math.cos(z*.063+x*.052);
- return Math.min(land+bankNoise,miamiRiverDistanceV2(x,z),metroBoundary427(x,z));
-};
-metroCleanIslands465=async function(){
- metroIslandMask465=null;
- metroShoreGrid433?.fill(NaN);
- window.metroIslandAudit465={mode:'Miami V2',retainedIslands:miamiIslandsV2.length,gridMeters:20};
-};
-function miamiLandHeightV2(x,z){
- const measured=miamiSampleHeight536(x,z);if(Number.isFinite(measured))return measured;
- const ridgeLine=890+90*Math.sin(z*.00085)+36*Math.sin(z*.0024);
- const westLowland=.65+1.1*smooth((x+4400)/5700);
- const sandyFlatlands=1.35*smooth((z-350)/2300)*Math.exp(-(((x-70)/1850)**2));
- const bigCypress=2.0*(1-smooth((x+2800)/1300))*smooth((z-650)/1100);
- const limestoneRidge=5.3*Math.exp(-(((x-ridgeLine)/420)**2))*smooth((z+3300)/800)*smooth((4100-z)/900);
- const ridgeShoulder=1.4*Math.exp(-(((x-ridgeLine)/980)**2));
- const coastMarsh=1.2*smooth((x-940)/240)*(1-smooth((x-1520)/420));
- let hammock=0;for(const [cx,cz,rx,rz,h] of miamiTreeIslandsV2)hammock=Math.max(hammock,h*Math.exp(-((((x-cx)/rx)**2+((z-cz)/rz)**2)*1.15)));
- const gentleTexture=.16*Math.sin(x*.012+z*.008)+.11*Math.cos(z*.020-x*.014)+.08*Math.sin((x-z)*.037);
- return Math.max(.15,Math.min(10.8,westLowland+sandyFlatlands+bigCypress+limestoneRidge+ridgeShoulder-coastMarsh+hammock+gentleTexture));
-}
-coastalTerrain=function(x,z){
- const gap=waterGap(x,z);
- if(gap<=0)return -15+Math.max(0,1+gap/40)*3;
- const h=miamiLandHeightV2(x,z);
- if(miamiTerrainData536&&Number.isFinite(h))return T.MathUtils.lerp(-1.9,h,smooth(gap/10));
- return T.MathUtils.lerp(-1.9,h,smooth(gap/22));
-};
-terrainMeshHeight=(x,z)=>coastalTerrain(x,z);
-metroTerrainTint432=function(x,z,h){
- const gap=waterGap(x,z),elevation=miamiSampleHeight536(x,z),ground=Number.isFinite(elevation)?elevation:h;let color;
- if(x>1700&&gap<52&&ground<2.6)color=new T.Color(0xd7c99d); // Atlantic-facing Miami Beach sand
- else if(gap<42&&ground<2.6)color=new T.Color(0x718a73); // bay and wetland shore
- else if(ground<.7)color=new T.Color(0x536d50); // low wet ground
- else if(ground<2.3)color=new T.Color(0x72885b);
- else if(ground<5.5)color=new T.Color(0x879565); // subtle limestone ridge and higher ground
- else color=new T.Color(0xa29b73);
- const mottle=.98+.018*Math.sin(x*.031+z*.017)+.014*Math.cos(z*.047-x*.029),elevationShade=1+Math.max(-.05,Math.min(.065,(ground-1)*.006));
- return color.multiplyScalar(mottle*elevationShade);
-};
-function miamiBuildRiverSurfaces535(){
+miamiLoadTerrain536=async()=>false;
+miamiSampleHeight536=(x,z)=>fictionalTerrainHeight543(x,z);
+miamiSampleGap536=(x,z)=>fictionalWaterGap543(x,z);
+metroJungle420=(x,z)=>fictionalForest543(x,z);
+metroJungleGap422=(x,z)=>fictionalForestStrength543(x,z)*1000;
+metroEastRidge426=(x,z)=>fictionalRangeStrength543(x,z);
+metroBoundary427=(x,z)=>fictionalWaterGap543(x,z);
+metroRiverGap427=(x,z)=>Math.min(fictionalRiverGap543(x,z),typeof metroNatureWater435==='function'?metroNatureWater435(x,z):Infinity);
+metroRawWaterGap433=(x,z)=>fictionalWaterGap543(x,z);
+metroCleanIslands465=async function(){metroIslandMask465=null;metroShoreGrid433?.fill(NaN);window.metroIslandAudit465={mode:'Alder Reach',generatedWaterways:fictionalRivers543.length,gridMeters:20};};
+coastalTerrain=(x,z)=>fictionalTerrain543(x,z);
+terrainMeshHeight=(x,z)=>fictionalTerrain543(x,z);
+metroTerrainTint432=(x,z,h)=>fictionalTerrainTint543(x,z,h);
+miamiBuildRiverSurfaces535=()=>{};
+
+// Refit the existing connected road graph against the fictional terrain. Node and edge IDs stay stable for saves and navigation.
+const fictionalUsedRoadNodes543=new Set(edges.flatMap(e=>[e.a,e.b]));
+for(const id of fictionalUsedRoadNodes543){const p=nodes[id];p.y=fictionalTerrainHeight543(p.x,p.z);}
+for(const e of edges){const dx=e.q.x-e.p.x,dz=e.q.z-e.p.z,len=Math.hypot(dx,dz),steps=Math.max(2,Math.ceil(len/18));let crossesWater=false;for(let i=0;i<=steps;i++){const t=i/steps;if(fictionalWaterGap543(e.p.x+dx*t,e.p.z+dz*t)<-1){crossesWater=true;break;}}e.bridge=crossesWater;e.riverBridge=crossesWater;e.len=e.p.distanceTo(e.q);delete e.level327;delete e.verticalGrade;}
+try{prepareHighwayGrades();metroLocalVertical431();}catch(error){console.warn('Alder Reach road grades kept from the shared road graph',error);}
+window.metroFictionalRoadFoundation543={nodes:fictionalUsedRoadNodes543.size,edges:edges.length,bridges:edges.filter(e=>e.bridge).length,roadsAndNavigationShareGraph:true,terrain:'Alder Reach'};
+function miamiBuildRiverSurfaces535(){function miamiBuildRiverSurfaces535(){
  if(miamiBuildRiverSurfaces535.done)return;
  miamiBuildRiverSurfaces535.done=true;
  if(miamiTerrainData536)return; // measured ground data supplies the real drainage and shorelines
@@ -123,8 +95,6 @@ function miamiTerrainOnlyRender535(now){
 
 // Fit the complete street network to the measured Miami ground before meshes, buildings and street furniture are placed.
 async function miamiGroundRoads549(){
- await miamiLoadTerrain536();
- if(!miamiTerrainData536)return;
 
 
 // Build connected, water-safe Miami infill streets from measured dry land.
@@ -176,16 +146,16 @@ function metroMiamiNeighborhoods555(){
   const districtIds=grid.flat().filter(id=>id>=0);if(!districtIds.length)continue;
   const hub=districtIds.reduce((best,id)=>Math.hypot(nodes[id].x-site.x,nodes[id].z-site.z)<Math.hypot(nodes[best].x-site.x,nodes[best].z-site.z)?id:best,districtIds[0]);
   const anchors=centers.length?[...connected,...centers.map(p=>p.hub)]:connected;
-  let districtConnected=false;try{districtConnected=connectToDistrict(hub,key,anchors);}catch(error){edges.length=edgeStart;console.warn('Miami district connector skipped',key,error);}if(!districtConnected){edges.length=edgeStart;continue;}
+  let districtConnected=false;try{districtConnected=connectToDistrict(hub,key,anchors);}catch(error){edges.length=edgeStart;console.warn('Alder Reach district connector skipped',key,error);}if(!districtConnected){edges.length=edgeStart;continue;}
   for(let row=0;row<5;row++)for(let col=0;col<4;col++){const from=grid[row][col],to=grid[row][col+1];if(from<0||to<0||metroHash(row*7+col,Math.round(site.x)+956)<.06)continue;addRoad(from,to,key,row===2?'boulevard':'residential');}
   for(let col=0;col<5;col++)for(let row=0;row<4;row++){const from=grid[row][col],to=grid[row+1][col];if(from<0||to<0||metroHash(col*9+row,Math.round(site.z)+956)<.06)continue;addRoad(from,to,key,col===2?'boulevard':'residential');}
   for(const option of districtIds.map(id=>({id,d:Math.hypot(nodes[id].x-site.x,nodes[id].z-site.z)})).sort((a,b)=>a.d-b.d).slice(0,2))addRoad(hub,option.id,key,'local');
   if(edges.length-edgeStart<8){edges.length=edgeStart;continue;}
-  const regionRoads=edges.slice(edgeStart),record={key,name:'Miami District '+String(centers.length+1).padStart(2,'0'),cx:site.x,cz:site.z,r:radius+28,kind:'city',ids:districtIds,roads:regionRoads,expandedCoverage:true};
+  const regionRoads=edges.slice(edgeStart),record={key,name:'Alder Reach District '+String(centers.length+1).padStart(2,'0'),cx:site.x,cz:site.z,r:radius+28,kind:'city',ids:districtIds,roads:regionRoads,expandedCoverage:true};
   regions.push(record);centers.push({x:site.x,z:site.z,hub});const reachable=new Set([hub]);for(let pass=0;pass<districtIds.length;pass++){let changed=false;for(const e of regionRoads){if(reachable.has(e.a)&&!reachable.has(e.b)){reachable.add(e.b);changed=true;}else if(reachable.has(e.b)&&!reachable.has(e.a)){reachable.add(e.a);changed=true;}}if(!changed)break;}for(const id of reachable)if(!connected.includes(id)){connected.push(id);indexNode(id);}window.metroUrbanGrids424=(window.metroUrbanGrids424||[]).concat(record);regionalDistricts.push([key,record.name,site.x,site.z,record.r]);
  }
- const result={districts:regions.length,roads:regions.reduce((n,r)=>n+r.roads.length,0),centers:regions.map(r=>({name:r.name,x:Math.round(r.cx),z:Math.round(r.cz)})),source:'Miami-Dade dry-land infill grid',layout:'connected irregular neighborhood blocks; zero water intersections'};
- window.metroMiamiNeighborhoods555=result;console.info('Miami neighborhood rebuild',JSON.stringify(result));return result;
+ const result={districts:regions.length,roads:regions.reduce((n,r)=>n+r.roads.length,0),centers:regions.map(r=>({name:r.name,x:Math.round(r.cx),z:Math.round(r.cz)})),source:'Alder Reach synthetic land profile',layout:'connected irregular neighborhood blocks; zero water intersections'};
+ window.metroMiamiNeighborhoods555=result;console.info('Alder Reach neighborhood rebuild',JSON.stringify(result));return result;
 }
 metroMiamiNeighborhoods555();
  const used=new Set(edges.flatMap(e=>[e.a,e.b]));
@@ -215,7 +185,7 @@ metroMiamiNeighborhoods555();
 }
 await miamiGroundRoads549();
 // Cache only generated terrain data, keyed to the exact road and nature configuration.
-const metroTerrainCacheKey441=(()=>{let h=2166136261;let raw=JSON.stringify({revision:549,coast:coastalWorldActive,nodes:nodes.map(p=>[p.x,p.y,p.z]),edges:edges.map(e=>[e.a,e.b,e.w,!!e.bridge,!!e.high,!!e.ramp,!!e.skiTunnel,!!e.cloudRoad,e.widthProfiles,e.verticalGrade,e.level327,e.auxiliary,e.busBay?.t,e.taxiBay?.f,e.parkingBay?.t]),nature:metroNature435&&[metroNature435.lakes,metroNature435.peaks,metroNature435.rivers.map(r=>r.segments)],circles:[...terminalRoundabouts.values()].map(q=>[q.id,q.radius,q.outer])});for(let i=0;i<raw.length;i++){h^=raw.charCodeAt(i);h=Math.imul(h,16777619);}return 'terrain441:'+raw.length+':'+(h>>>0);})();
+const metroTerrainCacheKey441=(()=>{let h=2166136261;let raw=JSON.stringify({revision:600,profile:'alder-reach-v1',coast:coastalWorldActive,nodes:nodes.map(p=>[p.x,p.y,p.z]),edges:edges.map(e=>[e.a,e.b,e.w,!!e.bridge,!!e.high,!!e.ramp,!!e.skiTunnel,!!e.cloudRoad,e.widthProfiles,e.verticalGrade,e.level327,e.auxiliary,e.busBay?.t,e.taxiBay?.f,e.parkingBay?.t]),nature:metroNature435&&[metroNature435.lakes,metroNature435.peaks,metroNature435.rivers.map(r=>r.segments)],circles:[...terminalRoundabouts.values()].map(q=>[q.id,q.radius,q.outer])});for(let i=0;i<raw.length;i++){h^=raw.charCodeAt(i);h=Math.imul(h,16777619);}return 'terrain441:'+raw.length+':'+(h>>>0);})();
 let metroTerrainDB441=null,metroTerrainCacheHit441=false;
 function metroTerrainRead441(){return new Promise(resolve=>{let settled=false,timer=setTimeout(()=>finish(false),350);function finish(hit){if(settled)return;settled=true;clearTimeout(timer);resolve(hit);}try{if(!window.indexedDB)return finish(false);let req=indexedDB.open('metro-world-cache',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('terrain'))req.result.createObjectStore('terrain');};req.onerror=()=>finish(false);req.onsuccess=()=>{metroTerrainDB441=req.result;if(settled)return;try{let get=metroTerrainDB441.transaction('terrain').objectStore('terrain').get(metroTerrainCacheKey441);get.onerror=()=>finish(false);get.onsuccess=()=>{if(settled)return;let v=get.result;if(v?.height?.length===metroHeightGrid433.length&&v?.shore?.length===metroShoreGrid433.length&&(!coastalWorldActive||v?.islandMask?.length===461*411)){metroHeightGrid433.set(v.height);metroShoreGrid433.set(v.shore);if(v.islandMask)metroIslandMask465=v.islandMask;metroTerrainCacheHit441=true;finish(true);}else finish(false);};}catch{finish(false);}};}catch{finish(false);}});}
 function metroTerrainWrite441(){if(!metroTerrainDB441||metroTerrainCacheHit441)return;try{let tx=metroTerrainDB441.transaction('terrain','readwrite'),store=tx.objectStore('terrain');store.clear();store.put({height:metroHeightGrid433,shore:metroShoreGrid433,islandMask:metroIslandMask465},metroTerrainCacheKey441);tx.onerror=()=>{};}catch{}}

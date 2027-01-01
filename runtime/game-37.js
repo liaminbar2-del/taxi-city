@@ -1,41 +1,37 @@
 // Miami 553: refine the original world in place without changing roads, controls or missions.
-const miamiGroundScratch553=new T.Color();
-const miamiGroundLawn553=new T.Color(0x89846d);
-const miamiGroundSand553=new T.Color(0xdcc9a7);
-const miamiGroundLimestone553=new T.Color(0xbfb5a2);
-function miamiGroundColor553(x,z,h,original){
+const fictionGroundScratch553=new T.Color();
+const fictionGroundMeadow553=new T.Color(0x71875c);
+const fictionGroundShore553=new T.Color(0xbcae88);
+const fictionGroundRock553=new T.Color(0x8b8e85);
+function fictionGroundColor553(x,z,h,original){
  const gap=waterGap(x,z);if(gap<0)return original;
- const atlanticReach=smooth((x-930)/360),isBeach=atlanticReach*(1-smooth(gap/92))*smooth((5.6-h)/5.6),shore=1-smooth(gap/62);
- const color=miamiGroundScratch553.setHex(0xb5aa96);
- const wide=.5+.5*Math.sin(x*.0026+z*.0021+Math.sin(z*.0014))*Math.cos(z*.0023-x*.0015);
- const blocks=.5+.5*Math.sin(x*.012+z*.009)*Math.cos(z*.011-x*.007);
- const lowland=smooth((-x-980)/1050)*smooth((5.8-h)/10),vegetation=.045+lowland*.105+blocks*.035+(wide-.5)*.025;
- color.lerp(miamiGroundLawn553,vegetation);
- color.lerp(miamiGroundLimestone553,smooth((h-2.5)/15)*.055);
- color.lerp(miamiGroundSand553,Math.max(isBeach*.94,shore*.12));
- color.multiplyScalar(.955+wide*.055+blocks*.022);
- return color.lerp(original,.035);
+ const forest=fictionalForestStrength543(x,z),ridge=fictionalRangeStrength543(x,z);
+ const color=fictionGroundScratch553.setHex(0x89966f);
+ color.lerp(fictionGroundMeadow553,Math.min(.72,.18+forest*.44));
+ color.lerp(fictionGroundRock553,smooth((h-55)/110)*(.24+ridge*.25));
+ color.lerp(fictionGroundShore553,(1-smooth(gap/38))*.30);
+ const grain=.96+.025*Math.sin(x*.003+z*.002)+.018*Math.cos(z*.004-x*.003);
+ return color.multiplyScalar(grain).lerp(original,.035);
 }
 
-// The Miami-Dade elevation surface remains intact; only the land-cover palette changes.
 for(const entry of terrainChunkMeshes){
  const geometry=entry.mesh.geometry,positions=geometry.attributes.position,colors=geometry.attributes.color;
  if(!positions||!colors)continue;
  const original=new T.Color();
  for(let i=0;i<positions.count;i++){
-  const x=positions.getX(i),z=positions.getZ(i),h=miamiSampleHeight536(x,z);
+  const x=positions.getX(i),z=positions.getZ(i),h=fictionalTerrainHeight543(x,z);
   original.fromBufferAttribute(colors,i);
-  const color=miamiGroundColor553(x,z,h,original);
+  const color=fictionGroundColor553(x,z,h,original);
   colors.setXYZ(i,color.r,color.g,color.b);
  }
  colors.needsUpdate=true;
 }
 terrainMaterial.needsUpdate=true;
 
-// Remove the old fictional jungle canopy from the map layer and redraw the existing city map.
-metroJungleMapTrees433=[];
+// Refresh map textures from the shared fictional terrain and road graph.
+// Existing tree markers follow the fictional forest profile.
 metroMapBase433=null;metroMapLand433=null;metroMapRoads433=null;
-try{paintMap();drawWorldMap();}catch(error){console.warn('Miami map refresh skipped',error);}
+try{paintMap();drawWorldMap();}catch(error){console.warn('Alder Reach map refresh skipped',error);}
 
 // Traffic already uses the full 35-shape car catalog. Keep those models and refine their paint response.
 for(const material of trafficPaints.values()){
@@ -102,5 +98,5 @@ scene.traverse(object=>{
  const signature=[object.name,object.userData?.kind,object.userData?.type,object.userData?.name,object.userData?.landmark].filter(Boolean).join(' ').toLowerCase();
  if(/\b(statue|sculpture|monument|bust)\b/.test(signature)&&object!==scene){object.visible=false;removedMiamiStatues553++;}
 });
-const MIAMI_WORLD_SCALE567=.55;if(coastalWorldActive){scene.scale.setScalar(MIAMI_WORLD_SCALE567);scene.updateMatrixWorld(true);}window.metroMiamiWorld553={terrain:'one continuous Miami limestone palette with soft lowland, vegetation and beach transitions',phoneMap:'compact Miami world; neighborhood roads and existing map labels retained',gameViewScale:MIAMI_WORLD_SCALE567,freeway:window.metroMiamiRoads549,buildings:window.metroMiamiDevelopment553,trafficModels:'existing 35-shape catalog retained with refined paint response',pedestrians:'existing articulated people models show high detail closer to the player',bicycles:(nav306Bikes||[]).length,decorativeStatuesHidden:removedMiamiStatues553};
-console.info('Miami world refresh',window.metroMiamiWorld553);
+const FICTIONAL_WORLD_SCALE567=1;if(coastalWorldActive){scene.scale.setScalar(FICTIONAL_WORLD_SCALE567);scene.updateMatrixWorld(true);}window.metroFictionalWorld553={name:'Alder Reach',terrain:'fictional coastal highlands, broad valleys, forests and inland water',phoneMap:'shared roads, towns, waterways and labels from the live world graph',gameViewScale:FICTIONAL_WORLD_SCALE567,roads:window.metroFictionalRoadFoundation543,buildings:window.metroMiamiDevelopment553,trafficModels:'existing vehicle catalog retained with refined paint response',pedestrians:'existing articulated people models',bicycles:(nav306Bikes||[]).length,decorativeStatuesHidden:removedMiamiStatues553};
+console.info('Alder Reach world refresh',window.metroFictionalWorld553);

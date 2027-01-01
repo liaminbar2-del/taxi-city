@@ -179,15 +179,15 @@ function busLines(){let night=metroNight449();if(busLineCache&&busLines.night===
  let local=transitStops.map(b=>({b,d:get(busAnchor(b))})).filter(q=>Number.isFinite(q.d)).sort((a,b)=>a.d-b.d).slice(0,Math.min(22,transitStops.length)).map(q=>q.b);if(local.length<3)local=transitStops;
  let lines=makeBusLines(local,(a,b)=>{let k=a.id+':'+b.id;if(!memo.has(k)){let from=busAnchor(a);memo.set(k,regionalLeg(from,busAnchor(b))?.meters??Infinity);}return memo.get(k);},b=>get(busAnchor(b)));
  let specs=[
- [41,'West Miami Express',['downtown','desertGate','eastDesert','oasis','market']],
+ [41,'Westmere Express',['downtown','desertGate','eastDesert','oasis','market']],
  [42,'Western District Link',['downtown','desertGate','oasis','westDesert','farWest']],
- [51,'Volcano Express',['east','obsidian','ember','basalt']],
- [52,'Biscayne Regional',['downtown','east','basalt','geothermal','obsidian']],
- [61,'Desert–Volcano Connector',['eastDesert','desertGate','obsidian','ember']],
- [62,'Island Coast Express',['port','coast','east','basalt','geothermal']],
+ [51,'Granite Ridge Express',['east','obsidian','ember','basalt']],
+ [52,'Alder Reach Regional',['downtown','east','basalt','geothermal','obsidian']],
+ [61,'Highland Valley Connector',['eastDesert','desertGate','obsidian','ember']],
+ [62,'Harborlands Express',['port','coast','east','basalt','geothermal']],
  [81,'Midtown Express',['downtown','farm','forest','snow']],
- [82,'West Miami Shuttle',['village','forest','snow']],
- [83,'North Miami & Market',['snow','forest','westDesert','oasis','market']],
+ [82,'Westmere Shuttle',['village','forest','snow']],
+ [83,'Northgate & Market',['snow','forest','westDesert','oasis','market']],
  [91,'Countryside Shuttle',['downtown','farm','village','port']],
  [92,'Coastal Shuttle',['village','port','coast','east']],
  [43,'North County Local',['farWest','westDesert','oasis','market','eastDesert']],
@@ -196,13 +196,13 @@ function busLines(){let night=metroNight449();if(busLineCache&&busLines.night===
  [44,'Cypress Market Shuttle',['westDesert','oasis','market']],
  [54,'Ocean Park Link',['obsidian','basalt','geothermal']],
  [85,'Midtown Shuttle',['forest','snow']],
- [63,'Western Miami Link',['farWest','westDesert','desertGate','snow']],
+ [63,'Westmere Link',['farWest','westDesert','desertGate','snow']],
  [93,'Village & Forest Link',['farm','village','forest']],
  [64,'North Bay Coast Link',['market','eastDesert','coast','port']],
  [94,'Northwest Villages',['westDesert','pineHollow','cedarRidge','mapleCreek','oasis']],
  [95,'Mountain Village Shuttle',['pineHollow','cedarRidge','mapleCreek']],
- [96,'Miami Regional Express',['snow','forest','downtown','east','desertGate','oasis','market','basalt','obsidian']],
- [97,'Coast to West Miami',['port','coast','east','downtown','farm','village','forest','snow']],
+ [96,'Alder Reach Regional Express',['snow','forest','downtown','east','desertGate','oasis','market','basalt','obsidian']],
+ [97,'Harbor to Westmere',['port','coast','east','downtown','farm','village','forest','snow']],
  [98,'Three Regions Intercity',['farWest','westDesert','oasis','desertGate','east','basalt','geothermal','ember']]
  ];
  if(night)specs.unshift([101,metro405L('Night Downtown','לילה – מרכז העיר','Nocturno Centro','Nuit Centre'),['downtown','east','port','coast']],[102,metro405L('Night North','לילה – צפון','Nocturno Norte','Nuit Nord'),['downtown','desertGate','market','eastDesert']],[103,metro405L('Night Villages','לילה – כפרים','Nocturno Pueblos','Nuit Villages'),['village','farm','forest','downtown']]);let byRegion=new Map(transitStops.filter(b=>b.region).map(b=>[b.region,b])),cache=regionalBusLegCache;
