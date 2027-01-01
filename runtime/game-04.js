@@ -95,8 +95,6 @@ function miamiTerrainOnlyRender535(now){
 
 // Fit the complete street network to the measured Miami ground before meshes, buildings and street furniture are placed.
 async function miamiGroundRoads549(){
- await miamiLoadTerrain536();
- if(!miamiTerrainData536)return;
 
 
 // Build connected, water-safe Miami infill streets from measured dry land.
@@ -156,7 +154,7 @@ function metroMiamiNeighborhoods555(){
   const regionRoads=edges.slice(edgeStart),record={key,name:'Alder Reach District '+String(centers.length+1).padStart(2,'0'),cx:site.x,cz:site.z,r:radius+28,kind:'city',ids:districtIds,roads:regionRoads,expandedCoverage:true};
   regions.push(record);centers.push({x:site.x,z:site.z,hub});const reachable=new Set([hub]);for(let pass=0;pass<districtIds.length;pass++){let changed=false;for(const e of regionRoads){if(reachable.has(e.a)&&!reachable.has(e.b)){reachable.add(e.b);changed=true;}else if(reachable.has(e.b)&&!reachable.has(e.a)){reachable.add(e.a);changed=true;}}if(!changed)break;}for(const id of reachable)if(!connected.includes(id)){connected.push(id);indexNode(id);}window.metroUrbanGrids424=(window.metroUrbanGrids424||[]).concat(record);regionalDistricts.push([key,record.name,site.x,site.z,record.r]);
  }
- const result={districts:regions.length,roads:regions.reduce((n,r)=>n+r.roads.length,0),centers:regions.map(r=>({name:r.name,x:Math.round(r.cx),z:Math.round(r.cz)})),source:'Miami-Dade dry-land infill grid',layout:'connected irregular neighborhood blocks; zero water intersections'};
+ const result={districts:regions.length,roads:regions.reduce((n,r)=>n+r.roads.length,0),centers:regions.map(r=>({name:r.name,x:Math.round(r.cx),z:Math.round(r.cz)})),source:'Alder Reach synthetic land profile',layout:'connected irregular neighborhood blocks; zero water intersections'};
  window.metroMiamiNeighborhoods555=result;console.info('Alder Reach neighborhood rebuild',JSON.stringify(result));return result;
 }
 metroMiamiNeighborhoods555();
