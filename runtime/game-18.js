@@ -182,7 +182,7 @@ function busLines(){let night=metroNight449();if(busLineCache&&busLines.night===
  [41,'Westmere Express',['downtown','desertGate','eastDesert','oasis','market']],
  [42,'Western District Link',['downtown','desertGate','oasis','westDesert','farWest']],
  [51,'Granite Ridge Express',['east','obsidian','ember','basalt']],
- [52,'Alder Reach Regional',['downtown','east','basalt','geothermal','obsidian']],
+ [52,'Miami Regional',['downtown','east','basalt','geothermal','obsidian']],
  [61,'Highland Valley Connector',['eastDesert','desertGate','obsidian','ember']],
  [62,'Harborlands Express',['port','coast','east','basalt','geothermal']],
  [81,'Midtown Express',['downtown','farm','forest','snow']],
@@ -201,7 +201,7 @@ function busLines(){let night=metroNight449();if(busLineCache&&busLines.night===
  [64,'North Bay Coast Link',['market','eastDesert','coast','port']],
  [94,'Northwest Villages',['westDesert','pineHollow','cedarRidge','mapleCreek','oasis']],
  [95,'Mountain Village Shuttle',['pineHollow','cedarRidge','mapleCreek']],
- [96,'Alder Reach Regional Express',['snow','forest','downtown','east','desertGate','oasis','market','basalt','obsidian']],
+ [96,'Miami Regional Express',['snow','forest','downtown','east','desertGate','oasis','market','basalt','obsidian']],
  [97,'Harbor to Westmere',['port','coast','east','downtown','farm','village','forest','snow']],
  [98,'Three Regions Intercity',['farWest','westDesert','oasis','desertGate','east','basalt','geothermal','ember']]
  ];
