@@ -31,7 +31,7 @@ terrainMaterial.needsUpdate=true;
 // Refresh map textures from the shared fictional terrain and road graph.
 // Existing tree markers follow the fictional forest profile.
 metroMapBase433=null;metroMapLand433=null;metroMapRoads433=null;
-try{paintMap();drawWorldMap();}catch(error){console.warn('Alder Reach map refresh skipped',error);}
+try{paintMap();drawWorldMap();}catch(error){console.warn('Miami map refresh skipped',error);}
 
 // Traffic already uses the full 35-shape car catalog. Keep those models and refine their paint response.
 for(const material of trafficPaints.values()){
@@ -98,5 +98,5 @@ scene.traverse(object=>{
  const signature=[object.name,object.userData?.kind,object.userData?.type,object.userData?.name,object.userData?.landmark].filter(Boolean).join(' ').toLowerCase();
  if(/\b(statue|sculpture|monument|bust)\b/.test(signature)&&object!==scene){object.visible=false;removedMiamiStatues553++;}
 });
-const FICTIONAL_WORLD_SCALE567=1,MIAMI_WORLD_SCALE567=FICTIONAL_WORLD_SCALE567;if(coastalWorldActive){scene.scale.setScalar(FICTIONAL_WORLD_SCALE567);scene.updateMatrixWorld(true);}window.metroFictionalWorld553={name:'Alder Reach',terrain:'fictional coastal highlands, broad valleys, forests and inland water',phoneMap:'shared roads, towns, waterways and labels from the live world graph',gameViewScale:FICTIONAL_WORLD_SCALE567,roads:window.metroFictionalRoadFoundation543,buildings:window.metroMiamiDevelopment553,trafficModels:'existing vehicle catalog retained with refined paint response',pedestrians:'existing articulated people models',bicycles:(nav306Bikes||[]).length,decorativeStatuesHidden:removedMiamiStatues553};
-console.info('Alder Reach world refresh',window.metroFictionalWorld553);
+const FICTIONAL_WORLD_SCALE567=1,MIAMI_WORLD_SCALE567=FICTIONAL_WORLD_SCALE567;if(coastalWorldActive){scene.scale.setScalar(FICTIONAL_WORLD_SCALE567);scene.updateMatrixWorld(true);}window.metroFictionalWorld553={name:'Miami',terrain:'fictional coastal highlands, broad valleys, forests and inland water',phoneMap:'shared roads, towns, waterways and labels from the live world graph',gameViewScale:FICTIONAL_WORLD_SCALE567,roads:window.metroFictionalRoadFoundation543,buildings:window.metroMiamiDevelopment553,trafficModels:'existing vehicle catalog retained with refined paint response',pedestrians:'existing articulated people models',bicycles:(nav306Bikes||[]).length,decorativeStatuesHidden:removedMiamiStatues553};
+console.info('Miami world refresh',window.metroFictionalWorld553);
